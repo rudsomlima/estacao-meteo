@@ -9,6 +9,7 @@
 #include "settings.h"
 #include "state.h"
 #include "usblink.h"
+#include "wind.h"
 
 // ---------------- sono ----------------
 /**
@@ -49,9 +50,9 @@ void sleepFor(uint32_t seconds, bool rainWake) {
   netOff();
   Wire.end();
   esp_sleep_enable_timer_wakeup((uint64_t)seconds * 1000000ULL);
-  // se o ímã ainda está perto do sensor (pino em LOW) o chip acordaria na hora: fica só com o timer
-  if (rainWake && digitalRead(PIN_RAIN) == HIGH)
-    esp_deep_sleep_enable_gpio_wakeup(1ULL << PIN_RAIN, ESP_GPIO_WAKEUP_GPIO_LOW);
+  // acorda no nível oposto ao último visto: funciona com o ímã parado longe ou em cima do sensor, sem laço de despertar
+  if (rainWake)
+    esp_deep_sleep_enable_gpio_wakeup(1ULL << PIN_RAIN, rtcRainLow ? ESP_GPIO_WAKEUP_GPIO_HIGH : ESP_GPIO_WAKEUP_GPIO_LOW);
   LOG("dormindo %us\n", (unsigned)seconds);
   if (logOn) Console.flush();
   esp_deep_sleep_start();

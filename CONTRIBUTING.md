@@ -4,7 +4,7 @@ Obrigado por ajudar! O projeto está em fase inicial e **o que mais falta é val
 
 ## Formas de contribuir
 
-1. **Medições de bancada.** Corrente em deep sleep, em light sleep e num envio completo. Ângulo da biruta, pulsos falsos do Hall, alcance do Wi-Fi. Abra uma issue com o modelo da placa, a bateria e os números (veja o modelo de issue "Medição").
+1. **Medições de bancada.** Corrente em deep sleep, em light sleep e num envio completo. Ângulo da biruta, pulsos do DRV5032 (falsos ou perdidos), alcance do Wi-Fi. Abra uma issue com o modelo da placa, a bateria e os números (veja o modelo de issue "Medição").
 2. **Relatos de montagem.** O que funcionou, o que mudou na lista de materiais, fotos.
 3. **Documentação.** Correções, traduções (a documentação detalhada está em português do Brasil) e novos diagramas.
 4. **Código.** Veja as ideias em [docs/energia.md](docs/energia.md#ideias-para-economizar-ainda-mais).

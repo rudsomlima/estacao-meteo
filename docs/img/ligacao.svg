@@ -2,7 +2,7 @@
 <title>Diagrama de ligação da estação</title>
 <rect width="1200" height="860" fill="#ffffff"/>
 <text x="40" y="40" font-size="24" fill="#0f172a" text-anchor="start" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif" >Ligação da estação</text>
-<text x="40" y="62" font-size="13" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >ESP32-C3 SuperMini, BME280, GY-273 (QMC5883L), dois sensores Hall, bateria com divisor e carregador solar.</text>
+<text x="40" y="62" font-size="13" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >ESP32-C3 SuperMini, BME280, AS5600, dois sensores DRV5032, bateria com divisor e carregador solar.</text>
 <path d="M60,100 L1140,100" fill="none" stroke="#d62828" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="60" y="90" font-size="13" fill="#d62828" text-anchor="start" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" >3V3</text>
 <text x="60" y="830" font-size="11" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >Todos os símbolos de terra (GND) são o mesmo nó. Para 3V3, a barra vermelha do topo é o mesmo nó.</text>
@@ -25,8 +25,8 @@
 <text x="165.0" y="174" font-size="14" fill="#0f172a" text-anchor="middle" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif" >BME280</text>
 <text x="165.0" y="192" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >temp · umidade · pressão</text>
 <rect x="300" y="150" width="190" height="90" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" />
-<text x="395.0" y="174" font-size="14" fill="#0f172a" text-anchor="middle" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif" >GY-273</text>
-<text x="395.0" y="192" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >QMC5883L · direção</text>
+<text x="395.0" y="174" font-size="14" fill="#0f172a" text-anchor="middle" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif" >AS5600</text>
+<text x="395.0" y="192" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >ângulo magnético · direção</text>
 <path d="M100,150 L100,100" fill="none" stroke="#d62828" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="100" cy="100" r="3.6" fill="#d62828"/>
 <circle cx="100" cy="150" r="3.2" fill="#d62828"/>
@@ -71,7 +71,7 @@
 <text x="508" y="314" font-size="11" fill="#1d4ed8" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" >GPIO6 · SDA</text>
 <circle cx="500" cy="345" r="3.2" fill="#15803d"/>
 <text x="508" y="349" font-size="11" fill="#15803d" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" >GPIO7 · SCL</text>
-<text x="70" y="275" font-size="11" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >Endereços I²C: BME280 0x76 (SDO→GND), QMC5883L 0x0D.</text>
+<text x="70" y="275" font-size="11" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >Endereços I²C: BME280 0x76 (SDO→GND), AS5600 0x36 (DIR no GND).</text>
 <text x="70" y="292" font-size="11" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >Os módulos já trazem pull-up de 10 kΩ nas linhas SDA e SCL.</text>
 <rect x="860" y="160" width="190" height="100" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" />
 <text x="955.0" y="184" font-size="14" fill="#0f172a" text-anchor="middle" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif" >Hall · anemômetro</text>
@@ -85,7 +85,7 @@
 <path d="M770,222 L770,100" fill="none" stroke="#ea580c" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="770" cy="100" r="3.6" fill="#ea580c"/>
 <rect x="764" y="147" width="12" height="28" fill="#fff" stroke="#ea580c" stroke-width="1.8"/>
-<text x="782" y="165" font-size="11" fill="#ea580c" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" >1 MΩ</text>
+<text x="782" y="165" font-size="11" fill="#ea580c" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" >1 MΩ*</text>
 <path d="M1050,190 L1090,190" fill="none" stroke="#d62828" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="1090" cy="190" r="3.6" fill="#d62828"/>
 <circle cx="1050" cy="190" r="3.2" fill="#d62828"/>
@@ -109,7 +109,7 @@
 <path d="M740,392 L740,100" fill="none" stroke="#7c3aed" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="740" cy="100" r="3.6" fill="#7c3aed"/>
 <rect x="734" y="232" width="12" height="28" fill="#fff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="752" y="250" font-size="11" fill="#7c3aed" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" >1 MΩ</text>
+<text x="752" y="250" font-size="11" fill="#7c3aed" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" >1 MΩ*</text>
 <path d="M1050,360 L1090,360" fill="none" stroke="#d62828" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="1090" cy="360" r="3.6" fill="#d62828"/>
 <circle cx="1050" cy="360" r="3.2" fill="#d62828"/>
@@ -122,8 +122,8 @@
 <circle cx="1050" cy="410" r="3.2" fill="#1f2933"/>
 <text x="1042" y="414" font-size="11" fill="#1f2933" text-anchor="end" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" >GND</text>
 <path d="M1090,100 L1090,360" fill="none" stroke="#d62828" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="860" y="455" font-size="11" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >Com Hall DRV5032 (baixa corrente) use pull-up de 1 MΩ.</text>
-<text x="860" y="472" font-size="11" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >Com A3144 (4,4 mA, só 4,5 V+) use 10 kΩ e o modo janela.</text>
+<text x="860" y="455" font-size="11" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >* Opcional: o DRV5032FA tem saída push-pull.</text>
+<text x="860" y="472" font-size="11" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >Coloque 100 nF junto de cada sensor.</text>
 <rect x="780" y="500" width="360" height="170" rx="8" fill="#fffbeb" stroke="#d4a72c" stroke-width="1.4" />
 <text x="960" y="524" font-size="13" fill="#0f172a" text-anchor="middle" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif" >Medição da bateria</text>
 <text x="796" y="594" font-size="12" fill="#ca8a04" text-anchor="end" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" >BAT+</text>

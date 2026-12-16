@@ -1,0 +1,9 @@
+numpy
+scipy
+networkx
+lxml
+rtree
+trimesh
+manifold3d
+matplotlib
+pyvista

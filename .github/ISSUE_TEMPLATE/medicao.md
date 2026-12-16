@@ -7,7 +7,7 @@ labels: medicao
 **Placa e módulo:**
 **Bateria (tipo e capacidade):**
 **Regulador usado:**
-**Hall (modelo) e pull-up (valor):**
+**Hall (modelo) e distância até o ímã:**
 **Versão do firmware (FW_VERSION):**
 **Modo de vento:** janela / contínuo   **Intervalo:**   **Enviar a cada:**
 

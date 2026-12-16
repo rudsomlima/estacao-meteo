@@ -10,21 +10,37 @@
 #include "usblink.h"
 
 RTC_DATA_ATTR volatile uint32_t rtcRainTips = 0;
+RTC_DATA_ATTR volatile bool rtcRainLow = false;  // último nível visto no pino da chuva
 RTC_DATA_ATTR float rtcLastDir = 0;
 
 static uint16_t bucket[MAX_WIND_SECONDS];  // pulsos por segundo, para achar a rajada
 
 static uint32_t windCount = 0;
-static bool windLow = false, rainLow = false;
-static int64_t lastWindUs = 0, lastRainUs = 0;
-static volatile int64_t isrRainUs = 0;
+static bool windLow = false;
+static int64_t lastWindUs = 0;
+constexpr int64_t RAIN_DEBOUNCE_US = 80000;
+static volatile int64_t lastRainUs = -RAIN_DEBOUNCE_US;
 
-void IRAM_ATTR isrRain() {
+/**
+ * Acompanha o NÍVEL do pino da chuva. Conta a descida (ímã chegando ao sensor) e, com `rain_both_edges`, também a subida:
+ * é o caso do pluviômetro em que o ímã para sobre o sensor num dos lados, e cada virada é uma basculada.
+ * O nível é sempre atualizado; o filtro anti-repique vale só para a contagem.
+ */
+static void IRAM_ATTR rainEdge(bool low) {
+  if (low == rtcRainLow) return;
+  rtcRainLow = low;
   const int64_t now = esp_timer_get_time();
-  if (now - isrRainUs > 80000) { rtcRainTips = rtcRainTips + 1; isrRainUs = now; }
+  if ((low || cfg.rainBoth) && now - lastRainUs > RAIN_DEBOUNCE_US) { rtcRainTips = rtcRainTips + 1; lastRainUs = now; }
 }
 
-void rainAttach() { attachInterrupt(digitalPinToInterrupt(PIN_RAIN), isrRain, FALLING); }
+void IRAM_ATTR rainCheck() { rainEdge(digitalRead(PIN_RAIN) == LOW); }
+void rainInit() { rtcRainLow = digitalRead(PIN_RAIN) == LOW; }
+void rainWoke() { rainEdge(!rtcRainLow); }  // o despertar é armado no nível oposto: acordar já é a mudança
+
+void rainAttach() {
+  rainCheck();
+  attachInterrupt(digitalPinToInterrupt(PIN_RAIN), rainCheck, CHANGE);
+}
 void rainDetach() { detachInterrupt(digitalPinToInterrupt(PIN_RAIN)); }
 
 uint32_t takeRainTips() {
@@ -35,14 +51,12 @@ uint32_t takeRainTips() {
   return t;
 }
 
-/** Vê o nível dos pinos e conta a borda de descida (Hall ativo em nível baixo), com filtro anti-repique. */
+/** Vê o nível dos pinos (Hall ativo em nível baixo) e conta os pulsos, com filtro anti-repique. */
 static inline void pollPins(int64_t nowUs) {
   const bool w = digitalRead(PIN_WIND) == LOW;
   if (w && !windLow && nowUs - lastWindUs > 2000) { windCount++; lastWindUs = nowUs; }
   windLow = w;
-  const bool r = digitalRead(PIN_RAIN) == LOW;
-  if (r && !rainLow && nowUs - lastRainUs > 80000) { rtcRainTips = rtcRainTips + 1; lastRainUs = nowUs; }
-  rainLow = r;
+  rainCheck();
 }
 
 WindResult windMeasure(uint16_t seconds) {
@@ -52,9 +66,9 @@ WindResult windMeasure(uint16_t seconds) {
   const int64_t dirPeriod = seconds <= 30 ? 250000 : 1000000;
 
   rainDetach();
-  const bool magOk = qmcStart();
+  const bool vaneOk = vaneStart();
   windLow = digitalRead(PIN_WIND) == LOW;  // um pulso em andamento não conta
-  rainLow = digitalRead(PIN_RAIN) == LOW;
+  rainCheck();
   if (logOn) Console.flush();
 
   double sx = 0, sy = 0;
@@ -82,7 +96,7 @@ WindResult windMeasure(uint16_t seconds) {
     pollPins(now);
     if (now >= nextDir) {
       double ux, uy;
-      if (magOk && magVector(ux, uy)) { sx += ux; sy += uy; nd++; }
+      if (vaneOk && vaneVector(ux, uy)) { sx += ux; sy += uy; nd++; }
       nextDir += dirPeriod;
       continue;
     }
@@ -97,7 +111,7 @@ WindResult windMeasure(uint16_t seconds) {
     if (plugged) { usbOpen(); usbPoll(); delayMicroseconds(300); continue; }  // e continua atendendo o site
     // Light sleep: acorda quando um pino muda de nível (os dois lados do pulso) ou no próximo tick.
     gpio_wakeup_enable((gpio_num_t)PIN_WIND, windLow ? GPIO_INTR_HIGH_LEVEL : GPIO_INTR_LOW_LEVEL);
-    gpio_wakeup_enable((gpio_num_t)PIN_RAIN, rainLow ? GPIO_INTR_HIGH_LEVEL : GPIO_INTR_LOW_LEVEL);
+    gpio_wakeup_enable((gpio_num_t)PIN_RAIN, rtcRainLow ? GPIO_INTR_HIGH_LEVEL : GPIO_INTR_LOW_LEVEL);
     esp_sleep_enable_gpio_wakeup();
     const int64_t until = min(nextSec, nextDir) - now;
     if (until < 500) continue;
@@ -106,20 +120,20 @@ WindResult windMeasure(uint16_t seconds) {
   }
   gpio_wakeup_disable((gpio_num_t)PIN_WIND);
   gpio_wakeup_disable((gpio_num_t)PIN_RAIN);
-  qmcStop();
   rainAttach();
 
   WindResult w{};
   w.seconds = seconds;
   w.pulses = windCount - startCount;
-  w.avg = cfg.kWind * ((float)w.pulses / seconds);
+  const float kPulse = cfg.kWind / WIND_PULSES_PER_REV;  // kWind vale m/s por volta/s
+  w.avg = kPulse * ((float)w.pulses / seconds);
   float best = 0;
   for (uint16_t i = 0; i + gustW <= seconds; i++) {
     uint32_t sum = 0;
     for (uint8_t j = 0; j < gustW; j++) sum += bucket[i + j];
     best = max(best, (float)sum / gustW);
   }
-  w.gust = max(w.avg, cfg.kWind * best);
+  w.gust = max(w.avg, kPulse * best);
 
   if (nd >= 2) {
     const float raw = atan2f((float)sy, (float)sx) * 180.0f / PI;

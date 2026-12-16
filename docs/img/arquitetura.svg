@@ -6,7 +6,7 @@
 <rect x="40" y="110" width="270" height="250" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8" />
 <text x="175.0" y="138" font-size="15" fill="#0f172a" text-anchor="middle" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif" >Estação</text>
 <text x="175.0" y="162" font-size="12" fill="#64748b" text-anchor="middle" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >ESP32-C3</text>
-<text x="175.0" y="180" font-size="12" fill="#64748b" text-anchor="middle" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >BME280 e/ou MS5611 · QMC5883L</text>
+<text x="175.0" y="180" font-size="12" fill="#64748b" text-anchor="middle" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >BME280 e/ou MS5611 · AS5600</text>
 <text x="175.0" y="198" font-size="12" fill="#64748b" text-anchor="middle" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >Hall do vento · Hall da chuva</text>
 <text x="175.0" y="216" font-size="12" fill="#64748b" text-anchor="middle" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >bateria + painel solar</text>
 <text x="175.0" y="234" font-size="12" fill="#64748b" text-anchor="middle" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >deep sleep / light sleep</text>

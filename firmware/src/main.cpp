@@ -20,12 +20,12 @@
   Para reabrir o portal depois, aperte o botão BOOT nos primeiros 6 s depois de ligar (NÃO o segure ao ligar: com GPIO9 em
   nível baixo no reset o ESP32-C3 entra em modo de gravação e o firmware nem roda). Pelo cabo, o site manda {"cmd":"portal"}.
   Modo bancada: ao ligar (depois do primeiro envio), abre uma página local por `bench_min` minutos com as leituras ao vivo
-  e a calibração da biruta, sem cabo.
+  e o ângulo do norte da biruta, sem cabo.
 
   USB: o mesmo firmware serve para a bancada e para o campo. Sem computador do outro lado do cabo (bateria, painel solar,
   carregador) a porta USB nunca é aberta e o ciclo é o de baixo consumo. Com um computador plugado, ao ligar a placa
-  atende o site por alguns segundos (configura Wi-Fi, endereço e chave) e as ferramentas 'c' (calibrar a biruta) e 'n'
-  (ângulo do norte); depois não dorme enquanto o cabo estiver ali, para a porta continuar disponível para gravar.
+  atende o site por alguns segundos (configura Wi-Fi, endereço e chave) e a ferramenta 'n'
+  (ângulo do norte da biruta); depois não dorme enquanto o cabo estiver ali, para a porta continuar disponível para gravar.
 */
 #include <Arduino.h>
 #include <Wire.h>
@@ -53,14 +53,16 @@ void setup() {
   loadAll();
 
   if (cause == ESP_SLEEP_WAKEUP_GPIO) {  // basculada do pluviômetro acordou o deep sleep
-    rtcRainTips = rtcRainTips + 1;
-    const uint32_t t = millis();
-    while (digitalRead(PIN_RAIN) == LOW && millis() - t < 300) delay(2);  // espera o ímã se afastar
+    rainWoke();
+    delay(100);    // deixa a báscula assentar
+    rainCheck();
     const long remain = (long)(rtcNextDue - time(nullptr));
     if (remain > 3) sleepFor(remain, true);  // ainda não é hora de medir: volta a dormir
   }
 
   coldBoot = cause == ESP_SLEEP_WAKEUP_UNDEFINED;
+  if (coldBoot) rainInit();
+  else rainCheck();  // basculada que tenha ocorrido entre o despertar e aqui
   rtcBootCount++;
   const esp_reset_reason_t reason = esp_reset_reason();
   if (reason != ESP_RST_DEEPSLEEP) {  // acordar do sono é rotina; os outros motivos (queda de tensão, watchdog...) interessam

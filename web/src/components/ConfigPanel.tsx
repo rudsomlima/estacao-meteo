@@ -37,11 +37,11 @@ export const GROUPS = {
   ],
   calibracao: [
     F('mm_per_tip', 'Chuva por basculada do tanque', 'Calibre despejando um volume conhecido.', 0.01, 2, 0.01, 'mm', 2),
-    F('k_wind', 'Fator do anemômetro', 'm/s por volta/s. Calibre com um anemômetro de referência.', 0.05, 3, 0.01, 'm/s', 2),
+    F('k_wind', 'Fator do anemômetro', 'm/s por volta/s do rotor (1 pulso por volta). Calibre com um anemômetro de referência.', 0.05, 3, 0.01, 'm/s', 2),
     F('dir_offset', 'Ajuste do norte da biruta', 'Graus lidos quando a biruta aponta para o norte (o modo bancada mostra o valor).', 0, 359, 1, '°'),
   ],
   bancada: [
-    F('bench_min', 'Modo bancada ao ligar', 'Minutos com uma página local para ver as leituras e calibrar a biruta sem cabo. Zero desliga.', 0, 30, 1, 'min'),
+    F('bench_min', 'Modo bancada ao ligar', 'Minutos com uma página local para ver as leituras e achar o norte da biruta sem cabo. Zero desliga.', 0, 30, 1, 'min'),
   ],
 } satisfies Record<string, Field[]>
 
@@ -126,7 +126,10 @@ export function ConfigSection({ section, station, source, onChange }: { section:
             <Group id="cfg-medicao" title="Medição">
               <Sliders fields={GROUPS.medicao} cfg={cfg} set={set} />
               <Toggle checked={cfg.continuous_wind === 1} onChange={(v) => set({ continuous_wind: v ? 1 : 0 })} title="Contar o vento o tempo todo">
-                A estação fica em light sleep contando cada pulso e entrega média, rajada e direção do período inteiro, como os equipamentos profissionais. Gasta mais que o modo janela e exige um Hall de baixa corrente (por exemplo DRV5032). Não ligue com o A3144. Mudar isto reinicia a placa.
+                A estação fica em light sleep contando cada pulso e entrega média, rajada e direção do período inteiro, como os equipamentos profissionais. Gasta mais que o modo janela e exige um Hall de baixa corrente, como o DRV5032. Mudar isto reinicia a placa.
+              </Toggle>
+              <Toggle checked={cfg.rain_both_edges === 1} onChange={(v) => set({ rain_both_edges: v ? 1 : 0 })} title="Contar as duas viradas do pluviômetro">
+                Ligue no pluviômetro em que o ímã fica parado sobre o sensor num dos lados da báscula: cada vez que o sinal muda é uma basculada. Desligado, conta só quando o ímã chega ao sensor.
               </Toggle>
             </Group>
             <Group id="cfg-envio" title="Envio">

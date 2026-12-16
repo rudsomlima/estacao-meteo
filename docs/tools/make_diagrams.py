@@ -96,7 +96,7 @@ def pin(s, x, y, name, side, color=C["ink"]):
 def wiring():
     s = Svg(1200, 860, "Diagrama de ligação da estação")
     s.text(40, 40, "Ligação da estação", 24, weight="700")
-    s.text(40, 62, "ESP32-C3 SuperMini, BME280, GY-273 (QMC5883L), dois sensores Hall, bateria com divisor e carregador solar.", 13, C["mute"])
+    s.text(40, 62, "ESP32-C3 SuperMini, BME280, AS5600, dois sensores DRV5032, bateria com divisor e carregador solar.", 13, C["mute"])
 
     # barras de alimentação
     s.line([(60, 100), (1140, 100)], C["v33"], 6)
@@ -118,7 +118,7 @@ def wiring():
 
     # ---- módulos I2C (linha de cima)
     module(s, 70, 150, 190, 90, "BME280", "temp · umidade · pressão")
-    module(s, 300, 150, 190, 90, "GY-273", "QMC5883L · direção")
+    module(s, 300, 150, 190, 90, "AS5600", "ângulo magnético · direção")
     # VCC
     for bx in (100, 330):
         s.line([(bx, 150), (bx, 100)], C["v33"], 2.6, dots=[(bx, 100)])
@@ -140,7 +140,7 @@ def wiring():
     s.hop(440, sda_y, C["scl"])
     pin(s, ex, sda_y, "GPIO6 · SDA", "l", C["sda"])
     pin(s, ex, scl_y, "GPIO7 · SCL", "l", C["scl"])
-    s.text(70, 275, "Endereços I²C: BME280 0x76 (SDO→GND), QMC5883L 0x0D.", 11, C["mute"])
+    s.text(70, 275, "Endereços I²C: BME280 0x76 (SDO→GND), AS5600 0x36 (DIR no GND).", 11, C["mute"])
     s.text(70, 292, "Os módulos já trazem pull-up de 10 kΩ nas linhas SDA e SCL.", 11, C["mute"])
 
     # ---- Hall do anemômetro e do pluviômetro
@@ -162,12 +162,12 @@ def wiring():
         gnd(s, 1090, y + 80)
         pin(s, 1050, y + 80, "GND", "r", C["gnd"])
 
-    hall(160, "Hall · anemômetro", "1 pulso por volta", "1 MΩ", "GPIO4", C["wind"], 770)
-    hall(330, "Hall · pluviômetro", "1 pulso por basculada", "1 MΩ", "GPIO3", C["rain"], 740)
+    hall(160, "Hall · anemômetro", "1 pulso por volta", "1 MΩ*", "GPIO4", C["wind"], 770)
+    hall(330, "Hall · pluviômetro", "1 pulso por basculada", "1 MΩ*", "GPIO3", C["rain"], 740)
     # trilho 3V3 e GND dos halls
     s.line([(1090, 100), (1090, 360)], C["v33"], 2.6)
-    s.text(860, 455, "Com Hall DRV5032 (baixa corrente) use pull-up de 1 MΩ.", 11, C["mute"])
-    s.text(860, 472, "Com A3144 (4,4 mA, só 4,5 V+) use 10 kΩ e o modo janela.", 11, C["mute"])
+    s.text(860, 455, "* Opcional: o DRV5032FA tem saída push-pull.", 11, C["mute"])
+    s.text(860, 472, "Coloque 100 nF junto de cada sensor.", 11, C["mute"])
 
     # ---- divisor da bateria
     s.rect(780, 500, 360, 170, "#fffbeb", "#d4a72c", 8, 1.4)
@@ -228,7 +228,7 @@ def architecture():
         for i, ln in enumerate(lines):
             s.text(x + w / 2, y + 52 + i * 18, ln, 12, C["mute"], "middle")
 
-    box(40, 110, 270, 250, "Estação", ["ESP32-C3", "BME280 e/ou MS5611 · QMC5883L", "Hall do vento · Hall da chuva", "bateria + painel solar", "deep sleep / light sleep", "pinos e sensor configuráveis"], "#e0f2fe", "#0284c7")
+    box(40, 110, 270, 250, "Estação", ["ESP32-C3", "BME280 e/ou MS5611 · AS5600", "Hall do vento · Hall da chuva", "bateria + painel solar", "deep sleep / light sleep", "pinos e sensor configuráveis"], "#e0f2fe", "#0284c7")
     box(470, 110, 270, 250, "Cloudflare Worker", ["POST /api/ingest (lote)", "GET /api/stations · /readings", "PUT /api/stations/:id", "/api/admin/* (administrador)", "/api/live (WebSocket, Hub)", "cron de 5 min: alertas", "serve o site (web/dist)"], "#ecfdf5", "#16a34a")
     box(900, 110, 270, 250, "Navegador", ["React + Vite + Tailwind", "MapLibre: mapa da rede", "figura animada da estação", "gráficos · energia · config", "painel do administrador", "login com Google"], "#f5f3ff", "#7c3aed")
     box(470, 410, 270, 100, "D1 (SQLite)", ["stations · readings · events", "users · releases · settings"], "#fefce8", "#ca8a04")
@@ -440,9 +440,9 @@ def i2c_modules():
     card(330, "MS5611  ·  módulo GY-63", "pressão e temperatura (sem umidade)", "endereço 0x77  (CSB → GND)",
          ["PS  → 3V3    (modo I²C; muitos módulos já trazem)", "CSB → GND    ⇒ 0x77", "CSB → 3V3    ⇒ 0x76", "SDO: deixar solto (é do modo SPI)"],
          ["Sensível à luz: abrigue do sol direto."])
-    card(550, "GY-273  ·  QMC5883L", "bússola da biruta (direção do vento)", "endereço 0x0D  (fixo)",
-         ["DRDY: deixar solto"],
-         ["Se o seu GY-273 for HMC5883L (0x1E), não funciona."])
+    card(550, "AS5600", "ângulo da biruta (direção do vento)", "endereço 0x36  (fixo)",
+         ["DIR → GND    (ângulo no sentido horário)", "OUT e PGO: deixar soltos"],
+         ["Precisa de um ímã diametral, de 0,5 a 3 mm do chip."])
 
     s.text(40, 840, "Em \"BME280 + MS5611\" o BME280 fica em 0x76 e o MS5611 em 0x77. Dois módulos no mesmo endereço não funcionam.", 12, C["mute"])
     s.save("ligacao-i2c.svg")

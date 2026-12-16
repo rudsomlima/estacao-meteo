@@ -1,56 +1,85 @@
 # Montagem 3D: montagem mecânica
 
-Terceiro guia da série (anterior: [impressão](montagem-3d-impressao.md)). Monta a base, o eixo, a biruta e o rotor. Os sensores e os fios vêm no [próximo guia](montagem-3d-sensores-e-fiacao.md), mas **leia-o antes**: o GY-273 é colado na base *antes* do eixo, e os fios do Hall passam pelo eixo *antes* de o braço ser fixado.
+Guias da montagem: [1. peças](montagem-3d-pecas-e-materiais.md) · [2. impressão](montagem-3d-impressao.md) · [3. montagem](montagem-3d-passo-a-passo.md) · [4. sensores e fiação](montagem-3d-sensores-e-fiacao.md) · [5. testes e manutenção](montagem-3d-testes-e-manutencao.md) · [desenhos](montagem-3d-desenhos.md)
 
-![Montagem completa, com cotas](../adaptacao_sensores_v2/01_montagem_completa.png)
+> **Status:** tudo foi conferido no computador (encaixes, interferências e campo dos ímãs). **Nenhuma peça desta versão foi impressa nem testada em hardware.** Registre o que encontrar.
 
-![Vista frontal e corte A–A, com cotas](../adaptacao_sensores_v2/04_cotas_montagem_corte.png)
+**Antes de colar qualquer coisa**, solde e teste os sensores: [sensores e fiação](montagem-3d-sensores-e-fiacao.md).
 
-## Pilha de peças (alturas em mm, a partir da face de baixo da base)
+## Os ímãs
 
-| z | O que está ali |
-|---|---|
-| 0 a 5 | Placa da base (Ø50) |
-| 5 | Piso do furo da base: o eixo assenta aqui |
-| 20,1 | Topo do tubo da base; aro indicador N (z 20,1 a 23,1) |
-| 29 a 38 | Anel da biruta; lábio de 1 mm em z 29 a 30 |
-| 30 a 37 | **Rolamento 608ZZ nº 1** |
-| 37 a 38,9 | Arruela espaçadora |
-| 38,4 a 47,4 | Cubo do rotor |
-| 38,9 a 45,9 | **Rolamento 608ZZ nº 2** |
-| 48,4 a 56,4 | Braço do Hall (colar prensado no topo do eixo) |
-| 88,4 | Topo dos copos |
+![Posição dos ímãs](img/montagem/imas.png)
 
-## Antes de começar
+Para marcar os polos, **empilhe todos os ímãs** e risque com caneta a mesma face de cada um, um a um, sem virar. A face marcada é sempre o mesmo polo.
 
-- Todas as peças limpas e sem rebarbas, e o teste de encaixe do 608ZZ feito (veja [impressão](montagem-3d-impressao.md#teste-de-encaixe-do-608zz-faça-primeiro)).
-- GY-273 já soldado e colado no bolso da base (veja [sensores e fiação](montagem-3d-sensores-e-fiacao.md#gy-273-direção)).
+## Biruta
 
-## Passos
+![Biruta montada](img/montagem/biruta-montada.png)
+![Biruta explodida](img/montagem/biruta-explodida.png)
+![Biruta em corte](img/montagem/biruta-corte.png)
 
-1. **Eixo na base.** Empurre o eixo no furo da base até o piso (z = 5). Se precisar de força, use um pedaço de madeira sobre o topo; não bata direto, que o topo é fino. O furo axial do eixo deve ficar alinhado com o passa-fios da base.
-2. **Indicador N.** Encaixe o aro no eixo, apoiado no topo do tubo (z 20,1). Ele só é alinhado com o norte na instalação.
-3. **Rolamento nº 1 na biruta.** Pressione o 608ZZ no anel da biruta até apoiar no lábio. Empurre pelo anel externo, sem forçar a pista interna. Gire com o dedo: deve girar sem raspar.
-4. **Biruta no eixo.** Encaixe o conjunto no eixo, deslizando sobre o apoio de Ø7,9 mm até o ressalto (z = 30). A pista interna do rolamento deve encostar no ressalto.
-5. **Ímã A.** Veja [sensores e fiação](montagem-3d-sensores-e-fiacao.md#ímãs). Feche o túnel só depois de conferir a polaridade.
-6. **Arruela.** Coloque a arruela sobre o eixo. Ela encosta **só na pista interna** do rolamento nº 1 e separa as duas pistas internas; não deve tocar no anel da biruta nem no cubo do rotor.
-7. **Rolamento nº 2 no rotor.** Pressione o segundo 608ZZ no cubo do rotor.
-8. **Rotor no eixo.** Encaixe o rotor: o topo do eixo (Ø7) passa pelo furo do teto (Ø7,5). Gire com o dedo.
-9. **Ímã B.** No bolso do topo do cubo (veja o guia de sensores).
-10. **Braço do Hall.** Depois de passar os fios (guia de sensores), encaixe o colar do braço no topo do eixo por pressão e cole com uma gota de epóxi se ficar solto. A barra do braço fica 1 mm acima do cubo.
+Em imagens, na ordem dos passos abaixo:
 
-## Conferência final
+![Biruta: passo a passo](img/montagem/biruta-passos.png)
+![Biruta: detalhes de encaixe](img/montagem/biruta-detalhes.png)
 
-- A biruta e o rotor giram **livres**, sem arrastar, nos dois sentidos.
-- A aleta da biruta não toca os copos (ela fica fora do círculo varrido por eles).
-- Entre o cubo e o braço há uma **folga de cerca de 1 mm**: o rotor não pode raspar.
-- Não há folga axial perceptível (balance para cima e para baixo).
-- A base está firme, com 3 parafusos M4 nos furos Ø5 mm (a 17,5 mm do centro).
+1. **Ímã.** O AS5600 só mede um ímã **magnetizado de lado**.
+   - Ímã comum (magnetizado na face, o mais fácil de achar): use o arquivo **01** e ponha o ímã **em pé** na fenda da ponta do poste.
+   - Ímã diametral: use o arquivo **01b** e ponha o ímã **deitado**.
+   Cole com uma gota de epóxi e não deixe o ímã girar. A rotação dele não importa: o ajuste do norte no site compensa.
+2. **Placa AS5600.** Com os fios já soldados, assente a placa no bolso do cabeçote, **chip voltado para o rolamento**. Os fios saem pelo canal lateral. Cole bem: em uso a placa fica pendurada.
+3. **Rolamento.** Pressione o 608ZZ no cabeçote até o fundo, empurrando **pela pista externa** (um soquete serve). Ele sobra 0,8 mm para fora.
+4. **Flecha.** Entra pela janela do copo base e desliza até travar no rabo de andorinha. Ponha o lastro no rebaixo do nariz.
+5. **Copo no cabeçote.** Encaixe o poste no rolamento até o ressalto encostar na pista interna, apoiando o rolamento pela pista interna. O ímã fica a 1,8 mm do chip.
+6. **Tampa.** Passe os fios pelo furo e feche.
 
-## Fixação
+## Anemômetro
 
-A base tem três furos para M4 e um canal de cabos que sai para o lado −Y. Fixe o conjunto **nivelado**: a biruta e o rotor giram sobre um eixo vertical, e uma base inclinada faz a biruta parar de um lado. Use um nível de bolha. Altura, local e alinhamento do norte estão em [hardware.md](hardware.md#instalação) e [calibracao.md](calibracao.md).
+![Anemômetro montado](img/montagem/anemometro-montado.png)
+![Anemômetro explodido](img/montagem/anemometro-explodido.png)
+![Anemômetro em corte](img/montagem/anemometro-corte.png)
 
-## Próximo guia
+Em imagens, na ordem dos passos abaixo:
 
-[Sensores e fiação](montagem-3d-sensores-e-fiacao.md).
+![Anemômetro: passo a passo](img/montagem/anemometro-passos.png)
+![Anemômetro: detalhes de encaixe](img/montagem/anemometro-detalhes.png)
+
+1. **Ímãs.** Cole os 3 nos bolsos do piso do rotor (0°, 60° e 120°), **todos com a face marcada para cima**. Um ímã invertido gera pulsos a mais. O quarto bolso, maior, **não** leva ímã.
+2. **Contrapeso.** No bolso maior, cole cerca de 1,3 g de fio de solda enrolado.
+3. **Suporte e sensor.** Cole o suporte 08 no piso do cilindro fixo, num setor **liso entre duas nervuras**, com o lado comprido atravessado ao raio e o centro do sensor a **15 mm do eixo** (fica quase encostado na cúpula central). O chanfro vai para o lado da cúpula. Passe os fios pelo topo.
+4. **Rolamento.** Pressione o 608ZZ no cilindro fixo até o batente; ele fica rente à boca.
+5. **Rotor.** Encaixe o poste no rolamento. Entre o rotor e o cilindro fixo sobra cerca de 1 mm.
+6. **Copos.** Use os de braço longo (07b) ou os originais (07). Encaixe as três hastes nos rasgos do rotor, **todos com a boca para o mesmo lado**, e cole.
+7. **Tampa** no topo do cilindro fixo.
+8. **Balanceamento.** Com o eixo **deitado**, o rotor não deve parar sempre com o mesmo lado para baixo. Ajuste o contrapeso.
+
+## Pluviômetro
+
+![Pluviômetro montado](img/montagem/pluviometro-montado.png)
+![Pluviômetro explodido](img/montagem/pluviometro-explodido.png)
+![Pluviômetro em corte](img/montagem/pluviometro-corte.png)
+
+Em imagens, na ordem dos passos abaixo:
+
+![Pluviômetro: passo a passo](img/montagem/pluviometro-passos.png)
+![Pluviômetro: detalhes de encaixe](img/montagem/pluviometro-detalhes.png)
+
+Antes, ponha os insertos M3 em todos os furos da base e do funil, como pede o autor.
+
+1. **Ímã.** Já vai dentro do braço da báscula, colocado na [pausa da impressão](montagem-3d-impressao.md#báscula-do-pluviômetro-pausa-para-o-ímã).
+2. **Sensor.** Solde os fios no DRV5032, assente-o no bolso do espaçador 09 e passe os fios pelos canais.
+3. **Espaçador.** Dentro da caixa eletrônica, encaixe o pino no **rebaixo redondo** da parede do lado da báscula, com o bolso voltado para o centro da caixa e o fio GND para cima. Fixe com cola quente. Não use o rebaixo para colar o sensor direto: perto demais, ele dispara duas vezes.
+4. **Báscula.** Ponha-a entre o bloco inclinado e a orelha junto à caixa, com o **braço do ímã do lado da caixa**, e passe um pedaço de filamento de 1,75 mm pelos quatro furos. Ela deve cair de um lado para o outro sozinha; se prender, passe uma broca de 2 mm nos furos dela.
+5. **Fios** pelo furo do piso da caixa, vedado com o `cable_plug`. Feche com a `Electronics_Lid`.
+6. **Parafusos de calibração** por baixo da base, como no modelo do autor. Depois do [teste das basculadas](montagem-3d-testes-e-manutencao.md), monte o funil e a tela.
+
+No site, ligue **Contar as duas viradas do pluviômetro** e use **0,64 mm** por basculada ([calibração](calibracao.md#3-chuva-por-basculada)).
+
+## Instalação
+
+- Siga o modelo do autor para braços, abrigo e mastro.
+- Tudo **na vertical**, conferido com nível de bolha: eixo inclinado faz a biruta parar de um lado e o pluviômetro medir errado.
+- Biruta e anemômetro acima de obstáculos; pluviômetro longe de beirais e árvores.
+- Depois de fixar a biruta, [ajuste o norte](calibracao.md).
+
+Próximo: [sensores e fiação](montagem-3d-sensores-e-fiacao.md).

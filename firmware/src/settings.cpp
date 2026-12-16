@@ -3,7 +3,6 @@
 
 Settings cfg;
 String wifiSsid, wifiPass, serverUrl, deviceKey, stationId, claimCode;
-float calCx = 0, calCy = 0, calSx = 1, calSy = 1;
 
 static Preferences prefs;
 
@@ -14,7 +13,7 @@ static Preferences prefs;
  */
 #define CFG_U8(X)  X(windWindowS, "wwin") X(gustWindowS, "gwin") X(samples, "samp") X(wifiTimeoutS, "wto") X(chargeIntervalMin, "chint") \
   X(benchMin, "bench") X(slowFactor, "slowf") X(sendEvery, "sendn") X(continuousWind, "cont") X(urgentGustKmh, "urg") X(envSensor, "env") \
-  X(hasWind, "hwind") X(hasVane, "hvane") X(hasRain, "hrain") \
+  X(hasWind, "hwind") X(hasVane, "hvane") X(hasRain, "hrain") X(rainBoth, "rboth") \
   X(pinSda, "psda") X(pinScl, "pscl") X(pinWind, "pwind") X(pinRain, "prain") X(pinVbat, "pvbat") X(wifiTxSave, "txs") X(idleEvery, "idle")
 #define CFG_F(X)   X(mmPerTip, "mmtip") X(kWind, "kwind") X(dirOffset, "north") X(slowBelowV, "slowv") X(criticalV, "critv") X(chargeAboveV, "chgv")
 
@@ -59,8 +58,6 @@ void loadAll() {
   stationId = prefs.getString("sid", "");
   claimCode = prefs.getString("claim", "");
   if (serverUrl.isEmpty()) serverUrl = DEFAULT_SERVER_URL;
-  calCx = prefs.getFloat("cx", 0); calCy = prefs.getFloat("cy", 0);
-  calSx = prefs.getFloat("sx", 1); calSy = prefs.getFloat("sy", 1);
   // firmware 0.4.x: bloco de bytes; passa para campo a campo e apaga o bloco
   SettingsV1 old;
   const bool legacy = prefs.getBytesLength("cfg") == sizeof(SettingsV1) && prefs.getBytes("cfg", &old, sizeof(old)) == sizeof(old);
@@ -85,14 +82,6 @@ void saveNetwork() {
   prefs.putString("ssid", wifiSsid); prefs.putString("pass", wifiPass);
   prefs.putString("server", serverUrl); prefs.putString("key", deviceKey); prefs.putString("sid", stationId); prefs.putString("claim", claimCode);
   prefs.end();
-}
-
-void saveCalibration(float cx, float cy, float sx, float sy) {
-  prefs.begin("meteo", false);
-  prefs.putFloat("cx", cx); prefs.putFloat("cy", cy);
-  prefs.putFloat("sx", sx); prefs.putFloat("sy", sy);
-  prefs.end();
-  calCx = cx; calCy = cy; calSx = sx; calSy = sy;
 }
 
 bool applyRemoteConfig(JsonObjectConst c) {

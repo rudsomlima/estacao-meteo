@@ -23,7 +23,7 @@ export default function SensorsForm({ cfg, set }: { cfg: StationConfig; set: (pa
           Desligue se não há rotor instalado: velocidade e rajada somem da página (em vez de mostrar ruído do pino solto).
         </Toggle>
         <Toggle checked={(cfg.has_vane ?? 1) === 1} onChange={(v) => set({ has_vane: v ? 1 : 0 })} title="Tem biruta">
-          Desligue se não há biruta (bússola QMC5883L) instalada: direção do vento some da página.
+          Desligue se não há biruta (sensor de ângulo AS5600) instalada: direção do vento some da página.
         </Toggle>
         <Toggle checked={(cfg.has_rain ?? 1) === 1} onChange={(v) => set({ has_rain: v ? 1 : 0 })} title="Tem pluviômetro">
           Desligue se não há tanque basculante instalado: chuva some da página.

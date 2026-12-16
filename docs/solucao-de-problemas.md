@@ -24,13 +24,13 @@
 | Umidade aparece como "—" | O sensor escolhido é o MS5611, que não mede umidade. Escolha "BME280" ou "BME280 + MS5611" em o assistente da placa (*Sensores e pinos*). |
 | MS5611 não responde ("sensor de ambiente não respondeu") | Confira em o assistente da placa (*Sensores e pinos*) se a opção é MS5611 (ou BME280 + MS5611); PS do GY-63 em 3V3 e CSB em GND (0x77); SDA e SCL nos pinos configurados; VCC em 3,3 V. Com os dois módulos, confira que estão em 0x76 e 0x77. |
 | Mudei os pinos e a estação parou de medir | A fiação precisa estar igual ao que o site mostra. Volte aos pinos padrão (botão em o assistente da placa (*Sensores e pinos*)) ou corrija os fios. O servidor e a placa recusam pino repetido, de boot, da USB ou da flash. |
-| Direção sempre igual | O QMC5883L não respondeu: o firmware repete a última direção. Confira SDA/SCL e se o módulo é QMC (0x0D) e não HMC. |
+| Direção sempre igual | O AS5600 não respondeu ou não vê o ímã: o firmware repete a última direção. Confira SDA/SCL (0x36) e o campo *Ímã da biruta* no modo bancada. |
 | Direção espelhada | `DIR_SIGN` precisa ser `-1`. |
 | Direção errada em 90° | Falta o ajuste do norte. Veja [calibracao.md](calibracao.md). |
-| Vento com o ar parado | Pulso falso do Hall. Veja [calibracao.md](calibracao.md#2-velocidade-do-vento). |
-| Vento sempre 0 | Hall invertido (ímã com a polaridade errada) ou sem pull-up. |
+| Vento com o ar parado | Pulso falso: sensor perto demais dos ímãs ou entrada solta. Veja [calibracao.md](calibracao.md#2-velocidade-do-vento). |
+| Vento sempre 0 | DRV5032 sem alimentação, fio solto ou sensor longe dos ímãs. |
 | Chuva sem chover | Repique do Hall ou vibração da báscula. O firmware filtra 80 ms. Se continuar, aumente o filtro em [wind.cpp](../firmware/src/wind.cpp). |
-| Chuva a menos | Funil entupido ou `mm_per_tip` errado. |
+| Chuva a menos | Funil entupido, `mm_per_tip` errado ou, no pluviômetro do projeto, a opção **Contar as duas viradas** desligada. |
 | Bateria com % errada | O tipo ou o divisor estão errados. Confira em *Configuração → Bateria* e meça a tensão com um multímetro. |
 | Pressão muito diferente da previsão | A estação mede a pressão no **nível dela**, não no do mar. |
 
@@ -48,8 +48,8 @@
 
 1. Meça. Veja [energia.md](energia.md#como-medir-de-verdade).
 2. Placa de desenvolvimento com LED e regulador comum: **centenas de µA em sono**.
-3. A3144 ligado direto no modo contínuo: **4,4 mA**.
-4. Pull-up de 10 kΩ no Hall com DRV5032, ou divisor de bateria de 10 kΩ.
+3. AS5600 da biruta, sempre alimentado: **1,5 mA** (veja [energia.md](energia.md)).
+4. Divisor de bateria de 10 kΩ.
 5. Cabo USB ligado a um computador: a placa não dorme enquanto ele estiver ali. Tire o cabo (ou use só um carregador).
 
 ## Firmware

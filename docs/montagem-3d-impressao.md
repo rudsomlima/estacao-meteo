@@ -1,67 +1,64 @@
 # Montagem 3D: impressão
 
-Segundo guia da série (anterior: [peças e materiais](montagem-3d-pecas-e-materiais.md)). Aqui estão o material, a orientação de cada peça e o teste que deve ser feito **antes** de imprimir o conjunto.
+Guias da montagem: [1. peças](montagem-3d-pecas-e-materiais.md) · [2. impressão](montagem-3d-impressao.md) · [3. montagem](montagem-3d-passo-a-passo.md) · [4. sensores e fiação](montagem-3d-sensores-e-fiacao.md) · [5. testes e manutenção](montagem-3d-testes-e-manutencao.md) · [desenhos](montagem-3d-desenhos.md)
 
-As cotas de cada peça estão nas imagens [eixo, arruela e indicador N](../adaptacao_sensores_v2/06_cotas_eixo_arruela_indicador.png), [base](../adaptacao_sensores_v2/07_cotas_base.png) e [biruta, rotor e braço](../adaptacao_sensores_v2/08_cotas_biruta_rotor_braco.png).
+> **Status:** tudo foi conferido no computador (encaixes, interferências e campo dos ímãs). **Nenhuma peça desta versão foi impressa nem testada em hardware.** Registre o que encontrar.
 
-![Eixo, arruela e indicador N, com cotas](../adaptacao_sensores_v2/06_cotas_eixo_arruela_indicador.png)
+## Meça antes de imprimir
+
+| O que medir | Usado no projeto | Se for diferente, mude em [gerar_pecas.py](../adaptacao_sensores_v2/fonte/gerar_pecas.py) |
+|---|---|---|
+| Lado da placa AS5600 | 23,0 mm | `PCB` |
+| Espessura da placa | 1,6 mm | `PCB_T` |
+| Altura do chip sobre a placa | 1,6 mm | `CHIP_H` |
+| Ímã | Ø6 × 3 mm | `IMA_D`, `IMA_T` (rotor) e o bolso em `make_andorinha.py` (biruta) |
+
+Depois de mudar, rode `gerar_pecas.py` e `conferir.py` outra vez.
 
 ## Material e parâmetros de partida
 
 | Item | Sugestão |
 |---|---|
-| Material | **PETG** ou **ASA** para uso externo. PLA só para teste na bancada: amolece ao sol e perde a forma. |
-| Bico e camada | 0,4 mm e 0,2 mm |
+| Material | **PETG** ou **ASA**, cor clara. PLA só para teste na bancada. |
+| Bico e camada | 0,4 mm e 0,2 mm (0,12 mm nos arquivos 08 e 09) |
 | Perímetros | 3 ou mais |
-| Preenchimento | 20 a 30 % |
-| Compensação horizontal de furos | Comece em 0 e ajuste pelo teste abaixo |
-| Cor | Clara, para esquentar menos |
+| Preenchimento | 20 a 30 % (100 % no 08) |
 
-## Orientação de cada peça
+## Orientação
 
-| Peça | Orientação | Cuidado |
-|---|---|---|
-| 01 base | Face da placa (Ø50) na mesa | O bolso do GY-273 abre para a mesa; o teto dele é uma **ponte de cerca de 19 mm**. Use suporte se afundar. |
-| 02 eixo | **Em pé** | O furo lateral de Ø3 mm é uma ponte curta. Imprima devagar e com ventilação forte. Veja a seção do apoio abaixo. |
-| 03 biruta | Como no modelo original (placa deitada) | O anel do rolamento tem lábio de 1 mm; não amasse o primeiro anel. |
-| 04 rotor | Como no original (copos para cima) | Os copos têm suportes. Remova sem danificar o cubo do rolamento. |
-| 05 braço | Colar para cima | O bolso do A3144 fica aberto no topo. |
-| 06 indicador N, 07 arruela | Deitados | Sem exigências. |
+Todos os arquivos saem na orientação de impressão.
 
-## Medidas críticas
-
-| Peça | Medida | Valor de projeto | Para o quê |
-|---|---|---|---|
-| 02 eixo | Apoio dos rolamentos (z 30 a 46) | **Ø7,9 mm** | Entra no furo de 8 mm do 608ZZ |
-| 02 eixo | Topo (z 46 a 53,4) | Ø7,0 mm | Passa pelo teto do rotor (furo Ø7,5) e recebe o colar do braço (furo Ø7,2) |
-| 02 eixo | Furo axial / furo lateral | Ø3,2 / Ø3,0 mm | Fios do Hall |
-| 03 biruta, 04 rotor | Alojamento do rolamento | Ø22 mm × 7 mm | Rolamento por pressão |
-| 01 base | Furo do eixo | Ø13,5 mm | Eixo de Ø13,6 mm na parte de baixo, por pressão |
-| 07 arruela | Furo | Ø8,2 mm | Folga sobre o eixo de Ø7,9 mm |
-
-## Teste de encaixe do 608ZZ (faça primeiro)
-
-A impressora decide se o conjunto funciona. Gaste meia hora antes de gastar o filamento todo:
-
-1. Imprima **só o eixo (02)**, em pé, com a configuração final.
-2. Meça com o paquímetro o apoio dos rolamentos em três alturas e em dois ângulos. O alvo é **7,90 a 7,95 mm**.
-3. Deslize um 608ZZ pelo apoio: deve entrar com leve resistência da mão, sem martelar, e girar sem arrastar.
-
-| Resultado | O que fazer |
+| Arquivo | Como fica na mesa |
 |---|---|
-| Não entra, ou entra apertado e o rolamento fica áspero | Lixe o apoio com lixa 800 girando a peça, ou reduza `SEAT_D` em `fonte/build2.py` (para 7,85, por exemplo) e gere de novo |
-| Entra solto, com folga visível | Aumente `SEAT_D` (até 7,95) ou use uma gota de trava-rosca fraca |
-| Entra bem | Siga |
+| 00 gabarito | Anel na mesa, pino em pé |
+| 01 copo base | Abertura para cima |
+| 02 flecha e lastro | Bandeira para cima |
+| 03 cabeçote | Abertura para cima (boca do rolamento na mesa) |
+| 05 rotor | Abertura para cima |
+| 06 cilindro fixo | Boca do rolamento na mesa |
+| 07 e 07b copos | Base da haste na mesa |
+| 08 suporte do anemômetro | Bolso do sensor para cima, sem suporte |
+| 09 espaçador do pluviômetro | Bolso do sensor **na mesa**, pino para cima |
 
-Repita para os alojamentos: imprima um anel de teste (ou a biruta) e prove o rolamento de Ø22 mm. Ele deve entrar por pressão firme e **ficar parado**. Se estiver solto, use uma gota de cola cianoacrilato nas bordas. Se estiver apertado demais, passe uma lixa fina no furo.
+Se o fatiador tiver **compensação de "pé de elefante"**, ligue (cerca de 0,15 mm): as bocas dos rolamentos encostam na mesa.
 
-## Depois da impressão
+## Báscula do pluviômetro: pausa para o ímã
 
-- Retire os suportes e as rebarbas, sobretudo no furo axial do eixo e no passa-fios da base.
-- Passe uma broca de Ø3 mm (a mão) nos furos de fio para garantir passagem.
-- Não lixe o lábio do alojamento da biruta: ele sustenta o rolamento.
-- Para uso externo, veja [montagem-3d-testes-e-manutencao.md](montagem-3d-testes-e-manutencao.md#uso-externo).
+A peça `Bucket_V3` tem uma cavidade fechada no braço. No fatiador, programe uma **pausa na camada 18** (camada de 0,2 mm, como pede o autor), ponha o ímã 6 × 3 na cavidade e continue. O polo não importa. Confira antes da pausa se o bico não vai puxar o ímã: uma gota de cola ajuda.
 
-## Próximo guia
+## Teste o rolamento primeiro
 
-[Montagem mecânica](montagem-3d-passo-a-passo.md).
+![Encaixe do rolamento](img/montagem/rolamento-608-encaixe.png)
+
+Os assentos usam **nervuras**: o furo e o poste têm folga, e só as nervuras tocam o rolamento, amassando um pouco. Isso absorve a variação de cada impressora.
+
+Imprima o `00_gabarito_608.stl` com o mesmo material e os mesmos parâmetros das peças. O rolamento deve entrar no anel e no pino **com pressão firme** e não balançar.
+
+| No gabarito | Em [comum.py](../adaptacao_sensores_v2/fonte/comum.py) |
+|---|---|
+| Não entra, ou o rolamento passa a girar pesado | Diminua `INTERF_EXT` (anel) ou `INTERF_INT` (pino) em 0,05 |
+| Entra solto ou balança | Aumente em 0,05 |
+
+Gere as peças de novo antes de imprimir as demais.
+
+Próximo: [montagem](montagem-3d-passo-a-passo.md).

@@ -19,6 +19,21 @@ import type { Reading, Station } from './types'
 
 type Net = ReturnType<typeof useNetwork>
 
+const REPO_URL = 'https://github.com/rudsomlima/estacao-meteo'
+
+/** Rodapé: o texto da página e o link do projeto aberto (firmware, site, peças 3D e manuais). */
+function Footer({ children }: { children: ReactNode }) {
+  return (
+    <footer className="border-t border-line px-4 py-8 text-center text-xs text-ink-3">
+      <p>{children}</p>
+      <p className="mt-2">
+        <a href={REPO_URL} target="_blank" rel="noreferrer" className="font-semibold text-blue hover:underline">Projeto no GitHub</a>
+        {' '}· monte a sua: firmware, site, peças 3D e manuais
+      </p>
+    </footer>
+  )
+}
+
 /** Carrega a estação e as leituras e mostra uma página de erro ou de espera quando não há o que mostrar. */
 function StationGate({ id, net, allowEmpty, children }: { id: string; net: Net; allowEmpty?: boolean; children: (station: Station, readings: Reading[]) => ReactNode }) {
   const { stations, source } = net
@@ -74,9 +89,9 @@ function StationPage({ id, net }: { id: string; net: Net }) {
               <Trends readings={readings} stationId={net.source === 'api' ? station.id : undefined} config={station.config} />
               <TechCard station={station} readings={readings} />
             </main>
-            <footer className="border-t border-line px-4 py-8 text-center text-xs text-ink-3">
-              Estação meteorológica ESP32-C3 · sensores de vento baseados no Windicator V2.0 Compact
-            </footer>
+            <Footer>
+              Estação meteorológica ESP32-C3 · sensores de vento baseados no modelo de PeppeBytes · pluviômetro de laisch
+            </Footer>
           </>
         )
       }}
@@ -159,9 +174,9 @@ function Routes({ net }: { net: Net }) {
       <main>
         <MapPage stations={net.stations} source={net.source} onCreate={net.add} onSave={net.save} onRemove={net.remove} />
       </main>
-      <footer className="border-t border-line px-4 py-8 text-center text-xs text-ink-3">
+      <Footer>
         Mapa © OpenStreetMap contributors · Estação meteorológica ESP32-C3
-      </footer>
+      </Footer>
     </>
   )
 }

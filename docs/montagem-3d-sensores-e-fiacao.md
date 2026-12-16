@@ -1,63 +1,68 @@
 # Montagem 3D: sensores e fiação
 
-Quarto guia da série (anterior: [montagem mecânica](montagem-3d-passo-a-passo.md)). O vento usa dois sensores: o **GY-273** (QMC5883L) mede a direção e o **Hall** mede a velocidade.
+Guias da montagem: [1. peças](montagem-3d-pecas-e-materiais.md) · [2. impressão](montagem-3d-impressao.md) · [3. montagem](montagem-3d-passo-a-passo.md) · [4. sensores e fiação](montagem-3d-sensores-e-fiacao.md) · [5. testes e manutenção](montagem-3d-testes-e-manutencao.md) · [desenhos](montagem-3d-desenhos.md)
 
-![Corte pelo eixo, sensores e ligação](../adaptacao_sensores_v2/03_detalhes_cortes.png)
+> **Status:** tudo foi conferido no computador (encaixes, interferências e campo dos ímãs). **Nenhuma peça desta versão foi impressa nem testada em hardware.** Registre o que encontrar.
 
-## GY-273 (direção)
+## DRV5032 (anemômetro e pluviômetro)
 
-O chip fica **fixo**, num bolso sob a base, e lê o ímã A, que gira junto com a biruta. A placa fica deitada, e os eixos úteis são X e Y.
+Versão **FA**, encapsulamento SOT-23 (código `DRV5032FADBZR`): omnipolar, saída push-pull, 1,65 a 5,5 V, poucos µA.
 
-1. Solde **4 fios** (VCC, GND, SDA, SCL) direto nos pads, sem barra de pinos, com os componentes para cima.
-2. Cole no bolso (19,4 × 14,8 × 3,4 mm) com epóxi ou fita Kapton. Passe os fios pelo canal (6 × 3,4 mm) que sai pela borda (−Y).
-3. Confira com o multímetro que não há curto entre VCC e GND antes de fechar.
+![Pinos e solda](img/montagem/sensor-sot23-solda.png)
 
-O GY-273 tem endereço I²C fixo **0x0D**.
-
-## Ímãs
-
-| Ímã | Medida | Onde | Polaridade |
+| Terminal | Sinal | Fio sugerido | Na estação |
 |---|---|---|---|
-| A (direção) | 5×2 mm | Túnel radial da biruta, no lado oposto à aleta | Face **S voltada para o eixo** |
-| B (velocidade) | 4×1 mm | Bolso no topo do cubo do rotor, a 15 mm do eixo | Face **S para cima**, rente à superfície |
+| 1 | VCC | vermelho | 3V3 |
+| 2 | OUT | amarelo | GPIO **4** (vento) ou **3** (chuva) |
+| 3 | GND | preto | GND |
 
-- Para achar o polo S, use uma bússola: o lado do ímã que **atrai a ponta N** da agulha é o polo S. Marque com caneta.
-- Cole com epóxi. No ímã A, feche o túnel com epóxi só depois de conferir a polaridade.
-- O ímã A fica do lado do bico, então o ângulo do ímã é o ângulo de **onde o vento vem**.
-- Mantenha o ímã A longe do Hall: ele pode causar pulsos falsos (veja [testes e manutenção](montagem-3d-testes-e-manutencao.md#pulsos-falsos-no-hall)).
+- Confira os terminais no datasheet da TI antes de soldar.
+- A saída é push-pull: **não precisa de pull-up**. Um resistor de 1 MΩ para 3V3 é opcional e evita que a entrada fique solta se o cabo romper.
+- O sensor mede o campo que atravessa a face do encapsulamento: ele vai **deitado** no bolso, nunca de lado.
+- No pluviômetro, num dos lados da báscula o ímã **fica parado** sobre o sensor, e o pino fica em nível baixo. Isso é o esperado.
 
-## Sensor Hall (velocidade)
+![Onde fica o sensor do pluviômetro](img/montagem/pluviometro-corte.png)
 
-O Hall fica **fixo** no braço e vê o ímã B passar a cada volta do rotor: 1 pulso por volta.
+![Suportes](img/montagem/sensor-suportes.png)
 
-1. Solde **3 fios** (VCC, GND, OUT) nos terminais e isole com termorretrátil.
-2. Passe os três fios **de baixo para cima**: do bolso da base, pelo passa-fios Ø3,6 e pelo furo axial (Ø3,2) do eixo, até saírem pelo **furo lateral** (z ≈ 51).
-3. Encaixe o braço no topo do eixo, passando os fios pela janela do colar e pelo canal da barra, até o bolso.
-4. Assente o sensor no bolso (**face marcada para baixo**, terminais para o colar) e cole.
-5. Cubra o canal com fita.
+## AS5600 (biruta)
 
-O furo do eixo tem Ø3,2 mm: três fios de 28 AWG passam folgados. Com fios mais grossos, não force.
+Endereço I²C fixo: **0x36**.
 
-### Escolha do sensor
+| Pino da placa | Ligação |
+|---|---|
+| VCC | 3V3 |
+| GND | GND |
+| SDA | GPIO **6** |
+| SCL | GPIO **7** |
+| **DIR** | **GND** (o ângulo cresce no sentido horário, visto de cima) |
+| OUT, PGO | Soltos |
 
-O A3144 só é garantido a 5 V e consome até 4,4 mA o tempo todo: serve para testes. Numa estação a bateria, use o DRV5032 (omnipolar, microamperes) com o pull-up adequado. A comparação está em [hardware.md](hardware.md#escolha-do-sensor-hall). O A3144 liga **só com polo sul** na face marcada; o DRV5032 não depende do polo.
+- Em 3,3 V o AS5600 precisa de VDD5V e VDD3V3 ligados entre si. A maioria das placas já traz a ligação; se o chip não responder, confira.
+- Se a placa tiver LED, retire-o: ele gasta bateria o tempo todo.
+- O chip fica **sempre alimentado** (cerca de 1,5 mA), o que pesa muito na bateria. Veja [energia.md](energia.md).
 
 ## Ligação à estação
 
-Os GPIOs de SDA, SCL e vento são definidos na configuração da estação; a pinagem do ESP32-C3 está em [hardware.md](hardware.md#pinagem-do-esp32-c3). Os GPIOs 21, 22 e 27 do exemplo em [adaptacao_sensores_v2/](../adaptacao_sensores_v2/README.md) são de um ESP32 comum e **não valem** para o ESP32-C3.
+![Ligação da estação](img/ligacao.svg)
 
-| Sensor | Pino do sensor | Ligação |
-|---|---|---|
-| GY-273 | VCC, GND | 3,3 V, GND |
-| | SDA, SCL | SDA e SCL da estação |
-| Hall | VCC | 3,3 V (DRV5032) ou 5 V (A3144) |
-| | GND | GND |
-| | OUT | GPIO de vento, com pull-up para 3,3 V |
+Os GPIOs se escolhem no assistente da placa; os da tabela são o padrão ([hardware.md](hardware.md#pinagem-do-esp32-c3)). Mantenha o cabo do I²C em até cerca de 1 m, e use conectores que permitam trocar um instrumento sem refazer soldas.
 
-- Com o A3144 a 5 V, o pull-up em 3,3 V mantém o sinal seguro para o ESP32.
-- Cabo de até cerca de 1 m para o I²C.
-- A calibração (direção, norte e fator de velocidade) está em [calibracao.md](calibracao.md).
+## Por que 3 ímãs, e até que vento mede
 
-## Próximo guia
+O DRV5032FA olha o campo só cerca de **20 vezes por segundo**, e o limiar varia de unidade para unidade (liga entre 1,5 e 4,8 mT). Se o ímã passa entre duas olhadas, o pulso se perde e o vento forte aparece **mais fraco**.
 
-[Testes e manutenção](montagem-3d-testes-e-manutencao.md).
+Três ímãs a 0°, 60° e 120° formam um "ímã comprido": o sensor fica ligado de 49 a 53 % da volta em toda a faixa do datasheet, com **1 pulso por volta**. Com 4 ímãs, um sensor sensível ficaria quase sempre ligado; com 1, o tempo ligado seria curto demais.
+
+O gargalo é essa amostragem. Ímãs a mais não ajudam: o sensor já fica ligado cerca de metade da volta, que é o melhor possível. O que resta é fazer o rotor **girar mais devagar para o mesmo vento**, pondo os copos mais longe do eixo.
+
+| Centro do copo ao eixo | Arquivo | Vento máximo, sensor típico (20 Hz) | Pior caso (13 Hz) | `k_wind` para começar |
+|---|---|---|---|---|
+| **140 mm** (recomendado) | `07b` | **cerca de 23 m/s (83 km/h)** | cerca de 15 m/s (55 km/h) | **2,4** |
+| 83 mm (original) | `07` | cerca de 14 m/s (50 km/h) | cerca de 9 m/s (33 km/h) | 1,4 |
+
+Os copos são os mesmos (Ø40 mm); só a haste muda. Com o braço longo o conjunto gira num círculo de cerca de **32 cm**: afaste a biruta e o mastro.
+
+São valores **calculados**. Acima do limite a leitura pode aparecer **menor** que o vento real. Antes de confiar, gire o rotor à mão contando 20 voltas e confira se a estação registra 20 pulsos, e [calibre o `k_wind`](calibracao.md).
+
+Próximo: [testes e manutenção](montagem-3d-testes-e-manutencao.md). A calibração está em [calibracao.md](calibracao.md).

@@ -15,7 +15,7 @@ labels: bug
 **Ambiente**
 - Placa (modelo):
 - Bateria (tipo e capacidade):
-- Hall usado (A3144, DRV5032, outro):
+- Hall usado (DRV5032 e versão, outro):
 - Versão do site ou commit:
 
 **Log serial** (se for do firmware, cole as últimas linhas)

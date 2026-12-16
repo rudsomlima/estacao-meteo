@@ -24,6 +24,7 @@
     {"key": "has_wind",            "fw": "hasWind",           "def": 1,    "min": 0,    "max": 1,      "int": true},
     {"key": "has_vane",            "fw": "hasVane",           "def": 1,    "min": 0,    "max": 1,      "int": true},
     {"key": "has_rain",            "fw": "hasRain",           "def": 1,    "min": 0,    "max": 1,      "int": true},
+    {"key": "rain_both_edges",     "fw": "rainBoth",          "def": 0,    "min": 0,    "max": 1,      "int": true},
     {"key": "battery_mah",                                     "def": 3000, "min": 100,  "max": 100000},
     {"key": "pin_sda",             "fw": "pinSda",  "pin": true, "def": 6, "min": 0, "max": 21, "int": true},
     {"key": "pin_scl",             "fw": "pinScl",  "pin": true, "def": 7, "min": 0, "max": 21, "int": true},

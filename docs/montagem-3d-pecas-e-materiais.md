@@ -1,67 +1,85 @@
 # Montagem 3D: peças e materiais
 
-Primeiro de cinco guias sobre o anemômetro e a biruta (Windicator V2.0 Compact adaptado). Siga na ordem: **peças e materiais** → [impressão](montagem-3d-impressao.md) → [montagem](montagem-3d-passo-a-passo.md) → [sensores e fiação](montagem-3d-sensores-e-fiacao.md) → [testes e manutenção](montagem-3d-testes-e-manutencao.md).
+Guias da montagem: [1. peças](montagem-3d-pecas-e-materiais.md) · [2. impressão](montagem-3d-impressao.md) · [3. montagem](montagem-3d-passo-a-passo.md) · [4. sensores e fiação](montagem-3d-sensores-e-fiacao.md) · [5. testes e manutenção](montagem-3d-testes-e-manutencao.md) · [desenhos](montagem-3d-desenhos.md)
 
-> **Status:** o projeto de CAD existe, mas **nada foi impresso nem testado em hardware**. As medidas de folga abaixo são pontos de partida; ajuste na primeira peça. Sobre a licença das peças, veja [THIRD_PARTY.md](../THIRD_PARTY.md).
+Como montar a biruta, o anemômetro e o pluviômetro, do arquivo 3D ao teste. As peças partem de dois modelos do MakerWorld, adaptados para os sensores abaixo:
 
-![Vista explodida numerada](../adaptacao_sensores_v2/02_vista_explodida.png)
+- **Biruta e anemômetro:** *Fully optional smart weather station*, de PeppeBytes.
+- **Pluviômetro:** [*Rain Gauge*, de laisch](https://makerworld.com/pt/models/1366151-rain-gauge).
 
-![Vista explodida em corte, com as cotas de cada peça](../adaptacao_sensores_v2/05_cotas_explodida_corte.png)
-
-## Peças impressas (7)
-
-Os arquivos ficam em [adaptacao_sensores_v2/](../adaptacao_sensores_v2/README.md). Se não os tiver, gere-os com `fonte/build2.py` a partir do modelo original.
-
-| Arquivo | Peça | Origem |
+| Instrumento | Sensor | Ímãs |
 |---|---|---|
-| `01_base_com_bolso_GY273.stl` | Base com bolso do GY-273 e canal de cabos | Modificada |
-| `02_eixo_oco_prolongado.stl` | Eixo fixo, oco, com apoio de Ø7,9 mm para o 608ZZ | Modificada |
-| `03_biruta_com_furo_do_ima.stl` | Biruta com túnel do ímã A | Modificada |
-| `04_rotor_copos_ima_e_furo.stl` | Rotor de copos com furo no teto e bolso do ímã B | Modificada |
-| `05_braco_do_hall.stl` | Braço fixo que segura o A3144 | Nova |
-| `06_indicador_N_original.stl` | Aro indicador do norte | Original |
-| `07_arruela_original.stl` | Arruela espaçadora (furo Ø8,2 mm) | Original |
+| Biruta | AS5600 (ângulo) | 1 ímã 6 × 3 comum, em pé |
+| Anemômetro | DRV5032FA (Hall, SOT-23) | 3 ímãs 6 × 3 |
+| Pluviômetro | DRV5032FA (Hall, SOT-23) | 1 ímã 6 × 3 |
 
-`Windicator_sensores_placa.3mf` traz as sete numa mesma mesa (cerca de 216 × 219 mm) para o Bambu Studio ou o PrusaSlicer.
+> **Status:** tudo foi conferido no computador (encaixes, interferências e campo dos ímãs). **Nenhuma peça desta versão foi impressa nem testada em hardware.** Registre o que encontrar.
 
-## Itens de compra
+![Peças para imprimir](img/montagem/pecas-para-imprimir.png)
+
+## 1. Gere os arquivos
+
+Os `.stl` **não são distribuídos**: os modelos têm licença própria (veja [THIRD_PARTY.md](../THIRD_PARTY.md)). Você baixa os dois e um script faz as adaptações.
+
+1. No MakerWorld, baixe o `.3mf` de **Fully optional smart weather station** (PeppeBytes) e o de **Rain Gauge** (laisch).
+2. Salve os dois em `adaptacao_sensores_v2/origem/`.
+3. Com Python 3.10 ou mais novo, dentro de `adaptacao_sensores_v2/`:
+
+```bash
+pip install -r requirements.txt
+python fonte/gerar_pecas.py     # cria imprimir/
+python fonte/conferir.py        # deve terminar com TUDO CERTO
+```
+
+O script acha as peças pela forma, e não pelo nome. Se o autor atualizar o modelo, ele avisa qual peça não encontrou.
+
+## 2. Peças adaptadas (pasta `imprimir/`)
+
+| Arquivo | O que é | Qtde |
+|---|---|---|
+| `00_gabarito_608.stl` | Teste do encaixe do rolamento. **Imprima primeiro.** | 1 |
+| `01_biruta_copo_base.stl` | Copo que gira, para ímã comum em pé | 1 |
+| `01b_biruta_copo_base_ima_diametral.stl` | Alternativa ao 01, para ímã diametral deitado | (ou) |
+| `02_biruta_flecha_e_lastro.stl` | Flecha com rabo de andorinha e o lastro | 1 |
+| `03_biruta_cabecote.stl` | Parte fixa: rolamento e placa AS5600 | 1 |
+| `04_biruta_tampa.stl` | Tampa (serve à biruta e ao anemômetro) | **2** |
+| `05_anemometro_rotor.stl` | Rotor com 3 bolsos de ímã e 1 de contrapeso | 1 |
+| `06_anemometro_cilindro_fixo.stl` | Parte fixa: rolamento e sensor | 1 |
+| `07b_anemometro_copos_x3_braco_longo.stl` | Três copos com o centro a 140 mm (**recomendado**) | 1 |
+| `07_anemometro_copos_x3.stl` | Alternativa compacta: braço original, mede menos vento | (ou) |
+| `08_suporte_drv5032_anemometro.stl` | Berço do sensor do anemômetro | 1 |
+| `09_suporte_drv5032_pluviometro.stl` | Espaçador com o berço do sensor de chuva | 1 |
+
+## 3. Peças do autor, sem mudanças
+
+Imprima direto do `.3mf`:
+
+| Para | Peças |
+|---|---|
+| Pluviômetro (*Rain Gauge*) | `Base`, `Bucket_V3`, `Funnel`, `Mesh`, `Electronics_Lid`, `cable_plug` e, se for usar, o suporte `Mounting` |
+| Fixação | `supporti ...` (braços e acoplamento ao mastro) |
+| Abrigo e caixa | `sensors cover ...`, `scatola da palo ...` |
+
+**Não imprima** `cilindro rotante`, `Banderuola`, `Cilindro fisso`, `anemometro_cil_rot`, `anemometro_cil_fisso` nem `anemometro pala`: os arquivos 01 a 07 substituem todas.
+
+## 4. Lista de compras (vento e chuva)
 
 | Qtde | Item | Observação |
 |---|---|---|
-| 2 | Rolamento **608ZZ** (8×22×7 mm) | Veja a próxima seção |
-| 1 | GY-273 (QMC5883L) | Confira o chip: HMC5883L não funciona com este firmware |
-| 1 | Sensor Hall do anemômetro | A3144 nos testes; para bateria, DRV5032 (veja [hardware.md](hardware.md#escolha-do-sensor-hall)) |
-| 1 | Ímã de neodímio 5×2 mm | Ímã A, na biruta |
-| 1 | Ímã de neodímio 4×1 mm | Ímã B, no rotor |
-| 1 | Resistor de pull-up | 10 kΩ (A3144) ou 1 MΩ (DRV5032) |
-| 0,5 m | Fio 28 AWG, 7 condutores ou mais | 4 do GY-273 e 3 do Hall |
-| 3 | Parafusos M4 | Furos Ø5 mm da base, a 17,5 mm do centro |
-| — | Epóxi de 5 min, fita Kapton | Ímãs, placa e sensor |
+| 5 | Ímã de neodímio **6 × 3 mm** | 1 biruta, 3 anemômetro, 1 pluviômetro. O ímã comum (polos nas faces) serve. Compre alguns a mais. |
+| 1 | Módulo **AS5600** | A plaquinha comum de cerca de 23 × 23 mm. **Meça a sua.** |
+| 2 | **DRV5032FADBZR** (SOT-23) | Anemômetro e pluviômetro. Compre 2 de reserva: são minúsculos |
+| 2 | Capacitor cerâmico de 100 nF | Um junto de cada DRV5032 |
+| 2 | Rolamento **608ZZ** (8 × 22 × 7 mm) | Em área com maresia, prefira 2RS |
+| ~1,3 g | Fio de solda | Contrapeso do rotor. Nada que o ímã atraia. |
+| — | Fio 28 a 30 AWG | 4 vias (biruta) e 3 vias (anemômetro e pluviômetro) |
+| — | Epóxi ou cola quente, termorretrátil fino | |
+| 9 | Inserto de latão M3 e parafuso M3 × 12 cabeça chata | Pluviômetro, conforme o autor |
+| — | Filamento de 1,75 mm | Eixo da báscula do pluviômetro |
+| — | Parafusos e mastro | Conforme os modelos dos autores |
 
-## O rolamento 608ZZ
+Ferramentas: ferro de solda de ponta fina, pinça, multímetro, lupa (ajuda muito) e, se possível, uma balança de 0,1 g.
 
-| Medida | Valor |
-|---|---|
-| Furo (interno) | 8 mm |
-| Diâmetro externo | 22 mm |
-| Largura | 7 mm |
-| Sufixo ZZ | Duas blindagens metálicas |
+A eletrônica da estação (ESP32-C3, sensores de ambiente, bateria) está em [hardware.md](hardware.md).
 
-- É o rolamento mais comum do mercado (patins, *spinners*, impressoras 3D). Compre dois da mesma marca.
-- **2RS** (borracha) também serve e protege melhor da poeira, mas tem mais atrito de partida. Para vento fraco, prefira ZZ e vedação por fora.
-- O 627ZZ (7 mm de furo) **não serve** neste modelo: o eixo foi ajustado para 8 mm. As versões anteriores desta documentação citavam 627ZZ, pela suposição de que o eixo era de 7 mm. As medidas do arquivo original (eixo de Ø8,25 mm e arruela de furo Ø8,2 mm) já eram de 8 mm.
-- O diâmetro externo e a largura são iguais aos do 627ZZ, então os alojamentos de Ø22 mm × 7 mm da biruta e do rotor não mudaram.
-- Rolamentos de aço desviam um pouco o campo do ímã A. Veja [calibracao.md](calibracao.md).
-
-## Ferramentas
-
-- Paquímetro (essencial para o teste de encaixe).
-- Lima fina ou lixa 400 a 800, estilete para rebarbas.
-- Pinça, ferro de solda, termorretrátil fino.
-- Mistura de epóxi e palito; fita adesiva de papel.
-- Multímetro.
-- Uma broca de Ø3 mm para limpar a passagem dos fios, se precisar.
-
-## Próximo guia
-
-[Impressão](montagem-3d-impressao.md).
+Próximo: [impressão](montagem-3d-impressao.md).

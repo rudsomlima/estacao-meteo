@@ -30,24 +30,22 @@ button.s{background:#1d2529}#m{margin:10px 0;min-height:20px;color:#7dd3fc}
 <div class="c"><span>Direcao</span><b id="d">-</b></div><div class="c"><span>Chuva (basculadas)</span><b id="r">-</b></div>
 <div class="c"><span>Temperatura</span><b id="T">-</b></div><div class="c"><span>Umidade</span><b id="H">-</b></div>
 <div class="c"><span>Pressao</span><b id="P">-</b></div><div class="c"><span>Bateria</span><b id="V">-</b></div>
+<div class="c"><span>Ima da biruta</span><b id="M">-</b></div>
 </div>
 <div id="m"></div>
-<button id="c1" onclick="cal()">Calibrar a biruta: comecar</button>
-<button class="s" onclick="north()">Mostrar o angulo do norte</button>
+<button onclick="north()">Mostrar o angulo do norte</button>
 <button class="s" onclick="fin()">Terminar o modo bancada</button>
-<p>Calibrar: toque em comecar, gire a biruta 360 graus devagar duas vezes e toque de novo. Norte: aponte a biruta para o norte e toque.
+<p>Ima da biruta: deve mostrar "ima ok". Norte: aponte a biruta para o norte e toque.
 O numero do norte vai em Configuracoes &gt; Ajuste do norte da biruta, no site.</p>
 <script>
-let rec=false;const $=i=>document.getElementById(i);
+const $=i=>document.getElementById(i);
 async function L(){try{const j=await (await fetch('/api/live')).json();
 $('w').textContent=j.wind.toFixed(1)+' m/s';$('g').textContent=j.gust.toFixed(1)+' m/s';
 $('d').textContent=j.dir_ok?Math.round(j.dir)+'°':'-';$('r').textContent=j.rain;
 $('T').textContent=j.temp.toFixed(1)+'°C';$('H').textContent=j.hum<0?'-':Math.round(j.hum)+'%';
 $('P').textContent=j.pres.toFixed(0)+' hPa';$('V').textContent=j.vbat.toFixed(2)+' V';
-$('t').textContent=j.name+' · faltam '+Math.ceil(j.left_s/60)+' min';rec=j.rec;
-$('c1').textContent=rec?'Calibrar a biruta: terminar':'Calibrar a biruta: comecar';}catch(e){$('t').textContent='sem conexao'}}
+$('t').textContent=j.name+' · faltam '+Math.ceil(j.left_s/60)+' min';$('M').textContent=j.magnet;}catch(e){$('t').textContent='sem conexao'}}
 async function post(u){const r=await fetch(u,{method:'POST'});return r.json()}
-async function cal(){const j=await post(rec?'/api/cal/finish':'/api/cal/start');$('m').textContent=j.msg||''}
 async function north(){$('m').textContent='lendo por 3 s...';const j=await (await fetch('/api/north')).json();$('m').textContent=j.msg}
 async function fin(){await post('/api/end');$('m').textContent='Encerrado. A estacao segue a rotina.'}
 setInterval(L,1000);L();
@@ -57,8 +55,6 @@ static WebServer server(80);
 static volatile uint32_t benchWind = 0;
 static volatile int64_t benchLastUs = 0;
 static bool endNow = false;
-static bool recording = false;
-static int16_t mnx, mxx, mny, mxy;
 
 static void IRAM_ATTR isrBenchWind() {
   const int64_t now = esp_timer_get_time();
@@ -82,7 +78,7 @@ static void handleLive(uint32_t leftS) {
   d["name"] = stationId.isEmpty() ? String("estacao") : stationId;
   d["wind"] = liveWind; d["gust"] = liveGust; d["dir"] = liveDir; d["dir_ok"] = liveDirOk;
   d["rain"] = rtcRainTips; d["temp"] = liveTemp; d["hum"] = liveHum; d["pres"] = livePres; d["vbat"] = liveV;
-  d["rec"] = recording; d["left_s"] = leftS;
+  d["magnet"] = vaneMagnetText(); d["left_s"] = leftS;
   String out;
   serializeJson(d, out);
   server.send(200, "application/json", out);
@@ -110,12 +106,11 @@ void benchRun(uint8_t minutes) {
   Console.printf("Modo bancada por %u min: http://%s.local ou http://%s\n", minutes, host, ip.c_str());
   pushEvent(EV_BENCH, minutes, 0, ip.c_str());
 
-  const bool magOk = qmcStart();
+  const bool vaneOk = vaneStart();
   rainAttach();
   attachInterrupt(digitalPinToInterrupt(PIN_WIND), isrBenchWind, FALLING);
   benchWind = 0;
   endNow = false;
-  recording = false;
   ex = ey = 0;
   memset(secBuckets, 0, sizeof(secBuckets));
 
@@ -124,28 +119,14 @@ void benchRun(uint8_t minutes) {
 
   server.on("/", HTTP_GET, []() { server.send_P(200, "text/html", PAGE); });
   server.on("/api/live", HTTP_GET, [&]() { handleLive(leftS()); });
-  server.on("/api/cal/start", HTTP_POST, [&]() {
-    if (!magOk) return reply("QMC5883L nao respondeu (0x0D).", false);
-    mnx = mny = 32767; mxx = mxy = -32768;
-    recording = true;
-    reply("Gravando: gire a biruta 360 graus, duas vezes, e toque em terminar.");
-  });
-  server.on("/api/cal/finish", HTTP_POST, [&]() {
-    recording = false;
-    const float rx = (mxx - mnx) / 2.0f, ry = (mxy - mny) / 2.0f;
-    if (rx < 20 || ry < 20) return reply("Sinal fraco demais. Aproxime o ima ou use a faixa de 8 G.", false);
-    const float m = (rx + ry) / 2.0f;
-    saveCalibration((mxx + mnx) / 2.0f, (mxy + mny) / 2.0f, m / rx, m / ry);
-    reply("Calibrado (raio X " + String((int)rx) + ", Y " + String((int)ry) + "). Agora mostre o angulo do norte.");
-  });
   server.on("/api/north", HTTP_GET, [&]() {
-    if (!magOk) return reply("QMC5883L nao respondeu (0x0D).", false);
+    if (!vaneOk) return reply("AS5600 nao respondeu (0x36).", false);
     double sx = 0, sy = 0;
     int n = 0;
     const uint32_t t0 = millis();
     while (millis() - t0 < 3000) {
       double ux, uy;
-      if (magVector(ux, uy)) { sx += ux; sy += uy; n++; }
+      if (vaneVector(ux, uy)) { sx += ux; sy += uy; n++; }
       delay(40);
     }
     if (n < 3) return reply("Sem leitura da biruta.", false);
@@ -160,16 +141,12 @@ void benchRun(uint8_t minutes) {
     server.handleClient();
     if (usbPlugged()) { usbOpen(); usbPoll(); }  // com o cabo no computador, o site continua reconhecendo a placa
 
-    int16_t x, y;
-    if (magOk && qmcRead(x, y)) {
-      if (recording) { mnx = min(mnx, x); mxx = max(mxx, x); mny = min(mny, y); mxy = max(mxy, y); }
-      const float bx = (x - calCx) * calSx, by = (y - calCy) * calSy, m = sqrtf(bx * bx + by * by);
-      if (m > 1) {
-        ex = ex * 0.8 + (bx / m) * 0.2;
-        ey = ey * 0.8 + (by / m) * 0.2;
-        liveDir = angleFromVector(ex, ey);
-        liveDirOk = true;
-      }
+    double ux, uy;
+    if (vaneOk && vaneVector(ux, uy)) {
+      ex = ex * 0.8 + ux * 0.2;
+      ey = ey * 0.8 + uy * 0.2;
+      liveDir = angleFromVector(ex, ey);
+      liveDirOk = true;
     }
 
     const uint32_t now = millis();
@@ -182,8 +159,8 @@ void benchRun(uint8_t minutes) {
       uint32_t three = 0, best = 0;
       for (int i = 1; i <= 3; i++) three += secBuckets[(secIdx + 10 - i) % 10];
       for (int i = 0; i < 10; i++) best = max(best, secBuckets[i]);
-      liveWind = cfg.kWind * (three / 3.0f);
-      liveGust = cfg.kWind * best;
+      liveWind = cfg.kWind / WIND_PULSES_PER_REV * (three / 3.0f);
+      liveGust = cfg.kWind / WIND_PULSES_PER_REV * best;
     }
     if (now - lastSlow >= 2000) {
       lastSlow = now;
@@ -197,7 +174,5 @@ void benchRun(uint8_t minutes) {
   server.stop();
   if (mdns) MDNS.end();
   detachInterrupt(digitalPinToInterrupt(PIN_WIND));
-  qmcStop();
-  recording = false;
   Console.println("Modo bancada encerrado.");
 }

@@ -32,8 +32,8 @@ function sensorsOf(c: StationConfig, r: Reading) {
   return [
     envRow,
     hasVane
-      ? { name: 'QMC5883L · direção da biruta', state: (Number.isFinite(r.dir) ? 'ok' : 'bad') as 'ok' | 'bad', pin: `${i2c} · 0x0D` }
-      : { name: 'QMC5883L · direção da biruta: não instalada', state: 'off' as const, pin: '—' },
+      ? { name: 'AS5600 · direção da biruta', state: (Number.isFinite(r.dir) ? 'ok' : 'bad') as 'ok' | 'bad', pin: `${i2c} · 0x36` }
+      : { name: 'AS5600 · direção da biruta: não instalada', state: 'off' as const, pin: '—' },
     hasWind
       ? { name: 'Hall · giro do anemômetro', state: (Number.isFinite(r.wind) ? 'ok' : 'bad') as 'ok' | 'bad', pin: pin('pin_wind') }
       : { name: 'Hall · giro do anemômetro: não instalado', state: 'off' as const, pin: '—' },

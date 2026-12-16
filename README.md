@@ -30,7 +30,7 @@ Estação meteorológica **de baixo consumo com ESP32-C3**, feita para rodar a b
 - **Instalação remota por código:** o site gera um código de pareamento; quem instala só escolhe o Wi-Fi no celular e digita o código, sem copiar chave nem usar computador.
 - **Reconhecimento por USB:** ao plugar o ESP32, o site (Chrome/Edge) o reconhece, diz qual estação é e grava Wi-Fi, endereço e chave sem digitar no portal. Com a placa no cabo, salvar a configuração a aplica na hora.
 - **Atualização de firmware pelo ar (OTA)** publicada pelo site, com conferência de SHA-256.
-- **Modo bancada:** ao ligar, a estação abre por alguns minutos (configurável) uma página local para ver os sensores e calibrar a biruta sem cabo serial.
+- **Modo bancada:** ao ligar, a estação abre por alguns minutos (configurável) uma página local para ver os sensores e achar o norte da biruta sem cabo serial.
 - **Pedidos assinados:** o token do administrador (para scripts) nunca viaja (HMAC com janela de 2 minutos), e a estação pode enviar por HTTP assinado em vez de HTTPS.
 - **Firmware econômico:** deep sleep, contagem de vento em light sleep, envio em lote, reconexão Wi-Fi rápida, rajada urgente e portal Wi-Fi para o primeiro uso.
 - **Dado no padrão dos equipamentos profissionais:** modo contínuo com média, rajada e direção vetorial do período inteiro.
@@ -103,9 +103,9 @@ Em outro terminal, `cd web && npm run dev` (o Vite encaminha `/api` para o Worke
 
 | Sensor | ESP32-C3 |
 |---|---|
-| BME280, MS5611 (GY-63) e GY-273 (QMC5883L) | SDA = GPIO6, SCL = GPIO7 (os pinos e o sensor se escolhem no site) |
-| Hall do anemômetro | GPIO4 |
-| Hall do pluviômetro | GPIO3 (acorda do deep sleep) |
+| BME280, MS5611 (GY-63) e AS5600 | SDA = GPIO6, SCL = GPIO7 (os pinos e o sensor se escolhem no site) |
+| DRV5032 do anemômetro | GPIO4 |
+| DRV5032 do pluviômetro | GPIO3 (acorda do deep sleep) |
 | Bateria | GPIO0, divisor de 2× 1 MΩ |
 
 ![Pinagem do ESP32-C3 SuperMini](docs/img/pinagem.svg)
@@ -127,14 +127,14 @@ Estimativas de folha de dados. Meça na sua placa ([docs/energia.md](docs/energi
 firmware/                ESP32-C3 (PlatformIO)
 worker/                  API em Cloudflare Worker + D1 (também serve o site)
 web/                     Site: React, Vite, Tailwind v4, motion, Lenis, MapLibre
-adaptacao_sensores_v2/   CAD e documentação do anemômetro e da biruta (Windicator adaptado)
+adaptacao_sensores_v2/   scripts que geram as peças 3D da biruta, do anemômetro e do pluviômetro
 docs/                    Documentação, figuras (telas e diagramas) e as ferramentas que as geram
 ```
 
 ## Limites conhecidos
 
 - Só a parte de gravação, configuração pela USB e envio foi testada numa placa real. Sensores, consumo e campo seguem sem validação (veja o aviso no topo).
-- O A3144 só é garantido a partir de 4,5 V. Em estações a bateria use um Hall de baixa tensão e baixa corrente, como o DRV5032.
+- O DRV5032 amostra devagar: o rotor precisa dos 3 ímãs em arco (confiável até uns 14 m/s, ou 50 km/h, pelo cálculo). O AS5600 reduz muito a autonomia da bateria. Veja [hardware](docs/hardware.md#o-sensor-hall) e [energia](docs/energia.md).
 - O HTTPS não valida o certificado por padrão (veja [docs/firmware.md](docs/firmware.md#segurança)).
 - O campo de vento do mapa é uma interpolação visual entre estações, e não um modelo meteorológico.
 - A API não tem limite de requisições (crie uma regra de rate limit na Cloudflare para `/api/ingest`). Os endpoints de leitura são públicos.
@@ -146,4 +146,4 @@ Medições de bancada, correções de documentação e relatos de montagem ajuda
 
 ## Licença e créditos
 
-Código sob licença [MIT](LICENSE). As peças de vento são baseadas no **Windicator V2.0 Compact**, que tem licença própria: veja [THIRD_PARTY.md](THIRD_PARTY.md). Mapas © colaboradores do OpenStreetMap.
+Código sob licença [MIT](LICENSE). As peças 3D são baseadas nos modelos **Fully optional smart weather station** (PeppeBytes) e **Rain Gauge** (laisch), que têm licença própria: veja [THIRD_PARTY.md](THIRD_PARTY.md). Mapas © colaboradores do OpenStreetMap.

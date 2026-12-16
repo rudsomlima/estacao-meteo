@@ -32,6 +32,7 @@ export interface StationConfig {
   charge_above_v: number // 0 = desligado; acima disso a estação considera que está carregando
   charge_interval_min: number // intervalo enquanto carrega
   send_every: number // envia a cada N leituras (lote)
+  rain_both_edges: number // 1 = conta as duas viradas do sinal (ímã para sobre o sensor num dos lados)
   continuous_wind: number // 1 = conta o vento o ciclo todo em light sleep
   urgent_gust_kmh: number // 0 = desligado; acima disso envia na hora
   bench_min: number // minutos do modo bancada ao ligar (0 = desligado)

@@ -27,3 +27,22 @@ O que foi e o que **não** foi verificado na reorganização da programação de
 7. **CI.** Os jobs do GitHub Actions rodaram só localmente (compilação, `tsc`, build); o novo passo `gen_schema.py --check` ainda não passou no GitHub.
 8. **Smoke da API** (`worker/scripts/smoke.mjs`): não foi rodado depois das mudanças.
 9. **Capturas de tela** de `docs/img/guia/*`: mostram a interface antiga do assistente.
+
+## Troca para AS5600 e DRV5032 (firmware 0.6.0)
+
+Compilado, mas **nada testado em hardware**:
+
+- Imprimir o gabarito do 608 e depois as peças; conferir o encaixe da placa AS5600 e dos suportes do DRV5032.
+- Gerar as peças a partir de um `.3mf` recém-baixado do MakerWorld (só foi testado com o do autor do projeto).
+- AS5600: resposta em 0x36, estado do ímã, ângulo em 360° e sentido.
+- AS5600 em LPM3: corrente real com o ESP32 em deep sleep.
+- DRV5032 com 3 ímãs em arco: 1 pulso por volta, sem extras, a partir de qual rotação começa a perder.
+- Pluviômetro: 20 basculadas contadas como 20, com **Contar as duas viradas** ligado.
+- Fator do anemômetro contra uma referência.
+
+## Pluviômetro Rain Gauge e braço longo
+
+- [ ] Imprimir a báscula com a pausa do ímã e conferir se ela vira livre no filamento.
+- [ ] Espaçador 09 no rebaixo: 20 basculadas contadas como 20, acordado e em deep sleep, com a báscula parada de cada lado.
+- [ ] Firmware: a placa não fica acordando sozinha com o ímã parado sobre o sensor (conferir o consumo ou o log).
+- [ ] Braço longo (07b): o rotor parte com vento fraco, não vibra e as hastes aguentam; 20 voltas dadas à mão contam 20.

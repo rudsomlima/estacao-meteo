@@ -12,10 +12,12 @@ web/public/maplibre/
 .DS_Store
 Thumbs.db
 
-# Modelos 3D: o Windicator original tem licença própria (veja THIRD_PARTY.md).
-# Remova estas linhas só depois de confirmar que pode redistribuir.
+# Modelos 3D de terceiros não são distribuídos (veja THIRD_PARTY.md).
 *.stl
 *.3mf
 web/public/firmware/
 
 web/public/__lan
+# projeto anterior e testes: ficam só no computador
+adaptacao_sensores_v2/antigos/
+__pycache__/

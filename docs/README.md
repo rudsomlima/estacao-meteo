@@ -17,15 +17,16 @@
 
 ## Montagem 3D
 
-Anemômetro e biruta (Windicator adaptado, rolamentos **608ZZ**). Leia na ordem.
+Biruta, anemômetro e pluviômetro (AS5600 e DRV5032, rolamentos **608ZZ**). Leia na ordem.
 
 | Guia | Para quê |
 |---|---|
-| [montagem-3d-pecas-e-materiais.md](montagem-3d-pecas-e-materiais.md) | Peças impressas, itens de compra, ferramentas e o rolamento 608ZZ |
-| [montagem-3d-impressao.md](montagem-3d-impressao.md) | Material, orientação, parâmetros e o teste de encaixe do rolamento |
-| [montagem-3d-passo-a-passo.md](montagem-3d-passo-a-passo.md) | Montagem mecânica, da base ao rotor |
-| [montagem-3d-sensores-e-fiacao.md](montagem-3d-sensores-e-fiacao.md) | GY-273, A3144, ímãs, polaridade e fios pelo eixo |
+| [montagem-3d-pecas-e-materiais.md](montagem-3d-pecas-e-materiais.md) | Peças modificadas e itens de compra |
+| [montagem-3d-impressao.md](montagem-3d-impressao.md) | Medidas a conferir, material e orientação |
+| [montagem-3d-passo-a-passo.md](montagem-3d-passo-a-passo.md) | Montagem da biruta e do anemômetro |
+| [montagem-3d-sensores-e-fiacao.md](montagem-3d-sensores-e-fiacao.md) | AS5600, DRV5032, ligações e limite de velocidade |
 | [montagem-3d-testes-e-manutencao.md](montagem-3d-testes-e-manutencao.md) | Testes de bancada, falhas comuns e manutenção |
+| [montagem-3d-desenhos.md](montagem-3d-desenhos.md) | Desenhos de cada peça, cortes, detalhes e montagem em imagens |
 
 ## Figuras
 

@@ -78,8 +78,8 @@
 <text x="650" y="492" font-size="11" fill="#0f172a" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" >SDO: deixar solto (é do modo SPI)</text>
 <text x="650" y="516" font-size="10" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >Sensível à luz: abrigue do sol direto.</text>
 <rect x="520" y="550" width="500" height="190" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" />
-<text x="536" y="576" font-size="15" fill="#0f172a" text-anchor="start" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif" >GY-273  ·  QMC5883L</text>
-<text x="536" y="594" font-size="11" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >bússola da biruta (direção do vento)</text>
+<text x="536" y="576" font-size="15" fill="#0f172a" text-anchor="start" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif" >AS5600</text>
+<text x="536" y="594" font-size="11" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >ângulo da biruta (direção do vento)</text>
 <path d="M390,626 L520,626" fill="none" stroke="#d62828" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="390" cy="626" r="3.6" fill="#d62828"/>
 <circle cx="520" cy="626" r="3.6" fill="#d62828"/>
@@ -97,8 +97,9 @@
 <circle cx="520" cy="704" r="3.6" fill="#1d4ed8"/>
 <text x="530" y="708" font-size="11" fill="#1d4ed8" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" >SDA</text>
 <rect x="640" y="608" width="360" height="28" rx="6" fill="#ecfeff" stroke="#0891b2" stroke-width="1.4" />
-<text x="820" y="627" font-size="12" fill="#0e7490" text-anchor="middle" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif" >endereço 0x0D  (fixo)</text>
-<text x="650" y="658" font-size="11" fill="#0f172a" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" >DRDY: deixar solto</text>
-<text x="650" y="682" font-size="10" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >Se o seu GY-273 for HMC5883L (0x1E), não funciona.</text>
+<text x="820" y="627" font-size="12" fill="#0e7490" text-anchor="middle" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif" >endereço 0x36  (fixo)</text>
+<text x="650" y="658" font-size="11" fill="#0f172a" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" >DIR → GND    (ângulo no sentido horário)</text>
+<text x="650" y="676" font-size="11" fill="#0f172a" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" >OUT e PGO: deixar soltos</text>
+<text x="650" y="700" font-size="10" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >Precisa de um ímã diametral, de 0,5 a 3 mm do chip.</text>
 <text x="40" y="840" font-size="12" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >Em "BME280 + MS5611" o BME280 fica em 0x76 e o MS5611 em 0x77. Dois módulos no mesmo endereço não funcionam.</text>
 </svg>

@@ -24,6 +24,7 @@ export const LIMITS: Record<string, [number, number]> = {
   has_wind: [0, 1],
   has_vane: [0, 1],
   has_rain: [0, 1],
+  rain_both_edges: [0, 1],
   battery_mah: [100, 100000],
   pin_sda: [0, 21],
   pin_scl: [0, 21],
@@ -31,7 +32,7 @@ export const LIMITS: Record<string, [number, number]> = {
   pin_rain: [0, 21],
   pin_vbat: [0, 21],
 }
-export const INTEGER_FIELDS = ['interval_min', 'wind_window_s', 'gust_window_s', 'samples', 'wifi_timeout_s', 'slow_factor', 'charge_interval_min', 'send_every', 'continuous_wind', 'urgent_gust_kmh', 'bench_min', 'wifi_tx_save', 'idle_every', 'env_sensor', 'has_wind', 'has_vane', 'has_rain', 'pin_sda', 'pin_scl', 'pin_wind', 'pin_rain', 'pin_vbat']
+export const INTEGER_FIELDS = ['interval_min', 'wind_window_s', 'gust_window_s', 'samples', 'wifi_timeout_s', 'slow_factor', 'charge_interval_min', 'send_every', 'continuous_wind', 'urgent_gust_kmh', 'bench_min', 'wifi_tx_save', 'idle_every', 'env_sensor', 'has_wind', 'has_vane', 'has_rain', 'rain_both_edges', 'pin_sda', 'pin_scl', 'pin_wind', 'pin_rain', 'pin_vbat']
 export const SCHEMA_DEFAULTS = {
   interval_min: 10,
   wind_window_s: 8,
@@ -56,6 +57,7 @@ export const SCHEMA_DEFAULTS = {
   has_wind: 1,
   has_vane: 1,
   has_rain: 1,
+  rain_both_edges: 0,
   battery_mah: 3000,
   pin_sda: 6,
   pin_scl: 7,

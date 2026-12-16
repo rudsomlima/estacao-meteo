@@ -24,7 +24,7 @@ export interface Config {
   mm_per_tip: Num; k_wind: Num; dir_offset: Num
   slow_below_v: Num; slow_factor: Num; critical_v: Num
   charge_above_v: Num; charge_interval_min: Num
-  send_every: Num; continuous_wind: Num; urgent_gust_kmh: Num; bench_min: Num; wifi_tx_save: Num
+  send_every: Num; continuous_wind: Num; rain_both_edges: Num; urgent_gust_kmh: Num; bench_min: Num; wifi_tx_save: Num
   idle_every: Num; env_sensor: Num; has_wind: Num; has_vane: Num; has_rain: Num; pin_sda: Num; pin_scl: Num; pin_wind: Num; pin_rain: Num; pin_vbat: Num
   battery_chem: 'li' | 'lfp' | 'lipo' | 'aa'; battery_mah: Num
   version: Num

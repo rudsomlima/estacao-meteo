@@ -7,7 +7,7 @@ Firmware do ESP32-C3 em PlatformIO (Arduino). Mede, guarda um lote, envia por HT
 ```bash
 cd firmware
 pio run -t upload                 # compila e grava pelo cabo USB
-pio device monitor                # log e calibração da biruta
+pio device monitor                # log e ângulo do norte
 ```
 
 Há **um só firmware** (ambiente `esp32c3`), igual para a bancada e para o campo. A porta USB nativa do ESP32-C3 só é aberta quando há um computador do outro lado do cabo:
@@ -15,7 +15,7 @@ Há **um só firmware** (ambiente `esp32c3`), igual para a bancada e para o camp
 | Situação | O que a placa faz |
 |---|---|
 | **Sem cabo**, ou cabo só de carga (bateria, painel solar, carregador) | Ciclo de baixo consumo: mede, envia, dorme. A USB não é aberta e não custa nada. |
-| **Cabo num computador** | Ao ligar, atende o site por alguns segundos (configura Wi-Fi, endereço e chave) e aceita `c`/`n` no monitor serial. Depois **não dorme** enquanto o cabo estiver ali, para a porta continuar disponível para gravar. Mede normalmente, sem light sleep. |
+| **Cabo num computador** | Ao ligar, atende o site por alguns segundos (configura Wi-Fi, endereço e chave) e aceita `n` no monitor serial. Depois **não dorme** enquanto o cabo estiver ali, para a porta continuar disponível para gravar. Mede normalmente, sem light sleep. |
 
 Por isso gravar uma placa que está no computador funciona a qualquer hora, sem apertar RESET nem BOOT. Uma placa **sem cabo** dorme entre as leituras e a porta some do computador: para gravá-la, plugue o cabo e aperte RESET (ela acorda e fica acordada).
 
@@ -89,11 +89,11 @@ Pinos (`pin_sda`, `pin_scl`, `pin_wind`, `pin_rain`, `pin_vbat`), padrão 6, 7, 
 
 | Grandeza | Como é medida |
 |---|---|
-| **Velocidade média** | `kWind × (pulsos ÷ segundos)`. O fator é calibrado no site. |
+| **Velocidade média** | `kWind × (pulsos ÷ segundos)`: 1 pulso por volta (3 ímãs em arco). O fator é calibrado no site. |
 | **Rajada** | Maior média de `gust_window_s` segundos (padrão 3 s) dentro do período. |
-| **Direção** | QMC5883L amostrado 4 vezes por segundo (janelas curtas) ou 1 vez por segundo (longas). **Média vetorial** de vetores unitários, para que 350° e 10° deem 0°, e não 180°. É a direção **de onde o vento vem**. |
+| **Direção** | AS5600 amostrado 4 vezes por segundo (janelas curtas) ou 1 vez por segundo (longas). **Média vetorial** de vetores unitários, para que 350° e 10° deem 0°, e não 180°. É a direção **de onde o vento vem**. |
 | **Temperatura, umidade, pressão** | BME280 em modo forçado, média de `samples` leituras. |
-| **Chuva** | Basculadas × `mm_per_tip`. |
+| **Chuva** | Basculadas × `mm_per_tip`. A placa acompanha o nível do pino e acorda na mudança; com `rain_both_edges`, cada mudança é uma basculada. |
 | **Bateria** | ADC com média de 16 leituras, vezes `VBAT_DIV`. |
 
 ## Configuração remota
@@ -111,7 +111,8 @@ O ESP32 manda a versão da configuração que tem (`cfg`). Se o servidor tiver u
 | `wifi_tx_save` | 0 | 1 = reduz sozinha a potência de transmissão do Wi-Fi quando o sinal é bom (veja abaixo). |
 | `continuous_wind` | 0 | 1 = modo contínuo. |
 | `wifi_timeout_s` | 10 | Tempo máximo para conectar. |
-| `mm_per_tip` | 0,2 | Chuva por basculada. |
+| `mm_per_tip` | 0,2 | Chuva por basculada (0,64 no pluviômetro do projeto). |
+| `rain_both_edges` | 0 | 1 = conta as duas mudanças do sinal (pluviômetro do projeto). |
 | `k_wind` | 0,42 | m/s por volta/s do anemômetro. |
 | `dir_offset` | 0 | Graus lidos com a biruta apontando para o norte. |
 | `slow_below_v` / `slow_factor` | 3,55 V / 3 | Economia com bateria baixa. |
@@ -137,7 +138,7 @@ Sem PlatformIO e sem instalar nada: o site grava o firmware numa placa pelo cabo
 | **Recuperar ou inicializar a placa** | Assistente para a imagem completa ou imagem completa na seção avançada | Grava bootloader, partições e aplicativo em `0x0`. Pode redefinir dados salvos mesmo sem marcar *Apagar toda a flash*. Use o assistente para também configurar a placa. |
 | **Atualização normal de placas em campo** | Atualização pelo ar (OTA), seção abaixo | Publica uma versão e a placa compatível baixa e verifica o firmware após enviar dados. Não precisa de USB. |
 
-Use **Apagar toda a flash** somente quando quiser uma redefinição completa: isso remove Wi-Fi, chave, calibração e configuração local. Para atualizar uma placa existente preservando a configuração, grave apenas o aplicativo em `0x10000`; regravar a imagem completa substitui também bootloader e partições, então não conte com os dados locais. Configuração da estação (sensores, pinos, intervalos e energia) é independente do firmware e fica na página da estação.
+Use **Apagar toda a flash** somente quando quiser uma redefinição completa: isso remove Wi-Fi, chave e configuração local. Para atualizar uma placa existente preservando a configuração, grave apenas o aplicativo em `0x10000`; regravar a imagem completa substitui também bootloader e partições, então não conte com os dados locais. Configuração da estação (sensores, pinos, intervalos e energia) é independente do firmware e fica na página da estação.
 
 1. Gere a imagem de fábrica (precisa do PlatformIO, uma vez; repita quando mudar o firmware):
 
@@ -151,7 +152,7 @@ Use **Apagar toda a flash** somente quando quiser uma redefinição completa: is
 2. No site, entre como administrador e abra **Administração → Site e placas → Preparar placa (USB)**. Para uma placa nova, escolha *Nova estação…* ou uma estação cadastrada e informe Wi-Fi, depois toque em *Gravar e deixar a placa pronta*. Para atualizar/reparar apenas o firmware, abra a área avançada e escolha a imagem. Também dá para usar um `.bin` seu (imagem completa em 0x0, ou só o aplicativo em 0x10000).
 3. Terminada a gravação, a placa reinicia sozinha e o site a reconhece (veja abaixo).
 
-Se a placa estiver dormindo (a porta não aparece), o site avisa para apertar RESET e recomeça a gravação sozinho quando ela surgir. A USB nativa do ESP32-C3 entra em modo de gravação sozinha; com uma ponte CH340 ou CP210x pode ser preciso segurar BOOT, apertar RESET, soltar o RESET e depois o BOOT. *Apagar toda a flash* remove Wi-Fi, chave e calibração salvos.
+Se a placa estiver dormindo (a porta não aparece), o site avisa para apertar RESET e recomeça a gravação sozinho quando ela surgir. A USB nativa do ESP32-C3 entra em modo de gravação sozinha; com uma ponte CH340 ou CP210x pode ser preciso segurar BOOT, apertar RESET, soltar o RESET e depois o BOOT. *Apagar toda a flash* remove Wi-Fi e chave salvos.
 
 **Em desenvolvimento**, o endereço que o site grava na placa é o IP do computador (o `npm run dev` descobre sozinho; é só conferir em *Avançado*). Suba a API aberta para a rede com `npm run dev:lan` (pasta `worker`). O endereço `http://` põe a placa em modo assinado, que precisa do ID da estação; o **código de pareamento não funciona** (exige `https://`), então configure a placa pela USB. O firewall do Windows pode pedir permissão para o Node/workerd na rede privada.
 
@@ -199,7 +200,6 @@ O modo bancada gasta bateria (Wi-Fi ligado). Em campo, ponha `bench_min` em 0.
 
 Ao ligar com o cabo no computador (boot a frio), o monitor serial espera 10 s por uma tecla (60 s se a placa ainda não está configurada):
 
-- **`c`**: calibra a biruta. Gire-a 360° devagar, duas vezes, em 20 s. O firmware guarda centro e escala do campo magnético (compensação simples de hard e soft iron).
 - **`n`**: com a biruta apontada para o **norte**, mostra o número a digitar em *Ajuste do norte da biruta* no site.
 
 Se a direção girar ao contrário, troque `DIR_SIGN` para `-1` em [config.h](../firmware/src/config.h). Passo a passo completo em [calibracao.md](calibracao.md).
@@ -215,7 +215,7 @@ Se a direção girar ao contrário, troque `DIR_SIGN` para `-1` em [config.h](..
 | [`state.cpp`](../firmware/src/state.cpp) | O estado do ciclo na memória RTC (sobrevive ao deep sleep). |
 | [`diag.cpp`](../firmware/src/diag.cpp) | Estado do ciclo para os comandos USB `diag` e `body`. |
 | [`wind.cpp`](../firmware/src/wind.cpp) | Contagem de pulsos em light sleep, rajada, direção vetorial, chuva. |
-| [`sensors.cpp`](../firmware/src/sensors.cpp) | BME280, QMC5883L, bateria, calibração serial. |
+| [`sensors.cpp`](../firmware/src/sensors.cpp) | BME280, MS5611, AS5600, bateria, ângulo do norte pela serial. |
 | [`net.cpp`](../firmware/src/net.cpp) | Wi-Fi rápido, portal cativo, envio do lote em colunas, HTTPS validado com as raízes de `roots.h`. |
 | [`auth.cpp`](../firmware/src/auth.cpp) | HMAC-SHA256 (mbedtls) dos pedidos e conferência da resposta do servidor. |
 | [`ota.cpp`](../firmware/src/ota.cpp) | Atualização pelo ar com conferência de tamanho e SHA-256. |

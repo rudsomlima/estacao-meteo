@@ -1,14 +1,16 @@
 # Materiais de terceiros
 
-## Windicator V2.0 "Compact" (peças 3D do vento)
+## Fully optional smart weather station, de PeppeBytes (peças 3D)
 
-A pasta [adaptacao_sensores_v2](adaptacao_sensores_v2/) é uma **adaptação** do modelo 3D **Windicator V2.0 "Compact"** para receber um magnetômetro (direção) e um sensor Hall (velocidade). As peças modificadas (`01` a `05`) e as novas partem das malhas do projeto original.
+A pasta [adaptacao_sensores_v2](adaptacao_sensores_v2/) adapta peças desse modelo, publicado no MakerWorld, para o AS5600 e o DRV5032.
 
-- **A licença do Windicator original não foi verificada por este projeto.** O código MIT deste repositório **não** se aplica a ele.
-- Por isso, o `.gitignore` **não inclui** os arquivos `.stl` e `.3mf` (o modelo original e as peças derivadas dele).
-- Antes de publicar ou redistribuir esses arquivos, confira a licença do autor original e respeite a atribuição que ela exigir. Se ela permitir, remova as linhas correspondentes do `.gitignore`.
-- Sem os arquivos 3D, você obtém o modelo original com o autor e gera as peças adaptadas com os scripts em `adaptacao_sensores_v2/fonte/` (veja o README da pasta).
-- As imagens de pré-visualização (`*.png`) mostram a geometria adaptada.
+- O arquivo do modelo declara a licença **"MakerWorld Exclusive License"**. Leia os termos na página do modelo. O código MIT deste repositório **não** se aplica a ele.
+- Por isso este repositório **não distribui** nenhum `.stl` ou `.3mf`, nem do original nem adaptado. Baixe o modelo do autor e gere as peças, para uso próprio, com `adaptacao_sensores_v2/fonte/gerar_pecas.py`. **Não republique os arquivos gerados.**
+- As figuras em [docs/img/montagem](docs/img/montagem/) mostram peças do modelo apenas para explicar a montagem. Se o autor pedir, elas serão retiradas.
+
+## Rain Gauge, de laisch (pluviômetro)
+
+O pluviômetro usa o modelo [Rain Gauge](https://makerworld.com/pt/models/1366151-rain-gauge), publicado no MakerWorld sob a **"Standard Digital File License"**. Os arquivos dele também **não** são distribuídos aqui: baixe do autor. O script só gera um espaçador para o sensor, encaixado no rebaixo da base original. As figuras em [docs/img/montagem](docs/img/montagem/) mostram as peças apenas para explicar a montagem.
 
 ## Bibliotecas
 

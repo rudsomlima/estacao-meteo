@@ -24,6 +24,7 @@ constexpr auto SCH_DEF_env_sensor = 1;
 constexpr auto SCH_DEF_has_wind = 1;
 constexpr auto SCH_DEF_has_vane = 1;
 constexpr auto SCH_DEF_has_rain = 1;
+constexpr auto SCH_DEF_rain_both_edges = 0;
 constexpr auto SCH_DEF_pin_sda = 6;
 constexpr auto SCH_DEF_pin_scl = 7;
 constexpr auto SCH_DEF_pin_wind = 4;
@@ -54,7 +55,8 @@ constexpr auto SCH_DEF_pin_vbat = 0;
   X("env_sensor", envSensor, 0.0f, 3.0f) \
   X("has_wind", hasWind, 0.0f, 1.0f) \
   X("has_vane", hasVane, 0.0f, 1.0f) \
-  X("has_rain", hasRain, 0.0f, 1.0f)
+  X("has_rain", hasRain, 0.0f, 1.0f) \
+  X("rain_both_edges", rainBoth, 0.0f, 1.0f)
 
 constexpr uint8_t SCH_USABLE_PINS[] = {0, 1, 2, 3, 4, 5, 6, 7, 10, 20, 21};
 constexpr int SCH_PIN_RAIN_MAX = 5;

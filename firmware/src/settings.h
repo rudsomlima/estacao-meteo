@@ -25,6 +25,7 @@ struct Settings {
   uint8_t  hasWind       = SCH_DEF_has_wind;       // 0 = sem anemômetro (rotor) instalado: não mede velocidade/rajada (evita ruído de pino solto virar "vento")
   uint8_t  hasVane       = SCH_DEF_has_vane;       // 0 = sem biruta (bússola) instalada: não mede direção
   uint8_t  hasRain       = SCH_DEF_has_rain;       // 0 = sem pluviômetro instalado: não mede
+  uint8_t  rainBoth      = SCH_DEF_rain_both_edges;  // 1 = conta também a subida (ímã para sobre o sensor num dos lados)
   uint8_t  pinSda = DEF_PIN_SDA, pinScl = DEF_PIN_SCL, pinWind = DEF_PIN_WIND, pinRain = DEF_PIN_RAIN, pinVbat = DEF_PIN_VBAT;
   uint8_t  wifiTxSave    = SCH_DEF_wifi_tx_save;       // 1 = reduz sozinha a potência de transmissão do Wi-Fi quando o sinal é bom
   uint8_t  idleEvery     = SCH_DEF_idle_every;       // sem leitura de sensor: manda o sinal de vida a cada N ciclos (1 = todo ciclo)
@@ -54,12 +55,10 @@ extern Settings cfg;
 extern String wifiSsid, wifiPass, serverUrl, deviceKey, stationId;
 /** Código de pareamento digitado no portal, ainda não trocado pela chave (veja claimKey em net.h). */
 extern String claimCode;
-extern float calCx, calCy, calSx, calSy;
 
 void loadAll();
 void saveSettings();
 void saveNetwork();
-void saveCalibration(float cx, float cy, float sx, float sy);
 
 /** Aplica a configuração vinda do servidor e salva. Devolve true se o modo de vento mudou (precisa reiniciar). */
 bool applyRemoteConfig(JsonObjectConst c);

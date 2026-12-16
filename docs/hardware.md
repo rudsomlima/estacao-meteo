@@ -15,30 +15,27 @@ Tudo o que é preciso para montar uma estação: lista de materiais, ligações,
 | 1 | **ESP32-C3** (módulo nu ou placa SuperMini) | Placas de desenvolvimento têm LED e regulador que gastam centenas de µA em sono. Para campo, remova o LED de energia ou use o módulo nu. |
 | 1 | **BME280** (temperatura, umidade, pressão) | Módulo de 3,3 V. Confira se é BME280 mesmo, e não BMP280, que não mede umidade. Endereço 0x76 (SDO em GND) ou 0x77. |
 | 0 ou 1 | **GY-63 com MS5611** (pressão e temperatura) | Opcional: no lugar do BME280 (se não precisar de umidade) ou junto com ele, para uma pressão mais precisa. Veja [Escolha do sensor de ambiente](#escolha-do-sensor-de-ambiente). |
-| 1 | **GY-273 com QMC5883L** (direção) | Endereço I²C **0x0D**. Alguns GY-273 vêm com HMC5883L (0x1E), que **não** funciona com este firmware. |
-| 1 | **Sensor Hall do anemômetro** | Ver [escolha do Hall](#escolha-do-sensor-hall). |
-| 1 | **Sensor Hall do pluviômetro** | Mesmo tipo do anemômetro. |
-| 2 a 3 | Ímãs de neodímio | Medidas em [adaptacao_sensores_v2/README.md](../adaptacao_sensores_v2/README.md) (5×2 mm na biruta, 4×1 mm no rotor). Para a chuva, um ímã na báscula ou na boia. |
+| 1 | **Módulo AS5600** (direção) | Ângulo magnético, I²C **0x36**, com um ímã 6 × 3 (comum, em pé, ou diametral). |
+| 1 | **DRV5032FADBZR** (anemômetro) | Veja [o sensor Hall](#o-sensor-hall). |
+| 1 | **DRV5032FADBZR** (pluviômetro) | O mesmo do anemômetro. |
+| 5 | Ímãs de neodímio 6 × 3 mm | 1 na biruta, 3 no rotor do anemômetro e 1 na báscula do pluviômetro. |
 | 2 | Resistor de 1 MΩ | Divisor da bateria. |
-| 2 | Resistor de 1 MΩ (ou 10 kΩ) | Pull-up dos Halls. Veja a tabela abaixo. |
+| 2 | Capacitor de 100 nF | Um junto de cada DRV5032. |
 | 1 | Capacitor de 100 nF | Filtro do ADC da bateria. |
 | 1 | Capacitor de 470 µF | Perto do ESP32, para os picos do Wi-Fi. |
 | 1 | **Bateria** | Li-ion 18650, LiFePO4, LiPo 1S ou 2× AA. Veja [Alimentação](#alimentação). |
 | 1 | Painel solar de 5 a 6 V, 1 a 2 W | Opcional, mas recomendado. |
 | 1 | Carregador de bateria com proteção | Compatível com a química escolhida. |
 | 1 | Regulador de 3,3 V | Pico ≥ 500 mA e corrente quiescente baixa. |
-| — | Rolamentos 608ZZ ×2 (8×22×7 mm), parafusos M4 ×3, epóxi, fita Kapton | Para a parte mecânica do anemômetro e da biruta. |
+| — | Rolamentos 608ZZ ×2 (8×22×7 mm), cola quente ou epóxi | Um na biruta, outro no anemômetro. |
 | — | Abrigo de radiação (tipo Stevenson) | Para o BME280. Pode ser impresso ou comprado. |
 | — | Caixa estanque, prensa-cabos, sílica gel | Para a eletrônica. |
 
-### Escolha do sensor Hall
+### O sensor Hall
 
-| Sensor | Tensão | Corrente | Pull-up | Quando usar |
-|---|---|---|---|---|
-| **DRV5032** (omnipolar, SOT-23 ou placa) | 1,65 a 5,5 V | alguns µA | 1 MΩ | **Modo contínuo** e qualquer estação a bateria. |
-| **A3144** | 4,5 a 24 V | até 4,4 mA | 10 kΩ | Só para testes ou com alimentação de 5 V. Garantido apenas a partir de 4,5 V, e gasta 4,4 mA o tempo todo, então não serve a uma estação a bateria. |
+O **DRV5032FA** funciona de 1,65 a 5,5 V, gasta poucos µA, aciona com qualquer polo do ímã e tem saída push-pull (não precisa de pull-up).
 
-Se o sensor não disparar, inverta o ímã. O A3144 liga só com polo sul na face marcada. Confira também a variante do DRV5032, porque as de amostragem lenta podem perder pulsos com o rotor girando rápido.
+Ele olha o campo só cerca de 20 vezes por segundo. Por isso o rotor leva 3 ímãs em arco e braços longos, o que deixa a contagem confiável, pelo cálculo, até algo como 23 m/s (15 m/s no pior caso). Veja [o limite](montagem-3d-sensores-e-fiacao.md#por-que-3-ímãs-e-até-que-vento-mede).
 
 ## Pinagem do ESP32-C3
 
@@ -48,12 +45,12 @@ Padrão do projeto (o site muda qualquer um deles na página da estação, em o 
 
 | Sinal | Pino do ESP32-C3 | Vai para |
 |---|---|---|
-| 3V3 | 3V3 | VCC do BME280, do MS5611, do GY-273 e dos Halls |
+| 3V3 | 3V3 | VCC do BME280, do MS5611, do AS5600 e dos Halls |
 | GND | GND | GND de tudo |
-| SDA | **GPIO6** | SDA do BME280, do MS5611 e do GY-273 |
-| SCL | **GPIO7** | SCL do BME280, do MS5611 e do GY-273 |
-| Vento | **GPIO4** | OUT do Hall do anemômetro, com pull-up para 3V3 |
-| Chuva | **GPIO3** | OUT do Hall do pluviômetro, com pull-up para 3V3. Acorda do deep sleep. |
+| SDA | **GPIO6** | SDA do BME280, do MS5611 e do AS5600 |
+| SCL | **GPIO7** | SCL do BME280, do MS5611 e do AS5600 |
+| Vento | **GPIO4** | OUT do DRV5032 do anemômetro |
+| Chuva | **GPIO3** | OUT do DRV5032 do pluviômetro. Acorda do deep sleep. |
 | Bateria | **GPIO0** (ADC) | Meio do divisor 1 MΩ + 1 MΩ, com 100 nF para o GND |
 | Portal | GPIO9 (BOOT) | Botão da placa. Depois de ligar, aperte por meio segundo nos primeiros 6 s para abrir o portal Wi-Fi. Não segure BOOT durante o reset: isso coloca o ESP32-C3 no modo de gravação. |
 
@@ -93,7 +90,7 @@ Os três módulos usam os mesmos quatro fios (3V3, GND, SDA, SCL) e se distingue
 |---|---|---|---|
 | BME280 | Bosch BME280 | **0x76** ou 0x77 | SDO no GND = 0x76; SDO no 3V3 = 0x77. CSB no 3V3 (modo I²C). |
 | GY-63 | MS5611 | **0x77** ou 0x76 | CSB no GND = 0x77; CSB no 3V3 = 0x76. PS no 3V3 (modo I²C). SDO solto. |
-| GY-273 | QMC5883L | **0x0D** (fixo) | Não muda. DRDY solto. |
+| AS5600 | AS5600 | **0x36** (fixo) | Não muda. DIR no GND; OUT e PGO soltos. |
 
 ### Passo a passo do GY-63 (MS5611)
 
@@ -149,18 +146,18 @@ A relação é 2,0 (`VBAT_DIV`). Com 1 MΩ o divisor consome 2 µA, o que import
 
 ## Pluviômetro
 
-A estação conta **uma basculada por pulso**. O volume por basculada vem do funil: `mm por basculada = volume (mL) ÷ área do funil (cm²) × 10`. Meça despejando um volume conhecido e contando as basculadas, e informe o resultado em *Chuva por basculada* na configuração do site. Detalhes em [calibracao.md](calibracao.md).
+No pluviômetro do projeto o ímã para sobre o sensor num dos lados: ligue **Contar as duas viradas do pluviômetro** e cada mudança do sinal é uma basculada (0,64 mm). Com um sensor que dá um pulso por basculada, deixe a opção desligada. O volume por basculada vem do funil: `mm por basculada = volume (mL) ÷ área do funil (cm²) × 10`. Meça despejando um volume conhecido e contando as basculadas, e informe o resultado em *Chuva por basculada* na configuração do site. Detalhes em [calibracao.md](calibracao.md).
 
 ## Montagem mecânica
 
-A parte do vento usa o **Windicator V2.0 Compact** adaptado, com um ímã na biruta (lido pelo QMC5883L) e um ímã no rotor (lido pelo Hall). Todo o projeto de CAD, a montagem e a calibração estão em [adaptacao_sensores_v2/README.md](../adaptacao_sensores_v2/README.md), e o passo a passo em [Montagem 3D](README.md#montagem-3d). Veja também [THIRD_PARTY.md](../THIRD_PARTY.md) sobre a licença das peças.
+A biruta e o anemômetro partem do modelo **Fully optional smart weather station** (PeppeBytes) e o pluviômetro, do **Rain Gauge** (laisch), com peças adaptadas para o AS5600 e o DRV5032. O passo a passo está em [Montagem 3D](README.md#montagem-3d) e os arquivos em [adaptacao_sensores_v2/README.md](../adaptacao_sensores_v2/README.md). Sobre a licença, veja [THIRD_PARTY.md](../THIRD_PARTY.md).
 
 ## Instalação
 
 - **Altura:** o padrão da OMM é 10 m, em terreno aberto. Em instalações domésticas, quanto mais alto e mais livre de obstáculos, melhor. Em telhados, afaste dos beirais e das chaminés.
 - **Temperatura e umidade:** o BME280 vai **fora da caixa**, dentro do abrigo de radiação, longe de paredes e do calor da eletrônica. Sol direto no sensor dá leitura errada.
 - **Pressão:** a leitura é a do **nível da estação**. Não é convertida para o nível do mar.
-- **Norte:** alinhe o indicador N da biruta ao norte geográfico. A calibração fina é por software.
+- **Norte:** aponte a biruta para o norte geográfico e informe o *ajuste do norte* no site (veja [calibracao.md](calibracao.md)).
 - **Água:** use prensa-cabos, deixe os cabos fazerem uma curva para baixo antes de entrar na caixa, e coloque sílica gel. Teste a vedação antes de subir o mastro.
 - **Raios:** em locais expostos, aterre o mastro e considere protetores de surto.
 
@@ -170,6 +167,6 @@ Estas medições faltam e são o melhor jeito de contribuir:
 
 1. Corrente de deep sleep com a sua placa (alvo ≤ 20 µA).
 2. Corrente média no modo janela e no modo contínuo.
-3. Ângulo medido pelo QMC5883L em 360° com a biruta montada (ver calibração).
-4. Pulsos falsos do Hall do anemômetro causados pelo ímã da biruta.
+3. Ângulo medido pelo AS5600 em 360° com a biruta montada (ver calibração).
+4. Velocidade máxima em que o DRV5032 ainda conta todos os pulsos.
 5. Alcance do Wi-Fi na posição real da estação.

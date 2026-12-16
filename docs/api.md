@@ -144,6 +144,7 @@ Campos com os limites que o servidor aplica (valores fora da faixa são ajustado
 | `wifi_timeout_s` | 4 a 30 | `charge_interval_min` | 1 a 60 |
 | `mm_per_tip` | 0,01 a 2 | `send_every` | 1 a 12 |
 | `k_wind` | 0,05 a 3 | `continuous_wind` | 0 ou 1 |
+| `rain_both_edges` | 0 ou 1 | | |
 | `dir_offset` | 0 a 359,99 | `urgent_gust_kmh` | 0 a 200 |
 | `battery_mah` | 100 a 100000 | `bench_min` | 0 a 30 (minutos do modo bancada; 0 desliga) |
 | `battery_chem` | `li`, `lfp`, `lipo`, `aa` | `wifi_tx_save` | 0 ou 1 (reduz a potência do Wi-Fi quando o sinal é bom) |

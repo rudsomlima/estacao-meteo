@@ -25,7 +25,7 @@ A **low-power ESP32-C3 weather station** designed for battery and solar operatio
 - **Admin panel:** network overview, bulk configuration, firmware rollout tracking per station, USB boards, users, sessions and an activity log.
 - **Board setup from the browser:** for a new board, the wizard flashes the firmware, configures Wi-Fi and station credentials, and confirms the first reading. Advanced flashing updates or recovers firmware only; flashing just the app at `0x10000` preserves saved board data. Reconfiguring an existing station rotates its key and invalidates the previous key. See the [firmware guide](docs/firmware.md#gravar-o-firmware-pelo-navegador).
 - **Over-the-air firmware updates** published from the site, verified with SHA-256 (no automatic rollback).
-- **Bench mode:** at power-on the station opens a local page for a configurable number of minutes to view sensors and calibrate the vane without a serial cable.
+- **Bench mode:** at power-on the station opens a local page for a configurable number of minutes to view sensors and set the vane north offset without a serial cable.
 - **Signed requests:** the admin token (for scripts) never travels (HMAC with a 2-minute window), and stations can upload over HTTP with signatures instead of HTTPS (forgery protection, not eavesdropping protection).
 - **Efficient firmware:** deep sleep, wind counting in light sleep, batched uploads, fast Wi-Fi reconnect, urgent gust alerts and a captive Wi-Fi portal for first setup.
 - **Professional-grade wind data:** a continuous mode that reports the mean, gust and vector-averaged direction for the whole period.
@@ -53,9 +53,9 @@ npm run db:local && npm run seed:local && npm run dev
 
 | Sensor | ESP32-C3 |
 |---|---|
-| BME280, MS5611 (GY-63) and GY-273 (QMC5883L) | SDA = GPIO6, SCL = GPIO7 (sensor and pins are chosen on the site) |
-| Anemometer Hall sensor | GPIO4 |
-| Rain gauge Hall sensor | GPIO3 (wakes from deep sleep) |
+| BME280, MS5611 (GY-63) and AS5600 | SDA = GPIO6, SCL = GPIO7 (sensor and pins are chosen on the site) |
+| Anemometer DRV5032 Hall sensor | GPIO4 |
+| Rain gauge DRV5032 Hall sensor | GPIO3 (wakes from deep sleep) |
 | Battery | GPIO0, 2× 1 MΩ divider |
 
 ![ESP32-C3 SuperMini pinout](docs/img/pinagem.svg)
@@ -74,10 +74,10 @@ The detailed documentation is in Portuguese (Brazil), in [docs/](docs/): [first 
 ## Known limits
 
 - Only flashing, USB provisioning and uploads were tested on a real board; sensors, power consumption and field behavior are not validated yet.
-- The A3144 Hall sensor is only guaranteed from 4.5 V; use a low-voltage, low-current Hall (such as the DRV5032) on battery stations.
+- The DRV5032 samples slowly, so the rotor needs 3 magnets in an arc (reliable up to about 14 m/s, calculated, not measured). The AS5600 cuts battery life sharply because it stays powered.
 - HTTPS certificate validation is off by default.
 - No rate limiting on the API (add a Cloudflare rate-limit rule for `/api/ingest`); read endpoints are public.
 
 ## License
 
-Code under the [MIT license](LICENSE). The wind parts are based on the **Windicator V2.0 Compact**, which has its own license: see [THIRD_PARTY.md](THIRD_PARTY.md). Map data © OpenStreetMap contributors.
+Code under the [MIT license](LICENSE). The 3D parts are based on PeppeBytes' **Fully optional smart weather station** and laisch's **Rain Gauge**, which have their own licenses: see [THIRD_PARTY.md](THIRD_PARTY.md). Map data © OpenStreetMap contributors.

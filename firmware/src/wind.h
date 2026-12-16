@@ -3,10 +3,18 @@
 
 /** Pulsos da chuva ainda não convertidos em leitura. Fica na memória RTC e sobrevive ao deep sleep. */
 extern volatile uint32_t rtcRainTips;
+/** Último nível visto no pino da chuva (true = baixo). O despertar do sono é armado no nível oposto. */
+extern volatile bool rtcRainLow;
 extern float rtcLastDir;
 
 /** Liga a interrupção do pluviômetro (para quando a CPU está acordada, por exemplo durante o Wi-Fi). */
 void rainAttach();
+/** Lê o pino e conta a basculada se o nível mudou. */
+void rainCheck();
+/** No arranque a frio: adota o nível atual sem contar. */
+void rainInit();
+/** Ao acordar pelo pino da chuva: registra a mudança, mesmo que o pulso já tenha passado. */
+void rainWoke();
 void rainDetach();
 /** Lê e zera as basculadas acumuladas. */
 uint32_t takeRainTips();
