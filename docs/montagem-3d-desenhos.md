@@ -24,6 +24,8 @@ Uma ficha por peça impressa (perspectiva, planta, frente e corte, medidas em mm
 
 ![Suportes do sensor](img/montagem/sensor-suportes.png)
 
+![Trava da placa AS5600](img/montagem/biruta-trava.png)
+
 ## Fichas das peças
 
 [00](#peça-00) · [01](#peça-01) · [01b](#peça-01b) · [01c](#peça-01c) · [02](#peça-02) · [03](#peça-03) · [04](#peça-04) · [05](#peça-05) · [06](#peça-06) · [07](#peça-07) · [08](#peça-08) · [09](#peça-09)
@@ -84,7 +86,7 @@ Cilindro fixo.
 
 ### Peça 07
 
-Copos Ø50 ogivais de parede fina (0,84 mm, aba de 1,6 mm na boca) com haste em D de 3,0 × 8 mm; centro do copo a 83 mm do eixo.
+Copos Ø50 ogivais de parede fina (0,84 mm, boca lisa) com haste em D de 2,2 × 6 mm; centro do copo a 83 mm do eixo e 4 mm acima da haste.
 
 ![Copos](img/montagem/peca-07.png)
 

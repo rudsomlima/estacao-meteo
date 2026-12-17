@@ -33,7 +33,7 @@ NECK_HW, NECK_L = 3.05, 25.0                       # pescoco do boom no trecho d
 NOSE_DA_PONTA, NOSE_L, NOSE_HW, NOSE_Z0 = 13.4, 21.0, 3.5, 3.0     # bolso do lastro na ponta: 21 x 7 mm, do z 3 ao topo (z 12)
 s = lambda z: SLOT_HW + z * np.tan(ANG)            # meia-largura da parede inclinada do copo a altura z
 
-def encaixe(can, flexa, ima):
+def encaixe(can, flexa, ima, ponta):
     """devolve (copo base, flecha com tenon, lastro). `ima` = ('em_pe' | 'deitado') na ponta do poste.
 
     can: copo base centrado em x,y com z=0 no fundo. flexa: a Banderuola do autor, ja na orientacao de
@@ -44,11 +44,11 @@ def encaixe(can, flexa, ima):
     # ---- copo base: poste, camara e janela (x relativo ao eixo; nariz para -x) ----
     fora = cyl(5.2, 7.0, 40.0)
     can = B('difference', can, fora)                                           # tira o poste original acima do ressalto (z = 7)
-    post = B('union', poste_608(6.9, 14.2), cyl(POSTE_D / 2, 13.0, 25.5))      # nervuras so sob o rolamento
+    post = B('union', poste_608(6.9, 14.2), cyl(POSTE_D / 2, 13.0, ponta))      # nervuras so sob o rolamento
     if ima == 'em_pe':      # ima 6x3 comum (magnetizado na face), em pe: o campo sai de lado
-        bolso = box(-3.05 / 2, 3.05 / 2, -6.1 / 2, 6.1 / 2, 25.5 - 6.0, 27.0)
+        bolso = box(-3.05 / 2, 3.05 / 2, -6.1 / 2, 6.1 / 2, ponta - 6.0, ponta + 1.5)
     else:                   # ima 6x3 diametral, deitado
-        bolso = cyl(6.15 / 2, 25.5 - 3.1, 27.0)
+        bolso = cyl(6.15 / 2, ponta - 3.1, ponta + 1.5)
     can = B('difference', B('union', can, post), bolso)
     pts = np.array([[x, sg * s(max(z, 0)), z] for x in (-LC / 2, LC / 2) for z in (-0.5, SLOT_D) for sg in (-1, 1)])
     cut = B('union', trimesh.convex.convex_hull(pts), box(-LC / 2 - WIN_L, -LC / 2 + 0.01, -WIN_HW, WIN_HW, -1, SLOT_D))

@@ -64,7 +64,19 @@ if __name__ == '__main__':
     checa('flecha na camara do copo (tenon)', inter(fm, copo), 0.1)
     placa = g.quad(g.PCB, g.FACE_Z + 0.05, g.FACE_Z + 0.05 + g.PCB_T)
     checa('placa AS5600 x cabecote', inter(placa, cab), 0.01)
-    ima = box(-1.5, 1.5, -3, 3, 25.5 - 6.0, 25.5)
+    # trava: placa assentada nao encosta; se for puxada 1 mm, o clipe e a lingueta seguram
+    puxada = mover(placa, z=1.0)
+    for nome, peca_trava in (('clipe', g.clipe()), ('lingueta', g.lingueta())):
+        checa('placa assentada x ' + nome, inter(placa, peca_trava), 0.01)
+        checa('%s NAO segura a placa (falta volume, mm3)' % nome, max(2.0 - inter(puxada, peca_trava), 0), 0.01)
+    tcab = g.peca('tampa'); tcab.vertices = tcab.vertices * [1, -1, -1]; tcab.invert()
+    checa('tampa x cabecote (com o cabecote curto)', inter(mover(tcab, z=cab.bounds[1, 2] + 2.0), cab), 1.0)
+    # o clipe precisa estar solto do resto: um bloco na fenda (0,4 mm) nao pode encontrar material
+    u = (g.PCB + g.FOLGA) / 2
+    fenda = g._prisma_uz([(u - 0.38, g.CLIPE_RAIZ + 0.5), (u + 0.02, g.CLIPE_RAIZ + 0.5),
+                          (u + 0.02, g.FACE_Z - 0.1), (u - 0.38, g.FACE_Z - 0.1)], g.CLIPE_L, g.CLIPE_ANG)
+    checa('material na fenda atras do clipe', inter(fenda, cab), 0.01)
+    ima = box(-1.5, 1.5, -3, 3, g.PONTA - 6.0, g.PONTA)
     checa('ima 6x3 em pe x copo (bolso)', inter(ima, copo), 0.2)
     checa('608 x nervuras do poste (deve ser pequeno)', inter(anel608(7.0), copo), 1.5)
     checa('608 x nervuras do cabecote (deve ser pequeno)', inter(anel608(-0.8), cab), 1.5)
@@ -75,15 +87,21 @@ if __name__ == '__main__':
 
     print('ANEMOMETRO')
     rot, fix = g.rotor(), g.cilindro_fixo()
-    fixm = mover(fix, z=21.0)                                  # boca apoiada no ressalto do poste (z = 21)
+    fixm = mover(fix, z=g.PISO_ROTOR + 1)                                  # boca apoiada no ressalto do poste (z do piso + 1)
     checa('rotor x cilindro fixo (montados)', inter(rot, fixm), 0.01)
-    checa('608 x nervuras do poste', inter(anel608(21.0), rot), 1.5)
+    checa('608 x nervuras do poste', inter(anel608(g.PISO_ROTOR + 1), rot), 1.5)
     checa('608 x nervuras do cilindro', inter(anel608(0), fix), 1.5)
     sup = g.suporte_anemometro()
     sup.apply_transform(trimesh.transformations.rotation_matrix(np.radians(g.ANG_SUP), [0, 0, 1]))
     a = np.radians(g.ANG_SUP)
     sup = mover(sup, g.R_IMA * np.cos(a), g.R_IMA * np.sin(a), 2.0 + 0.02)
     checa('suporte do sensor x cilindro fixo (rebarba do filete)', inter(sup, fix), 0.2)
+    tfix = g.peca('tampa'); tfix.vertices = tfix.vertices * [1, -1, -1]; tfix.invert()
+    checa('tampa x cilindro fixo (curto)', inter(mover(tfix, z=fix.bounds[1, 2] + 2.0), fix), 1.0)
+    base = g.PISO_ROTOR + 1 + g.H_FIXO + 2                 # face externa da tampa (onde encosta a base)
+    folga = base - (5.0 + g.pa().bounds[1, 1])              # 5,0 = meio do rasgo da haste no rotor
+    checa('copos x base plana sob a tampa (falta para 4 mm de folga)', max(4.0 - folga, 0), 0.01, 'mm')
+    print('  folga dos copos ate a base: %.1f mm' % folga)
     angs, raio = soquetes()
     print('  rasgos das hastes em %s graus' % [round(a) for a in angs])
     n, fr = zip(*[campo.pulsos(campo.anemometro(g.DIST_SENSOR, g.ANG_IMAS, g.R_IMA), b, r) for b, r in

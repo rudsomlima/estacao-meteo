@@ -73,3 +73,14 @@ Na ordem, anotando o resultado na seção acima de cada item:
 - [ ] Vento pelo tempo entre pulsos: com o rotor girado à mão em ritmo constante, média e rajada iguais; a rajada sobe quando se acelera o rotor no meio da janela.
 - [ ] Direção: vazia ("—") com vento abaixo de 0,5 m/s; com vento, igual à de antes. O log mostra a estabilidade (perto de 1 com a biruta firme).
 - [ ] `wind_offset`: o site salva e a placa aplica (aparece no `diag`).
+
+## Cilindros baixos, trava do AS5600 e copos novos (2026-12-17)
+
+Conferido só no computador.
+
+- [ ] Clipe da placa AS5600: sai solto da impressão, estala ao entrar, segura ao desplugar o conector e não quebra depois de várias trocas.
+- [ ] Medidas da placa (23 × 23 × 1,6 mm) e altura do conector (até 8,6 mm) batem com a placa usada.
+- [ ] Ganho do AS5600 com o ímã a 1 mm do rolamento.
+- [ ] Sensor do anemômetro e seu conector cabem no cilindro fixo.
+- [ ] Copos giram sem raspar na base; hastes de 2,2 mm não vibram nem empenam ao sol.
+- [ ] A saia mais curta protege da chuva o cabeçote e o cilindro fixo.

@@ -72,11 +72,11 @@ FICHAS = [
      1, 0, 'Fenda de 3,05 × 6,1 × 6 mm para o ímã comum em pé.'),
     ('01b_biruta_copo_base_ima_diametral', 'Copo base (ímã diametral)', 'Alternativa ao 01, só para ímã magnetizado de lado.',
      1, 0, 'Bolso Ø6,15 × 3,1 mm para o ímã deitado.'),
-    ('01c_biruta_copo_base_fino', 'Copo base fino (ímã em pé)', 'Igual ao 01, com a saia de 0,84 mm: 4,4 g mais leve.',
+    ('01c_biruta_copo_base_fino', 'Copo base fino (ímã em pé)', 'Igual ao 01, com a saia de 0,84 mm: 2,9 g mais leve.',
      1, 0, 'Fundo, encaixe da flecha, poste e pingadeira iguais ao 01.'),
     ('02_biruta_flecha_e_lastro', 'Flecha e lastro', 'A flecha trava no copo por rabo de andorinha; o lastro vai no nariz.',
      1, 0, 'O tenon da flecha tem a base mais larga: não precisa de suporte.'),
-    ('03_biruta_cabecote', 'Cabeçote da biruta', 'Parte fixa: rolamento de um lado, placa AS5600 do outro.',
+    ('03_biruta_cabecote', 'Cabeçote da biruta', 'Parte fixa: rolamento de um lado, placa AS5600 do outro, presa por lingueta e clipe.',
      1, 0, 'Meça a sua placa AS5600: o bolso é de 23 × 23 mm.'),
     ('04_biruta_tampa', 'Tampa (imprimir 2×)', 'Fecha o cabeçote da biruta e o cilindro do anemômetro.',
      1, 0, 'Peça original do autor.'),
@@ -84,8 +84,8 @@ FICHAS = [
      1, 0, 'Ímãs a 0°, 60° e 120°; contrapeso a 240°.'),
     ('06_anemometro_cilindro_fixo', 'Cilindro fixo do anemômetro', 'Segura o rolamento e o suporte do sensor.',
      1, 0, 'O rolamento entra pela boca até o batente de 7 mm.'),
-    ('07_anemometro_copos_x3', 'Copos (três)', 'Copos Ø50 de parede fina (0,84 mm) e haste em D; centro a 83 mm do eixo.',
-     1, 0, 'Monte os três com a boca para o mesmo lado; k_wind começa em 1,4.'),
+    ('07_anemometro_copos_x3', 'Copos (três)', 'Copos Ø50 de parede fina (0,84 mm), boca lisa, e haste fina em D; centro a 83 mm do eixo.',
+     1, 0, 'Copo mais alto que a haste, bocas para o mesmo lado; k_wind começa em 1,4.'),
     ('08_suporte_drv5032_anemometro', 'Suporte do sensor do anemômetro', 'Berço do DRV5032 (SOT-23) com os fios soldados.',
      0, 0, 'O chanfro fica do lado da cúpula central.'),
     ('09_suporte_drv5032_pluviometro', 'Espaçador do sensor do pluviômetro', 'Encaixa no rebaixo da parede da caixa e afasta o sensor do ímã.',
@@ -215,7 +215,7 @@ def detalhes_biruta():
     P = F.pecas_biruta()                      # referencial do copo base (z = 0 no fundo)
     C = F.COR
     f, a = nova('Biruta: detalhes de encaixe', 'Referencial de impressão do copo base (em uso fica de cabeça para baixo).', 2, 2, (15, 13))
-    vista(a[0, 0], cena((P['copo'], C['copo']), limites=(-7, 7, -7, 7, 12, 26)), -55, 40, 'Ponta do poste: fenda do ímã')
+    vista(a[0, 0], cena((P['copo'], C['copo']), limites=(-7, 7, -7, 7, 11, g.PONTA + 0.5)), -55, 40, 'Ponta do poste: fenda do ímã')
     vista(a[0, 1], cena((P['copo'], C['copo'], 0.35), (P['flecha'], C['flecha'])), -35, -40, 'Flecha travada no copo (visto por baixo)')
     secao(a[1, 0], 'Rabo de andorinha: corte atravessado no tenon', [(P['copo'], C['copo']), (P['flecha'], C['flecha'])],
           (0, 0, 0), (1, 0, 0), 1, 2, (-11, 11), (-4, 9))

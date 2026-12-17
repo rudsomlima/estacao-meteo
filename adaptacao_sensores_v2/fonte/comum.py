@@ -105,6 +105,17 @@ def salva(m, nome):
     return destino
 
 
+SOBRE = 0.01                          # as duas metades se sobrepoem isto, para fundir sem costura
+
+
+def encurtar(m, z0, z1):
+    """tira a fatia z0..z1 (so em trecho de secao constante) e desce o que esta acima."""
+    s = M(m)
+    baixo = s.trim_by_plane((0, 0, -1), -z0)
+    cima = s.trim_by_plane((0, 0, 1), z1).translate((0, 0, z0 - z1 - SOBRE))
+    return T(baixo + cima)
+
+
 def B(op, *m):
     return getattr(trimesh.boolean, op)(list(m), engine='manifold')
 

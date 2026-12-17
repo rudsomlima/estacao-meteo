@@ -215,7 +215,7 @@ def pecas_biruta():
     lm.vertices = lm.vertices * [1, 1, -1] + [-xp, -yc, make_andorinha.ZB]; lm.invert()
     face = g.Z_CAB + g.FACE_Z
     return dict(copo=copo, flecha=fm, lastro=lm, cab=mv(g.cabecote(), z=g.Z_CAB),
-                tampa=mv(espelhar_z(peca('tampa')), z=g.Z_CAB + 42.0), ima=box(-1.5, 1.5, -3, 3, 19.5, 25.5),
+                tampa=mv(espelhar_z(peca('tampa')), z=g.Z_CAB + g.H_CAB + 2), ima=box(-1.5, 1.5, -3, 3, g.PONTA - 6, g.PONTA),
                 pcb=g.quad(g.PCB, face, face + g.PCB_T), chip=g.quad(5.0, face - g.CHIP_H, face), brg=anel608(7.0))
 
 
@@ -264,21 +264,27 @@ def pecas_anemo():
         p = girar(p, 90, (1, 0, 0))                      # boca do copo de lado
         p = girar(p, 180)                                # haste para fora
         pas.append(girar(mv(p, 13.1, 0, 5.0), ang))
-    imas = [mv(cyl(3, 17, 20), g.R_IMA * np.cos(np.radians(a)), g.R_IMA * np.sin(np.radians(a))) for a in g.ANG_IMAS]
+    p = g.PISO_ROTOR
+    imas = [mv(cyl(3, p - 3, p), g.R_IMA * np.cos(np.radians(a)), g.R_IMA * np.sin(np.radians(a))) for a in g.ANG_IMAS]
     a = np.radians(g.CP_ANG)
-    cp = mv(cyl(4, 17, 20), g.R_IMA * np.cos(a), g.R_IMA * np.sin(a))
+    cp = mv(cyl(5.5, p - g.CP_T, p), g.R_IMA * np.cos(a), g.R_IMA * np.sin(a))
     a = np.radians(g.ANG_SUP)
-    pos = (g.R_IMA * np.cos(a), g.R_IMA * np.sin(a), 23.0)
-    return dict(rotor=g.rotor(), pas=pas, imas=imas, cp=cp, brg=anel608(21.0), fixo=mv(g.cilindro_fixo(), z=21.0),
+    pos = (g.R_IMA * np.cos(a), g.R_IMA * np.sin(a), p + 3)
+    return dict(rotor=g.rotor(), pas=pas, imas=imas, cp=cp, brg=anel608(p + 1), fixo=mv(g.cilindro_fixo(), z=p + 1),
                 sup=mv(girar(g.suporte_anemometro(), g.ANG_SUP), *pos), sensor=mv(girar(sot(g.H_SUP), g.ANG_SUP), *pos),
-                tampa=mv(peca('tampa'), z=58.0), pos=pos)
+                tampa=mv(espelhar_z(peca('tampa')), z=topo_anemo() + 2), pos=pos)
+
+
+def topo_anemo():
+    """boca do cilindro fixo montado (referencial do rotor)."""
+    return g.PISO_ROTOR + 1 + g.H_FIXO
 
 
 def cena_anemo(expl=False):
     P = pecas_anemo()
     d = dict(imas=62, cp=62, brg=90, sup=125, sensor=145, fixo=190, tampa=252) if expl else {}
     c = Cena()
-    c.add(P['rotor'], COR['rotor'], passo=1, ancora=[0, -23.5, 35])
+    c.add(P['rotor'], COR['rotor'], passo=1, ancora=[0, -23.5, 18])
     for i, p in enumerate(P['pas']):
         ang = np.radians(i * 120)
         o = 28 if expl else 0
@@ -286,14 +292,14 @@ def cena_anemo(expl=False):
         c.add(m, COR['pa'], passo=2 if i == 0 else None)
     for i, m in enumerate(P['imas']):
         c.add(mv(m, z=d.get('imas', 0)), COR['ima'], passo=3 if i == 1 else None)
-    for k, n, anc in (('cp', 4, None), ('brg', 5, None), ('sup', 6, None), ('sensor', 7, None), ('fixo', 8, [20, 0, 40]), ('tampa', 9, None)):
+    for k, n, anc in (('cp', 4, None), ('brg', 5, None), ('sup', 6, None), ('sensor', 7, None), ('fixo', 8, [20, 0, g.PISO_ROTOR + 9]), ('tampa', 9, None)):
         m = mv(ampliar(P[k]) if (expl and k == 'sensor') else P[k], z=d.get(k, 0))
         c.add(m, COR[k], passo=n, ancora=None if anc is None else [anc[0], anc[1], anc[2] + d.get(k, 0)])
     x, y, z = P['pos']
     z += d.get('sensor', 0) + g.H_SUP - 1
     for i, cor in enumerate(FIOS[:3]):
         dx = -1.2 + 1.2 * i
-        c.fio([[x + dx, y, z], [x + dx * 2, y - 2.5, z + 6], [8 + dx, 8, z + 20], [6 + dx, 8, 66 + d.get('sensor', 0)]], cor, 0.45)
+        c.fio([[x + dx, y, z], [x + dx * 2, y - 2.5, z + 6], [7 + dx, 12, topo_anemo() + d.get('sensor', 0)], [7 + dx, 12, topo_anemo() + 10 + d.get('sensor', 0)]], cor, 0.45)
     return c
 
 
@@ -370,39 +376,43 @@ def corte_biruta():
     f, ax = pagina('Biruta: corte cotado', 'Posição de uso (o copo gira por cima; o cabeçote é fixo). Medidas em mm.', (14, 10))
     for k in ('copo', 'cab', 'tampa', 'brg', 'ima', 'pcb', 'chip'):
         preencher(ax, P[k], COR[k])
-    zc = -(g.Z_CAB + g.FACE_Z - g.CHIP_H)
+    ponta, face = -g.PONTA, -(g.Z_CAB + g.FACE_Z)           # posicao de uso: z invertido
+    zc, fundo = face + g.CHIP_H, -(g.Z_CAB + g.H_CAB + 2)
     cota(ax, (33, -14), (33, -7), 'rolamento 7', (8, 0))
-    cota(ax, (9, -25.5), (9, zc), 'folga %s' % br(g.GAP), (8, 0))
-    cota(ax, (-9, -25.5), (-9, -19.5), 'ímã 6', (-5, 0))
+    cota(ax, (9, ponta), (9, zc), 'folga %s' % br(g.GAP), (8, 0))
+    cota(ax, (-9, ponta), (-9, ponta + 6), 'ímã 6', (-5, 0))
     cota(ax, (-25.2, 6), (25.2, 6), 'Ø50,4 (copo)')
-    cota(ax, (-21.2, -55), (21.2, -55), 'Ø42,4 (cabeçote)')
-    cota(ax, (-37, -47.8), (-37, 0), '47,8', (-4, 0))
-    rotulo(ax, 'ímã em pé no poste', (1.5, -22), (32, -20), '#c92a2a')
-    rotulo(ax, 'chip AS5600', (2.5, zc - 0.8), (32, -29), '#7b2d8e')
-    rotulo(ax, 'placa AS5600 (%d × %d)' % (g.PCB, g.PCB), (10, zc - g.CHIP_H - 0.8), (32, -37), '#7b2d8e')
-    rotulo(ax, 'tampa', (15, -48), (32, -47))
-    ax.set_xlim(-55, 62); ax.set_ylim(-60, 10)
+    cota(ax, (-21.2, fundo - 7), (21.2, fundo - 7), 'Ø42,4 (cabeçote)')
+    cota(ax, (-37, fundo), (-37, 0), br(-fundo), (-4, 0))
+    rotulo(ax, 'ímã em pé no poste', (1.5, ponta + 3), (32, ponta + 4), '#c92a2a')
+    rotulo(ax, 'chip AS5600', (2.5, zc - 0.8), (32, zc - 3), '#7b2d8e')
+    rotulo(ax, 'placa AS5600 (%d × %d)' % (g.PCB, g.PCB), (10, face - 0.8), (32, face - 8), '#7b2d8e')
+    rotulo(ax, 'tampa', (15, fundo), (32, fundo))
+    ax.set_xlim(-55, 62); ax.set_ylim(fundo - 12, 10)
     salvar(f, 'biruta-corte.png')
 
 
 def corte_anemo():
     P = pecas_anemo()
-    f, ax = pagina('Anemômetro: corte cotado', 'Corte pelo eixo e pelo sensor. Medidas em mm.', (14, 11))
+    p = g.PISO_ROTOR
+    alto = P['rotor'].bounds[1, 2]
+    f, ax = pagina('Anemômetro: corte cotado', 'Corte pelo eixo e pelo sensor. Medidas em mm.', (14, 8))
     for k in ('rotor', 'fixo', 'brg', 'tampa', 'sup', 'sensor'):
         preencher(ax, P[k], COR[k], normal=(1, 0, 0), ix=1, iy=2)
-    ax.add_patch(Rectangle((g.R_IMA - 3, 17), 6, 3, fc=COR['ima'], ec='k', lw=0.8))
-    z = 23 + g.H_SUP - sot23.PROF + sot23.CHIP_W
-    cota(ax, (19.8, 20), (19.8, z), 'ímã → sensor %s' % br(g.DIST_SENSOR), (14, 0))
-    cota(ax, (-27, 20), (-27, 21), 'folga 1', (-7, 0))
-    cota(ax, (0, 12), (g.R_IMA, 12), 'raio 15', (0, -2))
+    ax.add_patch(Rectangle((g.R_IMA - 3, p - 3), 6, 3, fc=COR['ima'], ec='k', lw=0.8))
+    z = p + 3 + g.H_SUP - sot23.PROF + sot23.CHIP_W
+    cota(ax, (19.8, p), (19.8, z), 'ímã → sensor %s' % br(g.DIST_SENSOR), (15, 0))
+    cota(ax, (-27, p), (-27, p + 1), 'folga 1', (-7, 0))
+    cota(ax, (0, p - 8), (g.R_IMA, p - 8), 'raio 15', (0, -2))
     cota(ax, (-24, -3.5), (24, -3.5), 'Ø48 (rotor)')
-    cota(ax, (-34, 0), (-34, 55), '55', (-4, 0))
-    rotulo(ax, 'ímã 6 × 3 (o rotor gira)', (g.R_IMA + 2, 18), (30, 14), '#c92a2a')
-    rotulo(ax, 'DRV5032 no suporte', (g.R_IMA + 1, z), (30, 31), '#d9480f')
-    rotulo(ax, 'rolamento 608', (-9.5, 24), (-52, 33))
-    rotulo(ax, 'batente do rolamento', (-10.5, 29), (-57, 41))
-    rotulo(ax, 'poste com nervuras', (-3, 27), (-54, 25))
-    ax.set_xlim(-62, 64); ax.set_ylim(-7, 66)
+    cota(ax, (-37, 0), (-37, alto), br(alto, 0), (-4, 0))
+    cota(ax, (-46, 0), (-46, topo_anemo() + 2), 'total %s' % br(topo_anemo() + 2, 0), (-7, 0))
+    rotulo(ax, 'ímã 6 × 3 (o rotor gira)', (g.R_IMA + 2, p - 2), (30, p - 7), '#c92a2a')
+    rotulo(ax, 'DRV5032 no suporte', (g.R_IMA + 1, z), (30, topo_anemo() + 5), '#d9480f')
+    rotulo(ax, 'rolamento 608', (-9.5, p + 4), (-30, topo_anemo() + 11))
+    rotulo(ax, 'batente do rolamento', (-10.5, p + 8), (-4, topo_anemo() + 8))
+    rotulo(ax, 'poste com nervuras', (-3, p + 7), (-30, -9))
+    ax.set_xlim(-62, 64); ax.set_ylim(-13, topo_anemo() + 15)
     salvar(f, 'anemometro-corte.png')
 
 
@@ -439,6 +449,32 @@ def corte_pluv():
         ax.set_aspect('equal'); ax.axis('off')
     f.tight_layout(rect=(0, 0, 1, 0.93))
     salvar(f, 'pluviometro-corte.png')
+
+
+def trava():
+    """como a placa AS5600 entra e sai do cabecote."""
+    cab = g.cabecote()
+    placa = g.quad(g.PCB, g.FACE_Z, g.FACE_Z + g.PCB_T)
+    aberto = B('difference', cab, cyl(30, g.TOPO + 3.2, 60))           # parede cortada para a vista alcancar o bolso
+    f, (a, b) = plt.subplots(1, 2, figsize=(16, 7.5), gridspec_kw=dict(width_ratios=[1, 1.25]))
+    f.suptitle('Trava da placa AS5600: lingueta fixa e clipe', x=0.01, ha='left', fontsize=18, fontweight='bold')
+    c = Cena(); c.add(aberto, COR['cab']); c.add(placa, COR['pcb'])
+    pl, img, _ = c.render(-70, 55, tam=(1100, 900)); a.imshow(img); pl.close(); a.axis('off')
+    a.set_title('Placa travada, vista pelo lado da tampa', loc='left')
+    ang = np.radians(g.CLIPE_ANG)
+    d = np.array([np.cos(ang), np.sin(ang), 0])
+    giro = trimesh.transformations.rotation_matrix(-ang, [0, 0, 1])
+    for m, cor in ((cab, COR['cab']), (placa, COR['pcb'])):
+        m = m.copy(); m.apply_transform(giro)
+        preencher(b, m, cor)
+    z = g.FACE_Z + g.PCB_T
+    rotulo(b, 'clipe: puxe para fora\npara soltar a placa', (12.4, z + 1.5), (13, z + 9), '#c92a2a')
+    rotulo(b, 'lingueta fixa: a placa\nentra inclinada por baixo', (-11, z + 0.8), (-20, z + 9), '#c92a2a')
+    rotulo(b, 'placa AS5600', (0, z - 0.8), (-4, z + 5), '#7b2d8e')
+    b.set_xlim(-22, 22); b.set_ylim(3, z + 12); b.set_aspect('equal'); b.axis('off')
+    b.set_title('Corte pelos dois pontos de trava', loc='left')
+    f.tight_layout(rect=(0, 0, 1, 0.93))
+    salvar(f, 'biruta-trava.png')
 
 
 # ------------------------------------------------------------------ sensor, imas, encaixe
@@ -522,7 +558,7 @@ def imas():
         a.text(15 * np.cos(t), 15 * np.sin(t), 'N', color='white', ha='center', va='center', fontweight='bold')
         a.text(25 * np.cos(t), 25 * np.sin(t), '%d°' % ang, ha='center', va='center')
     t = np.radians(g.CP_ANG)
-    a.add_patch(Circle((15 * np.cos(t), 15 * np.sin(t)), 4.5, fc=COR['cp'], ec='k'))
+    a.add_patch(Circle((15 * np.cos(t), 15 * np.sin(t)), g.CP_D / 2, fc=COR['cp'], ec='k'))
     a.text(15 * np.cos(t), -23, 'contrapeso 1,3 g (240°)', ha='center', va='top')
     a.set_title('Anemômetro: rotor visto de cima\n3 ímãs com o MESMO polo para cima', loc='left')
     a.set_xlim(-28, 31); a.set_ylim(-30, 30)
@@ -600,4 +636,4 @@ if __name__ == '__main__':
             'Num dos lados o ímã para em frente ao sensor, que fica dentro da caixa eletrônica.', 215, 20, 'x', 180, 6)
     explodida(cena_pluv(True), LEG_PLUV, 'pluviometro-explodido.png', 'Pluviômetro: vista explodida', 215, 20)
     corte_biruta(); corte_anemo(); corte_pluv()
-    solda_sot23(); suportes(); imas(); encaixe608()
+    solda_sot23(); suportes(); imas(); encaixe608(); trava()

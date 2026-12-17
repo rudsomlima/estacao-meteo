@@ -39,8 +39,8 @@ PLACAS = [
      {'wall_loops': '3', 'sparse_infill_density': '10%', 'sparse_infill_pattern': 'gyroid',
       'top_shell_layers': '4', 'bottom_shell_layers': '3'}, {'02_lastro': {'sparse_infill_density': '100%', 'sparse_infill_pattern': 'zig-zag'}}),
     ('placa-4_copos', [('07_anemometro_copos_x3', 1)], '0.16mm Optimal',
-     {'wall_loops': '2', 'sparse_infill_density': '0%', 'top_shell_layers': '4', 'bottom_shell_layers': '3',
-      'detect_thin_wall': '1', 'enable_overhang_speed': '1', 'seam_position': 'back', 'brim_type': 'no_brim'}, {}),
+     {'wall_loops': '2', 'sparse_infill_density': '50%', 'sparse_infill_pattern': 'gyroid', 'top_shell_layers': '4', 'bottom_shell_layers': '3',
+      'detect_thin_wall': '1', 'enable_overhang_speed': '1', 'seam_position': 'back', 'brim_type': 'outer_only', 'brim_width': '4'}, {}),
     ('placa-5_suportes-dos-sensores', [('08_suporte_drv5032_anemometro', 2), ('09_suporte_drv5032_pluviometro', 2)],
      '0.12mm Fine', {'wall_loops': '3', 'sparse_infill_density': '100%', 'sparse_infill_pattern': 'zig-zag'}, {}),
 ]

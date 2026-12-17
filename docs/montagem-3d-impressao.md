@@ -41,14 +41,14 @@ Partida: o perfil do sistema indicado em *Process*; mude só o que está na tabe
 | **1. Gabarito 608** | 00 | 0.20mm Standard | Wall loops **4**; Sparse infill **25 % gyroid**; Top/Bottom shell layers **5 / 4**; Elephant foot compensation **0,15 mm**. São as mesmas da placa 2, para o teste valer. |
 | **2. Estrutura** | 01 (ou 01b), 03, 04 × 2, 05, 06. A **placa 2b** é a mesma com o **01c** (copo base fino) | 0.20mm Standard | Igual à placa 1. No 01c a saia tem 0,84 mm: o fatiador faz ali só 2 linhas sozinho, e o fundo continua com 4. No **05 rotor**, com botão direito → *Add settings*: Wall loops **3** e Sparse infill **10 %** (ele gira: mais leve é melhor). Support: **off**. |
 | **3. Flecha e lastro** | 02 | 0.20mm Standard | Wall loops **3**; Sparse infill **10 % gyroid**; Top/Bottom shell layers **4 / 3**. No **lastro**, *Add settings* → Sparse infill **100 %**. |
-| **4. Copos** | 07 (os 3 copos) | **0.16mm Optimal** | Wall loops **2** (a parede tem 0,84 mm, duas linhas de 0,42); Sparse infill **0 %**; Top/Bottom shell layers **4 / 3**; Detect thin wall **on**; Slow down for overhangs **on**; Seam position **Back**; Brim **off** (a aba da boca já segura). Os 3 copos juntos, para saírem com o mesmo peso. |
+| **4. Copos** | 07 (os 3 copos) | **0.16mm Optimal** | Wall loops **2** (a parede tem 0,84 mm, duas linhas de 0,42); Sparse infill **50 % gyroid** (só a haste e o encaixe têm miolo); Top/Bottom shell layers **4 / 3**; Detect thin wall **on**; Slow down for overhangs **on**; Seam position **Back**; Brim **Outer only, 4 mm** (a boca não tem aba: no copo, só um anel de 0,84 mm toca a mesa; tire o brim depois). Os 3 copos juntos, para saírem com o mesmo peso. |
 | **5. Suportes dos sensores** | 08 × 2, 09 × 2 | **0.12mm Fine** | Wall loops **3**; Sparse infill **100 %**; Support **off**. Vão 2 de cada: as peças são pequenas e fáceis de perder. |
 
 Para o **pluviômetro**, imprima as peças pelo arquivo do autor (já vem configurado para Bambu Lab), com a **pausa na camada 18** da báscula descrita abaixo.
 
 ### Depois de imprimir
 
-- **Copos:** pese os três. Diferença acima de 0,2 g desequilibra o rotor: lixe a aba do mais pesado.
+- **Copos:** pese os três. Diferença acima de 0,2 g desequilibra o rotor: lixe a boca do mais pesado.
 - **Flecha:** com a biruta montada e o eixo **deitado**, ela deve parar em qualquer posição. Se a cauda cair, ponha peso no bolso do lastro (fio de solda enrolado ou chumbo de pesca, colado); a flecha leve com o lastro cheio responde melhor que uma flecha pesada.
 - Retire fios de plástico de dentro dos copos: sobras soltas desequilibram.
 
@@ -56,14 +56,15 @@ Para o **pluviômetro**, imprima as peças pelo arquivo do autor (já vem config
 
 O rotor parte quando o vento vence o atrito do rolamento (força ∝ área do copo) e acompanha a rajada tanto melhor quanto menor a inércia por área de copo. Por isso o copo é **grande e de parede fina**:
 
-| | Original Ø40 | Ø50 ampliado | **Ø50 de parede fina (atual)** |
+| | Original Ø40 | Ø50 ampliado | **Ø50 de parede fina, haste fina (atual)** |
 |---|---|---|---|
-| Massa por copo com haste | 5,8 g | 9,6 g | **6,9 g** |
-| Inércia por copo (g·mm²) | 29 600 | 55 900 | **35 800** |
-| Área ÷ inércia (resposta à rajada) | 1,00 | 0,83 | **1,30** |
+| Massa por copo com haste | 5,8 g | 9,6 g | **5,5 g** |
+| Inércia por copo (g·mm²) | 29 600 | 55 900 | **31 700** |
+| Área ÷ inércia (resposta à rajada) | 1,00 | 0,83 | **cerca de 1,5** |
 
-- **Copo ogival:** hemisfério junto à boca e cone de 55° na ponta, que imprime sem suporte. Parede de 0,84 mm e aba de 1,6 mm na boca, que endurece a borda e aumenta o arrasto do lado côncavo.
-- **Haste em D**, de 3,0 × 8 mm: menos massa e menos arrasto parasita no giro; com o vento a 120 km/h trabalha a cerca de 5 MPa (o PETG aguenta cerca de 50).
+- **Copo ogival:** hemisfério junto à boca e cone de 55° na ponta, que imprime sem suporte. Parede de 0,84 mm e boca lisa, sem aba.
+- **Haste em D**, de 2,2 × 6 mm: os 2,2 mm são o que bate no ar ao girar, menos arrasto parasita. Com o vento a 120 km/h trabalha a cerca de 10 MPa (o PETG aguenta cerca de 50).
+- **Copo 4 mm acima da haste:** o conjunto ficou baixo, e assim os copos passam **5 mm** acima de uma base plana encostada na tampa.
 - Um copo menor seria mais leve, mas partiria com mais vento: a massa e a força caem juntas, e o atrito do rolamento fica.
 
 ## Orientação
@@ -79,6 +80,8 @@ Todos os arquivos saem na orientação de impressão.
 | 05 rotor | Abertura para cima |
 | 06 cilindro fixo | Boca do rolamento na mesa |
 | 07 copos | Boca do copo e base da haste na mesa |
+
+O cabeçote (03) tem um **clipe** que flexiona: se ele sair grudado na parede do bolso, passe um estilete na fenda de 0,5 mm antes de flexionar.
 | 08 suporte do anemômetro | Bolso do sensor para cima, sem suporte |
 | 09 espaçador do pluviômetro | Bolso do sensor **na mesa**, pino para cima |
 

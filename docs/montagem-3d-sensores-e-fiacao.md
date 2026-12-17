@@ -39,6 +39,8 @@ Endereço I²C fixo: **0x36**.
 | OUT, PGO | Soltos |
 
 - Em 3,3 V o AS5600 precisa de VDD5V e VDD3V3 ligados entre si. A maioria das placas já traz a ligação; se o chip não responder, confira.
+- A placa entra por [lingueta e clipe](montagem-3d-passo-a-passo.md#biruta), sem cola. O espaço atrás dela é de **8,6 mm**: um Dupont em pino reto não cabe; use pino a 90°, conector baixo ou fios soldados.
+- O ímã fica a 1 mm do rolamento, que é de aço e pode enfraquecer um pouco o campo: confira o **ganho** na bancada.
 - Se a placa tiver LED, retire-o: ele gasta bateria o tempo todo.
 - No 3V3 o chip fica **sempre alimentado** (cerca de 1,5 mA), o que pesa muito na bateria. Ligue o VCC dos módulos I²C num GPIO e escolha-o em **Alimentação I²C** no assistente: veja [hardware.md](hardware.md#alimentação-dos-sensores-pelo-gpio).
 - **Ímã:** o AS5600 foi feito para ímã **diametral** (Ø6 × 2,5 mm). O ímã comum 6 × 3 em pé funciona, porque o campo atravessa o chip de lado, mas o ângulo fica menos linear: se encontrar um diametral, prefira-o. Com o ímã 6 × 3 comum, deixe cerca de **1 mm** entre o ímã e o topo do chip (acima de 1,4 mm o campo já fica fraco). O estado do ímã aparece na bancada (`ima fraco`, `ima forte`), junto com o **ganho** do chip, de 0 a 128: perto de 64 é o ideal, mais alto quer dizer ímã longe, mais baixo quer dizer perto.
@@ -58,7 +60,7 @@ Três ímãs a 0°, 60° e 120° formam um "ímã comprido": o sensor fica ligad
 
 O gargalo é essa amostragem. Ímãs a mais não ajudam: o sensor já fica ligado cerca de metade da volta, que é o melhor possível. O rotor pode dar no máximo meia volta entre duas olhadas do sensor.
 
-O projeto usa o **braço curto do autor** (centro do copo a 83 mm do eixo), com copos **Ø50 de parede fina** e haste em D de **3,0 × 8 mm** ([por que](montagem-3d-impressao.md#por-que-o-anemômetro-é-assim)):
+O projeto usa o **braço curto do autor** (centro do copo a 83 mm do eixo), com copos **Ø50 de parede fina** e haste em D de **2,2 × 6 mm** ([por que](montagem-3d-impressao.md#por-que-o-anemômetro-é-assim)):
 
 | | Valor (calculado) |
 |---|---|
@@ -67,10 +69,10 @@ O projeto usa o **braço curto do autor** (centro do copo a 83 mm do eixo), com 
 | Vento máximo, pior unidade (13,3 Hz) | cerca de 9 m/s (34 km/h) |
 | Vento de partida, rolamento sem graxa | cerca de 0,7 a 1,3 m/s (com a graxa de fábrica, cerca de 3 m/s) |
 | Círculo dos copos | cerca de 22 cm |
-| Esforço na haste a 120 km/h | cerca de 5 MPa (o PETG aguenta cerca de 50); a ponta dobra cerca de 1 mm |
-| Massa de cada copo com haste | 6,9 g |
+| Esforço na haste a 120 km/h | cerca de 10 MPa (o PETG aguenta cerca de 50); a ponta dobra cerca de 3 mm |
+| Massa de cada copo com haste | cerca de 5,5 g |
 
-**Por que Ø50:** o rotor parte quando o vento vence o atrito do rolamento, e a força nos copos cresce com a área deles. O copo maior parte com brisa mais fraca sem mudar o raio, e portanto sem mudar o limite de cima. Com a parede de 0,84 mm ele pesa 6,9 g com a haste, e acompanha a rajada cerca de 30 % mais rápido que o copo original de Ø40. Mais importante que o copo é o **rolamento sem graxa** ([montagem](montagem-3d-passo-a-passo.md#anemômetro)).
+**Por que Ø50:** o rotor parte quando o vento vence o atrito do rolamento, e a força nos copos cresce com a área deles. O copo maior parte com brisa mais fraca sem mudar o raio, e portanto sem mudar o limite de cima. Com a parede de 0,84 mm ele pesa cerca de 5,5 g com a haste, e acompanha a rajada cerca de 50 % mais rápido que o copo original de Ø40. Mais importante que o copo é o **rolamento sem graxa** ([montagem](montagem-3d-passo-a-passo.md#anemômetro)).
 
 **Rajadas acima do limite:** com o DRV5032FA o vento acima de cerca de 50 km/h (34 km/h na pior unidade) aparece **menor** que o real. Para medir rajadas fortes com o braço curto há duas saídas, sem mudar as peças além do berço do sensor:
 
