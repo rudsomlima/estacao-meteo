@@ -6,7 +6,7 @@
 import numpy as np
 import trimesh
 
-from comum import B, M, T, box, cyl, peca, perfil, at
+from comum import BRG_d, B, M, T, box, cyl, peca, perfil, at
 import gerar_pecas as g
 import make_andorinha
 import campo
@@ -32,7 +32,7 @@ def mover(m, x=0, y=0, z=0):
 def anel608(z0, c=0.3):
     """608 com a quebra minima de canto da pista externa (r_s min 0,3 mm): o teto do assento apoia nela."""
     externo = perfil([(11 - c, z0), (11, z0 + c), (11, z0 + 7 - c), (11 - c, z0 + 7)])
-    return B('difference', externo, cyl(4, z0 - 1, z0 + 8))
+    return B('difference', externo, cyl(BRG_d / 2, z0 - 1, z0 + 8))
 
 
 def soquetes():
@@ -68,8 +68,10 @@ if __name__ == '__main__':
     checa('ima 6x3 em pe x copo (bolso)', inter(ima, copo), 0.2)
     checa('608 x nervuras do poste (deve ser pequeno)', inter(anel608(7.0), copo), 1.5)
     checa('608 x nervuras do cabecote (deve ser pequeno)', inter(anel608(-0.8), cab), 1.5)
-    print('  ima (topo do chip): %.2f mm | campo calculado no chip: %.0f mT (AS5600: 30 a 90)'
-          % (g.FACE_Z - g.CHIP_H - g.Z_IMA, campo.biruta(g.GAP + 0.6)))
+    bz = campo.biruta(g.GAP + campo.PROF_DIE)
+    print('  ima (topo do chip): %.2f mm | Bz calculado no silicio: %.0f mT (AS5600: 30 a 90)'
+          % (g.FACE_Z - g.CHIP_H - g.Z_IMA, bz))
+    checa('campo da biruta fora de 45 a 80 mT (excesso, mT)', max(45 - bz, bz - 80, 0), 0.01)
 
     print('ANEMOMETRO')
     rot, fix = g.rotor(), g.cilindro_fixo()

@@ -57,9 +57,11 @@ flowchart TD
 - **Falha de Wi-Fi:** as leituras ficam no lote (até 12) e vão no próximo envio. Depois de **3 falhas seguidas** (e de novo após 9, 27 e 81) a estação abre o portal **EstacaoMeteo-XXXX** por 3 minutos para o celular escolher outra rede: é o caso de levar a estação para outro lugar ou trocar a senha do roteador. Com o cabo no computador o portal não abre (configure pelo site).
 - **Reiniciar pelo site:** o administrador pede o reinício; a estação recebe no próximo envio, reinicia e o envio seguinte confirma. Se o lote enche, a mais antiga é descartada e a chuva dela é somada na seguinte, então nada de chuva se perde.
 - **Bateria baixa:** abaixo de *Economizar abaixo de* o intervalo é multiplicado. Abaixo de *Hibernar abaixo de*, dorme 1 h.
-- **Sensor de ambiente sem resposta:** a leitura do ciclo é descartada (o servidor exige todos os campos). Com *Sensor de ambiente = Nenhum* a placa só manda o sinal de vida (bateria e Wi-Fi).
+- **Sensor de ambiente sem resposta (ou *Nenhum*):** a leitura é enviada com temperatura, umidade e pressão vazias, e o vento e a chuva seguem normalmente. Sem anemômetro, biruta nem pluviômetro, a placa só manda o sinal de vida (bateria e Wi-Fi).
 
 ## Potência do Wi-Fi (`wifi_tx_save`)
+
+Se a conexão falhar, a placa reinicia o rádio e tenta a 8,5 dBm (algumas placas C3 compactas só conectam assim). Dando certo, os envios seguintes começam por essa potência, mesmo com `wifi_tx_save` = 0.
 
 O Wi-Fi é o maior consumo da estação. Com `wifi_tx_save` = 1, antes de conectar a estação escolhe a potência de transmissão pelo sinal da **última conexão**:
 
@@ -83,7 +85,7 @@ Escolhem-se o sensor de ambiente e os GPIOs no **assistente da placa**, com a pl
 | 2 | MS5611 (GY-63) | 0x77 (CSB no GND) ou 0x76; temperatura e pressão, **sem umidade** (o site mostra "—") |
 | 3 | BME280 + MS5611 | BME280 em 0x76 (temperatura e umidade) e MS5611 em 0x77 (pressão) |
 
-Pinos (`pin_sda`, `pin_scl`, `pin_wind`, `pin_rain`, `pin_vbat`), padrão 6, 7, 4, 3, 0. `pin_i2c_pwr` é opcional (255 = não usado, o padrão): o GPIO que alimenta os módulos I²C e é desligado no deep sleep ([hardware.md](hardware.md#alimentação-dos-sensores-pelo-gpio)). Regras, iguais no site, no servidor e no firmware: sem repetir pino; GPIO0 a 7, 10, 20 e 21 (ficam de fora 8 e 9 de boot, 11 a 17 da flash, 18 e 19 da USB); o da chuva precisa acordar do deep sleep (0 a 5); o da bateria precisa ser ADC1 (0 a 4). O servidor responde 422 a um conjunto inválido, e o firmware ignora um conjunto inválido. Mudar um pino reinicia a placa ao receber a configuração. A fiação tem de estar igual ao configurado.
+Pinos (`pin_sda`, `pin_scl`, `pin_wind`, `pin_rain`, `pin_vbat`), padrão 6, 7, 4, 3, 0. `pin_i2c_pwr` é opcional (255 = não usado, o padrão): o GPIO que alimenta os módulos I²C e é desligado no deep sleep ([hardware.md](hardware.md#alimentação-dos-sensores-pelo-gpio)). Em placa alimentada só pela USB, sem bateria nem divisor, marque **Bateria (ADC)** como *Não usado* (`pin_vbat` = 255; firmware 0.6.3 ou mais novo): o pino solto pode indicar tensão falsa, e a estação dorme 1 hora por achar que a bateria está crítica. Regras, iguais no site, no servidor e no firmware: sem repetir pino; GPIO0 a 7, 10, 20 e 21 (ficam de fora 8 e 9 de boot, 11 a 17 da flash, 18 e 19 da USB); o da chuva precisa acordar do deep sleep (0 a 5); o da bateria precisa ser ADC1 (0 a 4) ou 255 (sem bateria). O servidor responde 422 a um conjunto inválido, e o firmware ignora um conjunto inválido. Mudar um pino reinicia a placa ao receber a configuração. A fiação tem de estar igual ao configurado.
 
 ## Medição
 
@@ -201,7 +203,7 @@ O modo bancada gasta bateria (Wi-Fi ligado). Em campo, ponha `bench_min` em 0.
 
 Ao ligar com o cabo no computador (boot a frio), o monitor serial espera 10 s por uma tecla (60 s se a placa ainda não está configurada):
 
-- **`n`**: com a biruta apontada para o **norte**, mostra o número a digitar em *Ajuste do norte da biruta* no site.
+- **`n`**: com a biruta apontada para o **norte**, mostra o número a digitar em *Ajuste do norte da biruta* no site. No modo bancada não precisa digitar: o botão **Usar como norte** salva na placa e no site.
 
 Se a direção girar ao contrário, troque `DIR_SIGN` para `-1` em [config.h](../firmware/src/config.h). Passo a passo completo em [calibracao.md](calibracao.md).
 
@@ -239,6 +241,10 @@ Se a direção girar ao contrário, troque `DIR_SIGN` para `-1` em [config.h](..
 ## Diagnóstico
 
 Quando o motivo do reinício **não** é o acordar normal do deep sleep (queda de energia, travamento, watchdog), a estação guarda um evento `boot` com o motivo e um contador, e o manda no próximo envio. O site mostra em *Configurações → Diagnóstico*, junto com atualizações e modo bancada. Reinícios repetidos com a tensão caindo apontam para a bateria ou o regulador.
+
+**Caixa-preta (desde a 0.6.4).** Os eventos acima ficam na memória RTC e se perdem ao tirar a estação da tomada. Por isso a placa também anota na flash, a cada vez que liga, o motivo do reinício, até onde chegou (ligou, mediu, tentou o Wi-Fi, conectou), por quanto tempo ficou ligada e as falhas de Wi-Fi e de envio. No primeiro envio que der certo, as sessões com problema vão ao site; com a placa num computador, elas também saem no monitor serial. Depois de uma queda de tensão, o Wi-Fi começa na potência baixa.
+
+**Idade das leituras e eventos (desde a 0.6.5).** É contada pelo contador do RTC, que não salta quando o NTP acerta a hora. Antes, a primeira leitura e os eventos anotados logo depois de ligar chegavam ao site com dias de atraso.
 
 ## Atualização pelo ar (OTA)
 

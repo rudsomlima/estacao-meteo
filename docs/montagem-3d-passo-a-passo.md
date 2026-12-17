@@ -31,7 +31,7 @@ Em imagens, na ordem dos passos abaixo:
 2. **Placa AS5600.** Com os fios já soldados, assente a placa no bolso do cabeçote, **chip voltado para o rolamento**. Os fios saem pelo canal lateral. Cole bem: em uso a placa fica pendurada.
 3. **Rolamento.** Pressione o 608ZZ no cabeçote até o fundo, empurrando **pela pista externa** (um soquete serve). Ele sobra 0,8 mm para fora.
 4. **Flecha.** Entra pela janela do copo base e desliza até travar no rabo de andorinha. Ponha o lastro no rebaixo do nariz.
-5. **Copo no cabeçote.** Encaixe o poste no rolamento até o ressalto encostar na pista interna, apoiando o rolamento pela pista interna. O ímã fica a 1,8 mm do chip.
+5. **Copo no cabeçote.** Encaixe o poste no rolamento até o ressalto encostar na pista interna, apoiando o rolamento pela pista interna. O ímã fica a 1,0 mm do topo do chip. Gire uma volta e confira que nada raspa.
 6. **Tampa.** Passe os fios pelo furo e feche.
 
 ## Anemômetro

@@ -42,15 +42,15 @@ export const MAX_AGE_S = 7 * 86400 // leitura mais velha que isso é descartada 
 // limites, campos inteiros e padrões vêm de shared/board-schema.json (schema.ts, gerado)
 export { INTEGER_FIELDS, LIMITS }
 
-/** Medidas que podem faltar numa leitura: umidade (MS5611) e direção (sem biruta). As outras são obrigatórias. */
-export const OPTIONAL_READINGS = ['hum', 'dir', 'wind', 'gust', 'rain']
+/** Medidas que podem faltar numa leitura: sensor não instalado ou sem resposta no ciclo. Bateria e sinal são obrigatórios. */
+export const OPTIONAL_READINGS = ['temp', 'hum', 'pres', 'dir', 'wind', 'gust', 'rain']
 
 export const READING_RANGES: Record<string, [Num, Num]> = {
   temp: [-60, 90], hum: [0, 100], pres: [300, 1100], wind: [0, 120], gust: [0, 150],
   dir: [0, 360], rain: [0, 200], vbat: [0, 5], rssi: [-120, 0],
 }
 
-export const EVENT_KINDS = ['boot', 'ota_fail', 'ota_ok', 'bench', 'tls', 'info']
+export const EVENT_KINDS = ['boot', 'ota_fail', 'ota_ok', 'bench', 'tls', 'north', 'info']
 
 export const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...headers } })

@@ -128,6 +128,8 @@ r = await call('POST', '/api/ingest', { body: { cfg: 999, batch: [{ ...reading }
 check('aceita eventos', r.status === 200)
 r = await call('GET', '/api/stations/serra/events?limit=5')
 check('lista os eventos (ignora os desconhecidos)', r.json.length >= 1 && r.json[0].kind === 'boot' && r.json[0].count === 7, r.text)
+r = await call('POST', '/api/ingest', { body: { cfg: 999, batch: [], events: [{ kind: 'north', deg: 123 }] }, headers: dev })
+check('o norte ajustado na bancada vira configuração e volta na resposta', r.status === 200 && r.json.config?.dir_offset === 123, r.text)
 
 // ================= administrador: assinatura, não token
 r = await call('POST', '/api/stations', { body: {}, headers: { authorization: `Bearer ${ADMIN}` } })
@@ -350,7 +352,9 @@ r2 = await call('POST', '/api/admin/config', asBody(ana, { ids: 'all', config: {
 check('usuário comum não aplica configuração em massa', r2.status === 403)
 
 // firmware: uma versão para várias estações, com o resultado de cada uma
-const bin = Buffer.alloc(150_000, 7); bin[0] = 0xe9
+const bin = Buffer.alloc(150_000, 7); bin[0] = 0xe9; bin.write('9.9.9', 100)
+const semVersao = await call('POST', '/api/admin/releases?version=8.8.8', { raw: bin, headers: { cookie: adm, 'content-type': 'application/octet-stream' } })
+check('firmware sem a versão informada dentro do arquivo é recusado', semVersao.status === 422, semVersao.text)
 const rel = await call('POST', '/api/admin/releases?version=9.9.9&notes=teste', { raw: bin, headers: { cookie: adm, 'content-type': 'application/octet-stream' } })
 check('admin cria uma versão de firmware', rel.status === 201 && rel.json?.version === '9.9.9', rel.text)
 const relId = rel.json?.id

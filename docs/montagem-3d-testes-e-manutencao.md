@@ -24,7 +24,7 @@ Use o **modo bancada** (página local que a estação abre ao ligar; veja [calib
 | Sintoma | Causa provável | O que fazer |
 |---|---|---|
 | AS5600 não responde | Fios, endereço ou alimentação | Confira SDA/SCL (0x36) e a ligação VDD5V com VDD3V3 |
-| "sem ima" ou "ima fraco" | Ímã longe, ou posto do jeito errado | Ímã comum vai **em pé** (arquivo 01); diametral vai deitado (01b) |
+| "sem ima" ou "ima fraco" | Ímã longe, ou posto do jeito errado | Ímã comum vai **em pé** (arquivo 01); diametral vai deitado (01b). Peças geradas com a folga antiga de 1,8 mm: ponha um calço não magnético de 0,8 mm no fundo do bolso, sob o ímã, e cole |
 | "ima forte" | Ímã perto demais | Ajuste `GAP` no script e reimprima o cabeçote |
 | Ângulo quase não varia | Ímã comum colado **deitado**, ou fora do centro | Veja [os ímãs](montagem-3d-passo-a-passo.md#os-ímãs) |
 | Direção invertida (L aparece como O) | DIR ligado em VCC, ou placa virada | Ligue DIR ao GND; se persistir, `DIR_SIGN = -1` em [config.h](../firmware/src/config.h) |

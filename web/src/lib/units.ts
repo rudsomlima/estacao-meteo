@@ -21,25 +21,27 @@ export function makeFmt(p: Pick<Prefs, 'wind' | 'temp' | 'rain' | 'pres'>) {
   const pr = PRES[p.pres]
   const tempNum = (c: number) => (p.temp === 'f' ? (c * 9) / 5 + 32 : c)
   // temperatura sempre com uma casa decimal (inclusive 0.0); "-0.0" vira "0.0"
-  const t1 = (c: number) => { const x = tempNum(c).toFixed(1); return x === '-0.0' ? '0.0' : x }
+  const t1 = (c: number) => { if (!Number.isFinite(c)) return '—'; const x = tempNum(c).toFixed(1); return x === '-0.0' ? '0.0' : x }
   const rainNum = (mm: number) => (p.rain === 'in' ? mm / 25.4 : mm)
   const windNum = (ms: number) => ms * w.f
   const presNum = (h: number) => h * pr.f
   const rainDigits = p.rain === 'in' ? 2 : 1
+  // medida vazia (sensor ausente ou sem resposta) aparece como "—", nunca como "NaN"
+  const num = (v: number, d: number) => (Number.isFinite(v) ? v.toFixed(d) : '—')
   return {
     windUnit: w.label,
     tempUnit: p.temp === 'f' ? '°F' : '°C',
     rainUnit: p.rain === 'in' ? 'pol' : 'mm',
     presUnit: pr.label,
     windNum, tempNum, rainNum, presNum,
-    wind: (ms: number, d = 0) => `${windNum(ms).toFixed(d)} ${w.label}`,
-    windV: (ms: number, d = 0) => windNum(ms).toFixed(d),
+    wind: (ms: number, d = 0) => `${num(windNum(ms), d)} ${w.label}`,
+    windV: (ms: number, d = 0) => num(windNum(ms), d),
     temp: (c: number) => `${t1(c)}${p.temp === 'f' ? '°F' : '°C'}`,
     tempV: (c: number) => t1(c),
     tempShort: (c: number) => `${t1(c)}°`,
-    rain: (mm: number, d = rainDigits) => `${rainNum(mm).toFixed(d)} ${p.rain === 'in' ? 'pol' : 'mm'}`,
-    rainRate: (mm: number, d = rainDigits) => `${rainNum(mm).toFixed(d)} ${p.rain === 'in' ? 'pol' : 'mm'}/h`,
-    pres: (h: number) => `${presNum(h).toFixed(pr.d)} ${pr.label}`,
+    rain: (mm: number, d = rainDigits) => `${num(rainNum(mm), d)} ${p.rain === 'in' ? 'pol' : 'mm'}`,
+    rainRate: (mm: number, d = rainDigits) => `${num(rainNum(mm), d)} ${p.rain === 'in' ? 'pol' : 'mm'}/h`,
+    pres: (h: number) => `${num(presNum(h), pr.d)} ${pr.label}`,
     /** escala de cores é sempre em km/h */
     windKmh: (ms: number) => ms * 3.6,
   }

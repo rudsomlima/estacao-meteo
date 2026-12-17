@@ -21,7 +21,7 @@ export const PINS: { key: PinKey; label: string; hint: string; optional?: boolea
   { key: 'pin_scl', label: 'SCL (I²C)', hint: 'Clock dos mesmos sensores.' },
   { key: 'pin_wind', label: 'Anemômetro', hint: 'Saída do DRV5032 do rotor (push-pull, sem pull-up).' },
   { key: 'pin_rain', label: 'Pluviômetro', hint: 'Precisa acordar o chip do deep sleep: GPIO0 a 5.' },
-  { key: 'pin_vbat', label: 'Bateria (ADC)', hint: 'Divisor de tensão da bateria: GPIO0 a 4 (ADC1).' },
+  { key: 'pin_vbat', label: 'Bateria (ADC)', hint: 'Divisor de tensão da bateria: GPIO0 a 4 (ADC1). "Não usado" se a placa é alimentada só pela USB.', optional: true },
   { key: 'pin_i2c_pwr', label: 'Alimentação I²C', hint: 'VCC dos módulos I²C (AS5600, BME280, MS5611): ligado acordada, desligado no deep sleep. Corta ~1,5 mA do AS5600 no sono. "Não usado" se o VCC vai no 3V3.', optional: true },
 ]
 
@@ -32,13 +32,13 @@ export const pinValue = (c: StationConfig, k: PinKey) => c[k] ?? PIN_DEFAULTS[k]
 
 /** Mesmas regras do servidor e do firmware. Devolve o problema ou null. */
 export function pinProblem(c: StationConfig): string | null {
-  const used = PINS.map((p) => ({ ...p, v: pinValue(c, p.key) })).filter((p) => p.v !== PIN_NONE)
+  const used = PINS.map((p) => ({ ...p, v: pinValue(c, p.key) })).filter((p) => !(p.optional && p.v === PIN_NONE))
   for (let i = 0; i < used.length; i++) {
     for (let j = i + 1; j < used.length; j++) {
       if (used[i].v === used[j].v) return `GPIO${used[i].v} está em "${used[i].label}" e em "${used[j].label}": cada função precisa de um pino só dela.`
     }
   }
   if (pinValue(c, 'pin_rain') > PIN_MAX.pin_rain) return `O pluviômetro precisa de um pino que acorde do deep sleep: GPIO0 a ${PIN_MAX.pin_rain}.`
-  if (pinValue(c, 'pin_vbat') > PIN_MAX.pin_vbat) return `A bateria precisa de um pino ADC1: GPIO0 a ${PIN_MAX.pin_vbat}.`
+  if (pinValue(c, 'pin_vbat') !== PIN_NONE && pinValue(c, 'pin_vbat') > PIN_MAX.pin_vbat) return `A bateria precisa de um pino ADC1: GPIO0 a ${PIN_MAX.pin_vbat}.`
   return null
 }

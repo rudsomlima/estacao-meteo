@@ -10,6 +10,7 @@
 #include "net.h"
 #include "sensors.h"
 #include "settings.h"
+#include "state.h"
 #include "usblink.h"
 #include "wind.h"
 
@@ -30,13 +31,14 @@ button.s{background:#1d2529}#m{margin:10px 0;min-height:20px;color:#7dd3fc}
 <div class="c"><span>Direcao</span><b id="d">-</b></div><div class="c"><span>Chuva (basculadas)</span><b id="r">-</b></div>
 <div class="c"><span>Temperatura</span><b id="T">-</b></div><div class="c"><span>Umidade</span><b id="H">-</b></div>
 <div class="c"><span>Pressao</span><b id="P">-</b></div><div class="c"><span>Bateria</span><b id="V">-</b></div>
-<div class="c"><span>Ima da biruta</span><b id="M">-</b></div>
+<div class="c"><span>Ima da biruta</span><b id="M">-</b><span id="G"></span></div>
 </div>
 <div id="m"></div>
 <button onclick="north()">Mostrar o angulo do norte</button>
+<button id="a" onclick="apply()" hidden></button>
 <button class="s" onclick="fin()">Terminar o modo bancada</button>
-<p>Ima da biruta: deve mostrar "ima ok". Norte: aponte a biruta para o norte e toque.
-O numero do norte vai em Configuracoes &gt; Ajuste do norte da biruta, no site.</p>
+<p>Ima da biruta: deve mostrar "ima ok", com ganho perto de 64 (mais alto = ima longe; mais baixo = perto). Norte: aponte a biruta para o norte, toque em mostrar o angulo
+e depois em usar como norte. O valor fica salvo na placa e no site.</p>
 <script>
 const $=i=>document.getElementById(i);
 async function L(){try{const j=await (await fetch('/api/live')).json();
@@ -44,9 +46,12 @@ $('w').textContent=j.wind.toFixed(1)+' m/s';$('g').textContent=j.gust.toFixed(1)
 $('d').textContent=j.dir_ok?Math.round(j.dir)+'°':'-';$('r').textContent=j.rain;
 $('T').textContent=j.temp.toFixed(1)+'°C';$('H').textContent=j.hum<0?'-':Math.round(j.hum)+'%';
 $('P').textContent=j.pres.toFixed(0)+' hPa';$('V').textContent=j.vbat.toFixed(2)+' V';
-$('t').textContent=j.name+' · faltam '+Math.ceil(j.left_s/60)+' min';$('M').textContent=j.magnet;}catch(e){$('t').textContent='sem conexao'}}
+$('t').textContent=j.name+' · faltam '+Math.ceil(j.left_s/60)+' min';$('M').textContent=j.magnet;$('G').textContent=j.agc===undefined?'':'ganho '+j.agc+'/128 · magnitude '+j.mag;}catch(e){$('t').textContent='sem conexao'}}
 async function post(u){const r=await fetch(u,{method:'POST'});return r.json()}
-async function north(){$('m').textContent='lendo por 3 s...';const j=await (await fetch('/api/north')).json();$('m').textContent=j.msg}
+let deg=null;
+async function north(){$('a').hidden=true;$('m').textContent='lendo por 3 s...';const j=await (await fetch('/api/north')).json();$('m').textContent=j.msg;
+if(j.ok){deg=j.deg;$('a').textContent='Usar '+deg+'° como norte';$('a').hidden=false}}
+async function apply(){$('a').hidden=true;$('m').textContent='aplicando...';$('m').textContent=(await post('/api/north/apply?deg='+deg)).msg}
 async function fin(){await post('/api/end');$('m').textContent='Encerrado. A estacao segue a rotina.'}
 setInterval(L,1000);L();
 </script></html>)HTML";
@@ -79,18 +84,35 @@ static void handleLive(uint32_t leftS) {
   d["wind"] = liveWind; d["gust"] = liveGust; d["dir"] = liveDir; d["dir_ok"] = liveDirOk;
   d["rain"] = rtcRainTips; d["temp"] = liveTemp; d["hum"] = liveHum; d["pres"] = livePres; d["vbat"] = liveV;
   d["magnet"] = vaneMagnetText(); d["left_s"] = leftS;
+  uint8_t agc; uint16_t mag;
+  if (vaneGain(agc, mag)) { d["agc"] = agc; d["mag"] = mag; }
   String out;
   serializeJson(d, out);
   server.send(200, "application/json", out);
 }
 
-static void reply(const String &msg, bool ok = true) {
+static void reply(const String &msg, bool ok = true, int deg = -1) {
   JsonDocument d;
   d["ok"] = ok;
+  if (deg >= 0) d["deg"] = deg;
   d["msg"] = msg;
   String out;
   serializeJson(d, out);
   server.send(ok ? 200 : 409, "application/json", out);
+}
+
+/** Grava o ajuste do norte na placa e já o manda ao servidor, que passa a ter o mesmo valor na configuração da estação. */
+static void handleNorthApply() {
+  const int deg = server.hasArg("deg") ? server.arg("deg").toInt() : -1;
+  if (deg < 0 || deg > 359) return reply("Angulo invalido.", false);
+  cfg.dirOffset = deg;
+  saveSettings();
+  pushEvent(EV_NORTH, deg);
+  const PostResult r = postBatch(rtcBuf, 0);  // sem leituras: só o evento
+  if (!r.ok) return reply("Norte aplicado na placa. Vai para o site no proximo envio (nao desligue a placa antes).");
+  clearEvents();
+  if (r.cfgApplied) postBatch(rtcBuf, 0);  // confirma a configuração nova
+  reply("Norte aplicado e salvo no site.");
 }
 
 void benchRun(uint8_t minutes) {
@@ -104,7 +126,6 @@ void benchRun(uint8_t minutes) {
   const bool mdns = MDNS.begin(host);
   const String ip = WiFi.localIP().toString();
   Console.printf("Modo bancada por %u min: http://%s.local ou http://%s\n", minutes, host, ip.c_str());
-  pushEvent(EV_BENCH, minutes, 0, ip.c_str());
 
   const bool vaneOk = vaneStart();
   rainAttach();
@@ -131,8 +152,10 @@ void benchRun(uint8_t minutes) {
     }
     if (n < 3) return reply("Sem leitura da biruta.", false);
     const float a = fmodf(DIR_SIGN * atan2f((float)sy, (float)sx) * 180.0f / PI + 360.0f, 360.0f);
-    reply("Digite " + String((int)lroundf(a)) + " em Ajuste do norte da biruta, no site.");
+    const int deg = (int)lroundf(a) % 360;
+    reply("Norte lido: " + String(deg) + " graus.", true, deg);
   });
+  server.on("/api/north/apply", HTTP_POST, handleNorthApply);
   server.on("/api/end", HTTP_POST, [&]() { endNow = true; reply("ok"); });
   server.begin();
 

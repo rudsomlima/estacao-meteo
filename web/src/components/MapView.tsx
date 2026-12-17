@@ -62,10 +62,10 @@ function pin(s: Station, layers: Layer[]) {
   const l = s.latest
   const on = isOnline(s)
   const alive = on || isSeen(s) // falou com o servidor há pouco, com ou sem leitura de sensor
-  const lines: { text: string; color: string }[] = []
+  const lines: { text: string; color: string; dir?: number }[] = []
   let border = alive ? '#38bdf8' : '#64748b'
   let first = true
-  const add = (text: string, color: string) => { lines.push({ text, color }); if (first) { border = color; first = false } }
+  const add = (text: string, color: string, dir?: number) => { lines.push({ text, color, dir }); if (first) { border = color; first = false } }
   const vbat = l?.vbat ?? s.vbat
   const rssi = l?.rssi ?? s.rssi
 
@@ -75,7 +75,8 @@ function pin(s: Station, layers: Layer[]) {
   } else {
     const sensors = layers.some((k) => k === 'wind' || k === 'temp' || k === 'pres' || k === 'rain')
     if (l && on) {
-      if (layers.includes('wind') && Number.isFinite(l.wind)) add(`${f.wind(l.wind)} ${compass16(l.dir)}`, windColor(kmh(l.wind)))
+      if (layers.includes('wind') && Number.isFinite(l.wind)) add(`${f.wind(l.wind)} ${compass16(l.dir)}`, windColor(kmh(l.wind)), l.dir)
+      else if (layers.includes('wind') && Number.isFinite(l.dir)) add(`${compass16(l.dir)} ${Math.round(l.dir)}°`, windColor(0), l.dir)
       if (layers.includes('temp') && Number.isFinite(l.temp)) add(f.tempShort(l.temp), tempColor(l.temp))
       if (layers.includes('pres') && Number.isFinite(l.pres)) add(f.pres(l.pres), '#a78bfa')
       if (layers.includes('rain')) { const mm = s.day?.rain ?? 0; add(f.rain(mm), rainColor(mm)) }
@@ -90,6 +91,10 @@ function pin(s: Station, layers: Layer[]) {
   }
   return { lines, border, on: alive }
 }
+
+/** Seta do vento no marcador: aponta para onde o vento vai (como as partículas); o texto diz de onde ele vem. */
+const arrow = (dir?: number) => dir == null || !Number.isFinite(dir) ? '' :
+  `<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" style="display:inline-block;vertical-align:-3px;margin-right:3px;transform:rotate(${Math.round(dir + 180) % 360}deg)"><path d="M12 2 19 20 12 16 5 20Z" fill="currentColor"/></svg>`
 
 const VIEW_KEY = 'meteo.mapview'
 /** A posição e o zoom do mapa ficam guardados: ao voltar de outra tela, o mapa está como o usuário deixou. */
@@ -195,7 +200,7 @@ export default function MapView({ stations, selectedId, layers, pickMode, onSele
       entry.el.dataset.off = p.on ? '0' : '1'
       entry.el.dataset.sel = s.id === selectedId ? '1' : '0'
       entry.el.setAttribute('aria-label', `${s.name}: ${p.lines.map((x) => x.text).join(', ')}`)
-      entry.el.innerHTML = `<b>${p.lines.map((x) => `<em style="color:${x.color}">${esc(x.text)}</em>`).join('')}</b><i></i><span>${esc(s.name)}</span>`
+      entry.el.innerHTML = `<b>${p.lines.map((x) => `<em style="color:${x.color}">${arrow(x.dir)}${esc(x.text)}</em>`).join('')}</b><i></i><span>${esc(s.name)}</span>`
     }
     markers.current.forEach((v, id) => { if (!seen.has(id)) { v.m.remove(); markers.current.delete(id) } })
     if (!fitted.current && stations.length && !located.current) {
@@ -243,7 +248,10 @@ export default function MapView({ stations, selectedId, layers, pickMode, onSele
     const buildGrid = () => {
       const src = sources().map((s) => {
         const to = ((s.latest!.dir + 180) * Math.PI) / 180
-        return { lon: s.lon, lat: s.lat, e: Math.sin(to) * s.latest!.wind, n: Math.cos(to) * s.latest!.wind }
+        // sem anemômetro a velocidade é vazia: as partículas mostram só a direção, com um passo fixo (e sem NaN, que
+        // estragaria a grade inteira, inclusive a das outras estações)
+        const v = Number.isFinite(s.latest!.wind) ? s.latest!.wind : 2
+        return { lon: s.lon, lat: s.lat, e: Math.sin(to) * v, n: Math.cos(to) * v }
       })
       if (!src.length) { grid.fill(0); return false }
       for (let j = 0; j < ROWS; j++) for (let i = 0; i < COLS; i++) {

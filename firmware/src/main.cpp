@@ -31,6 +31,7 @@
 #include <Wire.h>
 #include <esp_sleep.h>
 
+#include "blackbox.h"
 #include "config.h"
 #include "console.h"
 #include "cycle.h"
@@ -67,6 +68,7 @@ void setup() {
   const esp_reset_reason_t reason = esp_reset_reason();
   if (reason != ESP_RST_DEEPSLEEP) {  // acordar do sono é rotina; os outros motivos (queda de tensão, watchdog...) interessam
     pushEvent(EV_BOOT, (int32_t)reason, (int32_t)rtcBootCount, coldBoot ? "power-on" : "timer");
+    bbBegin((uint8_t)reason);
   }
 
   i2cPower(true);  // liga os módulos I²C antes do barramento
@@ -87,6 +89,7 @@ void setup() {
     rtcCount = 0;
     if (usbPlugged()) {  // sem computador do outro lado do cabo não se espera nada
       usbOpen();
+      bbPrint();  // o que aconteceu nas vezes anteriores, inclusive na tomada
       // placa sem configuração: espera mais, para o site ter tempo de reconhecê-la e configurá-la antes do portal
       const bool unconfigured = wifiSsid.isEmpty() || serverUrl.isEmpty() || (deviceKey.isEmpty() && claimCode.isEmpty());
       serialTools(unconfigured ? 60000 : 10000);

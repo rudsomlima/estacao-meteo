@@ -15,7 +15,7 @@ import vtk
 from matplotlib.patches import Circle, FancyBboxPatch, PathPatch, Rectangle
 from matplotlib.path import Path as MPath
 
-from comum import B, box, cyl, peca, RAIZ, IMPRIMIR, FURO_D, PONTA_EXT_D, POSTE_D, PONTA_INT_D
+from comum import B, box, cyl, peca, RAIZ, IMPRIMIR, BRG_d, FURO_D, PONTA_EXT_D, POSTE_D, PONTA_INT_D
 import gerar_pecas as g
 import make_andorinha
 import sot23
@@ -47,7 +47,7 @@ def espelhar_z(m):
 
 
 def anel608(z0):
-    return B('difference', cyl(11, z0, z0 + 7), cyl(4, z0 - 1, z0 + 8))
+    return B('difference', cyl(11, z0, z0 + 7), cyl(BRG_d / 2, z0 - 1, z0 + 8))
 
 
 def cil_y(d, comp, x, y, z):

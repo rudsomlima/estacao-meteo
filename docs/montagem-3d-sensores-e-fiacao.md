@@ -41,7 +41,7 @@ Endereço I²C fixo: **0x36**.
 - Em 3,3 V o AS5600 precisa de VDD5V e VDD3V3 ligados entre si. A maioria das placas já traz a ligação; se o chip não responder, confira.
 - Se a placa tiver LED, retire-o: ele gasta bateria o tempo todo.
 - No 3V3 o chip fica **sempre alimentado** (cerca de 1,5 mA), o que pesa muito na bateria. Ligue o VCC dos módulos I²C num GPIO e escolha-o em **Alimentação I²C** no assistente: veja [hardware.md](hardware.md#alimentação-dos-sensores-pelo-gpio).
-- **Ímã:** o AS5600 foi feito para ímã **diametral** (Ø6 × 2,5 mm). O ímã comum 6 × 3 em pé funciona, porque o campo atravessa o chip de lado, mas o ângulo fica menos linear: se encontrar um diametral, prefira-o. A face do ímã fica a cerca de 0,5 a 3 mm do chip; o estado do ímã aparece na bancada (`ima fraco`, `ima forte`).
+- **Ímã:** o AS5600 foi feito para ímã **diametral** (Ø6 × 2,5 mm). O ímã comum 6 × 3 em pé funciona, porque o campo atravessa o chip de lado, mas o ângulo fica menos linear: se encontrar um diametral, prefira-o. Com o ímã 6 × 3 comum, deixe cerca de **1 mm** entre o ímã e o topo do chip (acima de 1,4 mm o campo já fica fraco). O estado do ímã aparece na bancada (`ima fraco`, `ima forte`), junto com o **ganho** do chip, de 0 a 128: perto de 64 é o ideal, mais alto quer dizer ímã longe, mais baixo quer dizer perto.
 - Os números do chip estão em [datasheets.md](datasheets.md#as5600-ams-osram--biruta).
 
 ## Ligação à estação

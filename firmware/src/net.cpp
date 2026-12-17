@@ -5,11 +5,14 @@
 #include <WiFiManager.h>
 #include <Preferences.h>
 #include <sys/time.h>
+#include <esp_system.h>
 #include "auth.h"
+#include "blackbox.h"
 #include "config.h"
 #include "events.h"
 #include "log.h"
 #include "sensors.h"
+#include "uptime.h"
 #include "settings.h"
 
 #include "roots.h"  // autoridades raiz para validar o HTTPS (gerado por tools/make_roots.py)
@@ -21,6 +24,12 @@ RTC_DATA_ATTR static uint32_t rtcIp = 0, rtcGw = 0, rtcMask = 0, rtcDns = 0;
 RTC_DATA_ATTR static char rtcNonce[24] = "";
 RTC_DATA_ATTR static int8_t rtcRssi = 0;        // sinal da última conexão (0 = desconhecido)
 RTC_DATA_ATTR static uint8_t rtcTxHold = 0;     // conexões seguintes na potência máxima, depois de uma falha com potência reduzida
+
+// motivo da última queda informado pelo rádio (wifi_err_reason_t): 201 rede não encontrada, 202 senha recusada, 15/204 falha
+// na troca de chaves (senha ou sinal), 2/8 o roteador encerrou a sessão
+static volatile uint8_t lastWifiReason = 0;
+
+RTC_DATA_ATTR static bool rtcLowTx = false;  // só a potência baixa conectou: começa por ela nos próximos envios
 
 static bool waitConnected(uint32_t ms) {
   const uint32_t t = millis();
@@ -34,6 +43,8 @@ static bool waitConnected(uint32_t ms) {
  * caminho de volta tende a ser parecido; por isso as faixas têm folga.
  */
 static wifi_power_t pickTxPower() {
+  // depois de uma queda de tensão a fonte é suspeita: começa fraco, que puxa bem menos corrente
+  if (rtcLowTx || esp_reset_reason() == ESP_RST_BROWNOUT) return WIFI_POWER_8_5dBm;
   if (!cfg.wifiTxSave || rtcRssi == 0 || rtcTxHold > 0) return WIFI_POWER_19_5dBm;
   if (rtcRssi >= -50) return WIFI_POWER_8_5dBm;
   if (rtcRssi >= -60) return WIFI_POWER_11dBm;
@@ -42,6 +53,12 @@ static wifi_power_t pickTxPower() {
 }
 
 bool wifiConnect(uint32_t timeoutMs) {
+  static bool watching = false;
+  if (!watching) {
+    watching = true;
+    WiFi.onEvent([](WiFiEvent_t, WiFiEventInfo_t info) { lastWifiReason = info.wifi_sta_disconnected.reason; }, ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
+  }
+  lastWifiReason = 0;
   WiFi.persistent(false);
   WiFi.mode(WIFI_STA);
   const wifi_power_t tx = pickTxPower();
@@ -64,7 +81,7 @@ bool wifiConnect(uint32_t timeoutMs) {
     WiFi.begin(wifiSsid.c_str(), wifiPass.c_str());
     ok = waitConnected(timeoutMs);
   }
-  if (!ok && tx != WIFI_POWER_19_5dBm) {  // a potência reduzida não bastou: volta à máxima e só tenta reduzir depois de alguns envios
+  if (!ok && tx != WIFI_POWER_19_5dBm && esp_reset_reason() != ESP_RST_BROWNOUT) {  // a potência reduzida não bastou: volta à máxima e só tenta reduzir depois de alguns envios
     rtcTxHold = 6;
     WiFi.disconnect();
     WiFi.setTxPower(WIFI_POWER_19_5dBm);
@@ -72,6 +89,20 @@ bool wifiConnect(uint32_t timeoutMs) {
     ok = waitConnected(timeoutMs);
     LOG("wifi: potencia reduzida falhou, tentando na maxima: %s\n", ok ? "ok" : "falhou");
   }
+  if (!ok) {  // última tentativa com o rádio reiniciado e potência baixa: há placas C3 compactas que só conectam assim
+    LOG("wifi: falhou (estado %d, motivo %u), reiniciando o radio em potencia baixa\n", (int)WiFi.status(), (unsigned)lastWifiReason);
+    WiFi.disconnect(true);
+    WiFi.mode(WIFI_OFF);
+    delay(200);
+    WiFi.mode(WIFI_STA);
+    WiFi.config(IPAddress((uint32_t)0), IPAddress((uint32_t)0), IPAddress((uint32_t)0));
+    WiFi.setTxPower(WIFI_POWER_8_5dBm);
+    WiFi.begin(wifiSsid.c_str(), wifiPass.c_str());
+    ok = waitConnected(timeoutMs);
+    rtcLowTx = ok;
+    LOG("wifi: potencia baixa: %s (motivo %u)\n", ok ? "ok" : "falhou", (unsigned)lastWifiReason);
+  }
+  if (!ok) bbWifiFail(lastWifiReason);
   if (ok) {
     rtcRssi = (int8_t)WiFi.RSSI();
     memcpy(rtcBssid, WiFi.BSSID(), 6);
@@ -237,6 +268,7 @@ static const char *eventName(uint8_t k) {
     case EV_OTA_OK: return "ota_ok";
     case EV_BENCH: return "bench";
     case EV_TLS: return "tls";
+    case EV_NORTH: return "north";
   }
   return "info";
 }
@@ -271,7 +303,7 @@ static void setColumns(bool ok) {
  * leituras fica com cerca de 40% do formato antigo, que é uma lista de objetos com os nomes repetidos.
  */
 static String buildBody(const Sample *s, uint8_t n, bool columns) {
-  const uint32_t now = (uint32_t)time(nullptr);
+  const uint32_t now = uptimeS();
   JsonDocument doc;
   if (columns) doc["v"] = 2;
   doc["cfg"] = cfg.version;
@@ -312,8 +344,8 @@ static String buildBody(const Sample *s, uint8_t n, bool columns) {
       o["rain"] = r2(s[i].rain); o["vbat"] = r2(s[i].vbat); o["rssi"] = rssi;
     }
   }
+  JsonArray ev = doc["events"].to<JsonArray>();
   if (eventCount()) {
-    JsonArray ev = doc["events"].to<JsonArray>();
     const Event *list = eventList();
     for (uint8_t i = 0; i < eventCount(); i++) {
       JsonObject o = ev.add<JsonObject>();
@@ -325,9 +357,12 @@ static String buildBody(const Sample *s, uint8_t n, bool columns) {
         case EV_OTA_OK: o["version"] = list[i].s; break;
         case EV_BENCH: o["minutes"] = list[i].a; o["ip"] = list[i].s; break;
         case EV_TLS: o["stage"] = list[i].s; o["code"] = list[i].a; break;
+        case EV_NORTH: o["deg"] = list[i].a; break;
       }
     }
   }
+  bbAddEvents(ev);
+  if (!ev.size()) doc.remove("events");
   String body;
   serializeJson(doc, body);
   return body;

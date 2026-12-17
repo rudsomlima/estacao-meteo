@@ -1,6 +1,8 @@
 #include <Arduino.h>
+#include <WiFi.h>
 
 #include "bench.h"
+#include "blackbox.h"
 #include "config.h"
 #include "events.h"
 #include "log.h"
@@ -39,6 +41,7 @@ void sendIfDue(bool urgent) {
   const bool viaPortal = missing || forcePortal || portalAfterFails;
   // modo bancada: só depois do primeiro envio, para a estação aparecer no site logo ao ser ligada
   const bool bench = wasCold && cfg.benchMin > 0 && (viaPortal || digitalRead(PIN_BOOT) == HIGH);
+  bbStage(BB_WIFI);
   const bool connected = viaPortal ? runPortal() : wifiConnect(cfg.wifiTimeoutS * 1000UL);
   if (!connected) {
     rtcFails = min<uint8_t>(rtcFails + 1, 250);
@@ -46,13 +49,17 @@ void sendIfDue(bool urgent) {
     netOff();
     return;
   }
+  bbStage(BB_CONNECTED);
   ensureTimeSynced();  // antes do primeiro HTTPS: sem isto o certificado nunca valida (relógio em 1970)
   if (!claimKey()) {  // ainda sem chave: o código não foi trocado
+    bbSendFail();
     rtcFails = min<uint8_t>(rtcFails + 1, 250);
     netOff();
     return;
   }
 
+  // o endereço vai neste envio, antes de abrir a página: o site mostra o link enquanto ela está no ar
+  if (bench) pushEvent(EV_BENCH, cfg.benchMin, 0, WiFi.localIP().toString().c_str());
   const float vbat = rtcCount ? rtcBuf[rtcCount - 1].vbat : 0;
   const PostResult r = postBatch(rtcBuf, rtcCount);
   if (r.ok) {
@@ -60,12 +67,14 @@ void sendIfDue(bool urgent) {
     rtcSkipped = 0;
     rtcFails = 0;
     clearEvents();
+    bbDelivered();
     if (r.modeChanged) { netOff(); LOG("modo de vento mudou: reiniciando\n"); ESP.restart(); }
     otaMaybeUpdate(r.ota, vbat);  // reinicia sozinha se atualizar
     // configuração nova aplicada: confirma agora, na mesma conexão (um envio sem leituras), em vez de esperar o próximo lote
     if (r.cfgApplied && r.cmd != "restart") { LOG("configuracao nova aplicada: confirmando ao servidor\n"); postBatch(rtcBuf, 0); }
     if (r.cmd == "restart") { LOG("reinicio pedido pelo administrador\n"); netOff(); delay(200); ESP.restart(); }  // o reinício que chega no envio seguinte confirma o comando
   } else {
+    bbSendFail();
     rtcFails = min<uint8_t>(rtcFails + 1, 250);  // as leituras e os eventos ficam guardados e vão no próximo envio
   }
   if (bench) benchRun(cfg.benchMin);  // ainda conectada: aproveita para calibrar sem cabo

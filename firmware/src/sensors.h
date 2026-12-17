@@ -19,6 +19,8 @@ bool vaneStart();
 int vaneStatus();
 /** Frase curta sobre o ímã, para o diagnóstico. */
 const char *vaneMagnetText();
+/** Ganho automático (AGC: 0 a 128 em 3,3 V; alto = campo fraco, ~64 é o ideal) e módulo do campo medido. */
+bool vaneGain(uint8_t &agc, uint16_t &magnitude);
 /** Vetor unitário do ângulo da biruta. false se o chip não respondeu ou não há ímã. */
 bool vaneVector(double &ux, double &uy);
 

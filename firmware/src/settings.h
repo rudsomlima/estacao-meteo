@@ -46,13 +46,13 @@ constexpr int PIN_NONE = 255;
 inline bool pinsValid(int sda, int scl, int wind, int rain, int vbat, int pwr) {
   const int p[6] = {sda, scl, wind, rain, vbat, pwr};
   for (int i = 0; i < 6; i++) {
-    if (i == 5 && pwr == PIN_NONE) continue;  // alimentação I²C é opcional
+    if (i >= 4 && p[i] == PIN_NONE) continue;  // bateria e alimentação I²C são opcionais
     bool ok = false;
     for (uint8_t u : SCH_USABLE_PINS) if (u == p[i]) ok = true;
     if (!ok) return false;
     for (int j = i + 1; j < 6; j++) if (p[i] == p[j]) return false;
   }
-  return rain <= SCH_PIN_RAIN_MAX && vbat <= SCH_PIN_VBAT_MAX;
+  return rain <= SCH_PIN_RAIN_MAX && (vbat == PIN_NONE || vbat <= SCH_PIN_VBAT_MAX);
 }
 
 extern Settings cfg;

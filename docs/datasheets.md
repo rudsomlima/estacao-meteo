@@ -27,7 +27,7 @@ Os PDFs não ficam no repositório (são dos fabricantes). Baixe sempre a revis�
 | Consumo | NOM 6,5 mA; LPM1 3,4; LPM2 1,8; LPM3 1,5 mA. **Não há modo de repouso** | Firmware usa LPM3; `pin_i2c_pwr` corta tudo no deep sleep |
 | Tempo para ligar | alguns ms (*conferir*) | `i2cPower()` espera 10 ms; `vaneStart()` tenta 5 vezes |
 | Registradores | CONF 0x07-0x08, STATUS 0x0B, RAW ANGLE 0x0C-0x0D | STATUS e ângulo lidos numa transação só |
-| Ímã | **diametral**, recomendado Ø6 × 2,5 mm; campo de 30 a 90 mT na face do chip; 0,5 a 3 mm de distância (*conferir*) | Ímã axial 6 × 3 em pé funciona (é magnetizado de lado em relação ao chip); um diametral dá ângulo mais linear |
+| Ímã | **diametral**, recomendado Ø6 × 2,5 mm; campo **vertical (Bz)** de 30 a 90 mT no silício, num círculo de 1 mm de raio; 0,5 a 3 mm de distância, conforme o ímã | Ímã axial 6 × 3 em pé funciona (é magnetizado de lado em relação ao chip); um diametral dá ângulo mais linear |
 | Pino DIR | define o sentido; **não pode ficar solto** | DIR no GND ([sensores e fiação](montagem-3d-sensores-e-fiacao.md#as5600-biruta)) |
 
 ## DRV5032 (Texas Instruments) · anemômetro e pluviômetro

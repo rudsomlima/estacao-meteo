@@ -31,24 +31,34 @@ def ima(ponto, centro, eixo):
     return BR / (4 * np.pi) * B
 
 
+PROF_DIE = 0.6                  # silicio do AS5600 abaixo do topo do encapsulamento (estimativa)
+RAIO_HALL = 1.0                 # o AS5600 mede Bz (vertical) num circulo deste raio (datasheet: 30 a 90 mT)
+
+
+def _bz_no_circulo(campo_em, gap):
+    """maior Bz no circulo dos sensores Hall, gap mm abaixo da ponta do ima (z = 0)."""
+    ang = np.linspace(0, 2 * np.pi, 72, endpoint=False)
+    return max(abs(campo_em((RAIO_HALL * np.cos(a), RAIO_HALL * np.sin(a), -gap))[2]) for a in ang)
+
+
 def biruta(gap):
-    """ima em pe na ponta do poste (ponta em z = 0), chip gap mm abaixo, no eixo. Devolve campo lateral."""
-    return abs(ima((0, 0, -gap), (0, 0, R), (1, 0, 0))[0])
+    """ima em pe na ponta do poste, silicio gap mm abaixo, no eixo. Devolve o Bz que o AS5600 ve."""
+    return _bz_no_circulo(lambda p: ima(p, (0, 0, R), (1, 0, 0)), gap)
 
 
 def biruta_diametral(gap):
-    """ima diametral deitado: disco com eixo vertical e magnetizacao lateral (aproximado por 2 meios discos)."""
+    """ima diametral deitado: disco com eixo vertical e magnetizacao lateral. Devolve o Bz que o AS5600 ve."""
     n = 36
-    xs = (np.arange(n) + 0.5) / n * 2 * R - R
     zs = (np.arange(n // 2) + 0.5) / (n // 2) * T
-    B = np.zeros(3)
     th = (np.arange(180) + 0.5) / 180 * 2 * np.pi
     zz, tt = np.meshgrid(zs, th)
     q = np.c_[R * np.cos(tt.ravel()), R * np.sin(tt.ravel()), zz.ravel()]
     sig = np.cos(tt.ravel()) * R * (T / (n // 2)) * (2 * np.pi / 180)       # sigma = M.n na lateral do cilindro
-    d = np.array([0, 0, -gap]) - q
-    B = (d * (sig / np.linalg.norm(d, axis=1) ** 3)[:, None]).sum(0)
-    return abs(BR / (4 * np.pi) * B[0])
+
+    def campo_em(p):
+        d = np.array(p) - q
+        return BR / (4 * np.pi) * (d * (sig / np.linalg.norm(d, axis=1) ** 3)[:, None]).sum(0)
+    return _bz_no_circulo(campo_em, gap)
 
 
 def anemometro(dist, angulos=(0, 40, 80, 120), r=15.0, passo=2):
@@ -96,7 +106,7 @@ def mudancas(b, bop, brp):
 
 
 if __name__ == '__main__':
-    print('BIRUTA (AS5600 pede 30 a 90 mT, ideal ~60)')
+    print('BIRUTA (AS5600 pede Bz de 30 a 90 mT, ideal ~60; folga ate o silicio)')
     for g in (1.0, 1.5, 2.0, 2.5, 3.0):
         print('  folga %.1f mm: ima em pe %5.0f mT | diametral %5.0f mT' % (g, biruta(g), biruta_diametral(g)))
     print('ANEMOMETRO (DRV5032FA: opera entre ~1,5 e 4,8 mT)')

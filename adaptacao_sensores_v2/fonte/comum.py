@@ -17,7 +17,7 @@ ORIGEM = os.path.join(RAIZ, 'origem')        # modelos de partida (nao imprima d
 IMPRIMIR = os.path.join(RAIZ, 'imprimir')    # o que vai para a impressora
 
 # ---- rolamento e encaixe (mm) ----
-BRG_D, BRG_d, BRG_B = 22.0, 8.0, 7.0
+BRG_D, BRG_d, BRG_B = 22.0, 8.30, 7.0    # furo de 8,30 medido no 608 usado (o nominal e 8,00)
 INTERF_EXT = 0.10                  # interferencia no diametro, pista externa x nervuras do furo
 INTERF_INT = 0.12                  # interferencia no diametro, furo do rolamento x nervuras do poste
 FURO_D = BRG_D + 0.30              # furo do assento (entre nervuras)

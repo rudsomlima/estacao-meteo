@@ -1,5 +1,6 @@
 #include <Arduino.h>
 
+#include "blackbox.h"
 #include "config.h"
 #include "cycle.h"
 #include "log.h"
@@ -8,6 +9,7 @@
 #include "settings.h"
 #include "state.h"
 #include "uplink.h"
+#include "uptime.h"
 #include "wind.h"
 
 // ---------------- lote de leituras ----------------
@@ -27,16 +29,20 @@ static bool measureAndStore(float vbat, uint16_t windSeconds) {
   // sem anemômetro nem biruta instalados, não mede: pino solto vira ruído, não "vento" de verdade. Com só um dos dois,
   // a medição roda do mesmo jeito (pulso e bússola saem da mesma janela) e cada campo vai para a leitura conforme o que existe.
   const WindResult w = (cfg.hasWind || cfg.hasVane) ? windMeasure(windSeconds) : WindResult{};
-  const Env e = readEnv(cfg.samples);
+  Env e = readEnv(cfg.samples);
+  bbStage(BB_MEASURED);
+  if (!e.ok) e.t = e.h = e.p = NAN;
   LOG("T=%.1f H=%.0f P=%.1f | vento %.1f m/s, rajada %.1f, dir %.0f%s, estabilidade %.2f (%u pulsos em %u s)\n", e.t, e.h, e.p,
       w.avg, w.gust, w.dir, w.dirOk ? "" : (cfg.hasWind && w.avg < CALM_MS ? " (calmo)" : " (sem biruta)"), w.dirSteady,
       (unsigned)w.pulses, w.seconds);
-  if (!e.ok) { rtcSkipped = min<uint8_t>(rtcSkipped + 1, 250); LOG(cfg.envSensor ? "sensor de ambiente nao respondeu: leitura descartada\n" : "sem sensor de ambiente configurado: so o sinal de vida\n"); return false; }
+  if (!e.ok && cfg.envSensor) LOG("sensor de ambiente nao respondeu: temperatura e pressao vao vazias\n");
+  // sem nenhuma medida (nem ambiente, nem vento, nem chuva) não há leitura: só o sinal de vida
+  if (!e.ok && !(cfg.hasWind || cfg.hasVane || cfg.hasRain)) { rtcSkipped = min<uint8_t>(rtcSkipped + 1, 250); return false; }
 
   // sem leitura da biruta a direção vai vazia (o site mostra "—"), e não a última conhecida como se fosse nova
   const uint32_t rainTips = takeRainTips(); // sempre lê (zera o contador), mas só conta como chuva se o sensor existir
   Sample s{
-    (uint32_t)time(nullptr), e.t, e.h, e.p,
+    uptimeS(), e.t, e.h, e.p,
     cfg.hasWind ? w.avg : NAN, cfg.hasWind ? w.gust : NAN, (cfg.hasVane && w.dirOk) ? w.dir : NAN,
     cfg.hasRain ? rainTips * cfg.mmPerTip : NAN, vbat,
   };

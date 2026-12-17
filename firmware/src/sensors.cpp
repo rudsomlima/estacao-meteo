@@ -14,6 +14,7 @@ float simVbat = -1;  // >= 0: tensão simulada pelo comando USB "simvbat" (teste
 
 float batteryVolts() {
   if (simVbat >= 0) return simVbat;
+  if (PIN_VBAT == PIN_NONE) return 0;  // sem bateria: um pino solto daria tensão falsa e a placa dormiria como "crítica"
   analogSetPinAttenuation(PIN_VBAT, ADC_11db);
   uint32_t mv = 0;
   for (int i = 0; i < 16; i++) { mv += analogReadMilliVolts(PIN_VBAT); delayMicroseconds(200); }
@@ -170,6 +171,14 @@ const char *vaneMagnetText() {
   return "ima ok";
 }
 
+bool vaneGain(uint8_t &agc, uint16_t &magnitude) {
+  uint8_t g, m[2];  // AGC (0x1A) e MAGNITUDE (0x1B-0x1C) em leituras separadas
+  if (!vaneRead(0x1A, &g, 1) || !vaneRead(0x1B, m, 2)) return false;
+  agc = g;
+  magnitude = ((m[0] & 0x0F) << 8) | m[1];
+  return true;
+}
+
 bool vaneVector(double &ux, double &uy) {
   uint8_t b[3];  // STATUS (0x0B) e RAW ANGLE (0x0C-0x0D) são vizinhos: uma transação só
   if (!vaneRead(0x0B, b, 3) || !(b[0] & 0x20)) return false;
@@ -187,7 +196,10 @@ void serialTools(uint32_t windowMs) {
     if (!Console.available()) { delay(20); continue; }
     if (Console.read() != 'n') continue;
     if (!vaneStart()) { Console.println("AS5600 nao respondeu (0x36)."); return; }
-    Console.printf("Ima: %s\nAponte a biruta para o NORTE. Lendo 3 s...\n", vaneMagnetText());
+    Console.printf("Ima: %s\n", vaneMagnetText());
+    uint8_t agc; uint16_t mag;
+    if (vaneGain(agc, mag)) Console.printf("Ganho: %u de 128 (ideal ~64) | magnitude: %u\n", agc, mag);
+    Console.println("Aponte a biruta para o NORTE. Lendo 3 s...");
     double sx = 0, sy = 0; int n = 0;
     const uint32_t s = millis();
     while (millis() - s < 3000) {

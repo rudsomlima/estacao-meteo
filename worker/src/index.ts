@@ -151,7 +151,7 @@ async function ingest(req: Request, env: Env, ctx: ExecutionContext) {
   if ((items.length < 1 && !heartbeat) || items.length > MAX_BATCH) return json({ error: `o lote precisa ter de 1 a ${MAX_BATCH} leituras` }, 422)
 
   const nowTs = Math.floor(Date.now() / 1000)
-  const cfg = parseConfig(st.config)
+  let cfg = parseConfig(st.config)
   // a estação diz quais sensores tem instalados (placa, sensores e pinos); o servidor obriga isso mesmo que o firmware
   // ainda não saiba (por exemplo, pino do anemômetro boiando e captando ruído como se fosse vento)
   const forcedNull = new Set<string>([
@@ -195,6 +195,13 @@ async function ingest(req: Request, env: Env, ctx: ExecutionContext) {
     if (text.length > 400) continue
     writes.push(evIns.bind(st.id, nowTs - age, ev.kind, text))
     if (ev.kind === 'boot') lastBootTs = Math.max(lastBootTs, nowTs - age)
+  }
+
+  // ajuste do norte feito na página do modo bancada: vira configuração da estação (versão nova, devolvida nesta resposta)
+  const north = (Array.isArray(body.events) ? body.events.slice(0, 16) : []).map((e) => (e ?? {}) as Record<string, unknown>).filter((e) => e.kind === 'north').pop()?.deg
+  if (typeof north === 'number' && Number.isInteger(north) && north >= 0 && north <= 359) {
+    cfg = { ...cfg, dir_offset: north, version: cfg.version + 1 }
+    writes.push(env.DB.prepare('UPDATE stations SET config = ? WHERE id = ?').bind(JSON.stringify(cfg), st.id))
   }
 
   // bateria e sinal do contato (vêm junto mesmo sem leitura de sensor); sem eles, usa os da leitura mais recente

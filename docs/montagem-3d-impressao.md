@@ -94,6 +94,8 @@ A peça `Bucket_V3` tem uma cavidade fechada no braço. No fatiador, programe um
 
 Os assentos usam **nervuras**: o furo e o poste têm folga, e só as nervuras tocam o rolamento, amassando um pouco. Isso absorve a variação de cada impressora.
 
+Os pinos são feitos para um furo de **8,30 mm**, medido no rolamento usado neste projeto (o nominal de um 608 é 8,00 mm). Meça o seu: se for diferente, mude `BRG_d` em [comum.py](../adaptacao_sensores_v2/fonte/comum.py) e gere as peças de novo.
+
 Imprima o `00_gabarito_608.stl` com o mesmo material e os mesmos parâmetros das peças. O rolamento deve entrar no anel e no pino **com pressão firme** e não balançar.
 
 | No gabarito | Em [comum.py](../adaptacao_sensores_v2/fonte/comum.py) |

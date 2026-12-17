@@ -41,7 +41,7 @@ function sensorsOf(c: StationConfig, r: Reading) {
     hasRain
       ? { name: 'Hall · tanque de chuva', state: (Number.isFinite(r.rain) ? 'ok' : 'bad') as 'ok' | 'bad', pin: `${pin('pin_rain')} (acorda)` }
       : { name: 'Hall · tanque de chuva: não instalado', state: 'off' as const, pin: '—' },
-    { name: 'Divisor da bateria', state: (hasBattery(r.vbat) && r.vbat < 4.5 ? 'ok' : 'off') as 'ok' | 'off', pin: `${pin('pin_vbat')} (ADC)` },
+    { name: 'Divisor da bateria', state: (hasBattery(r.vbat) && r.vbat < 4.5 ? 'ok' : 'off') as 'ok' | 'off', pin: pin('pin_vbat') === 'GPIO255' ? 'não usado' : `${pin('pin_vbat')} (ADC)` },
   ]
 }
 
@@ -94,6 +94,9 @@ export default function StationSettings({ readings, station, source, tab: tabPro
   const last7 = readings.filter((r) => hasBattery(r.vbat)).map((r) => ({ t: r.ts, v: r.vbat }))
   const rssi = readings.filter((r) => r.ts >= dayAgo && r.rssi < 0).map((r) => ({ t: r.ts, v: r.rssi }))
   const sensors = sensorsOf(draft.config, now)
+  // página local do modo bancada: a estação informa o endereço ao abrir; passado o tempo, ela fecha sozinha
+  const bench = events.find((e) => e.kind === 'bench' && typeof e.ip === 'string' && /^\d{1,3}(\.\d{1,3}){3}$/.test(e.ip))
+  const benchOpen = !!bench && Date.now() / 1000 < bench.ts + Number(bench.minutes) * 60
   const awake = est.total - est.phases.filter((p) => p.key === 'sleep' || p.key === 'lsleep').reduce((s, p) => s + p.seconds, 0)
 
   const energy = (
@@ -141,6 +144,14 @@ export default function StationSettings({ readings, station, source, tab: tabPro
           ))}
         </ul>
       </nav>
+
+      {bench && (
+        <p className={`mb-4 rounded-xl border px-3 py-2 text-sm ${benchOpen ? 'border-cyan' : 'border-line text-ink-3'}`}>
+          {benchOpen ? 'Modo bancada aberto: ' : 'Modo bancada (fechado; abre ao ligar a placa): '}
+          <a className="text-cyan underline" href={`http://${String(bench.ip)}`} target="_blank" rel="noreferrer">abrir http://{String(bench.ip)}</a>
+          <span className="block text-xs text-ink-3">Funciona num aparelho na mesma rede Wi-Fi da estação.</span>
+        </p>
+      )}
 
       {tab === 'geral' && (
         <div className="grid gap-4">

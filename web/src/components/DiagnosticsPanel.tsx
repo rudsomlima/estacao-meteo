@@ -29,7 +29,9 @@ function line(e: StationEvent) {
       ? { icon: AlertTriangle, bad: false, text: 'atualização adiada: bateria baixa', sub: 'a estação tenta de novo quando a bateria subir' }
       : { icon: AlertTriangle, bad: true, text: `falha ao atualizar na etapa "${String(e.stage)}"`, sub: e.http ? `HTTP ${String(e.http)}` : 'firmware pelo ar' }
     case 'tls': return { icon: AlertTriangle, bad: true, text: 'HTTPS sem validar o certificado', sub: 'a estação não reconheceu a autoridade do certificado do servidor e seguiu com os envios assinados (a chave não viaja). Atualize o firmware se isso continuar.' }
+    case 'north': return { icon: CircleCheck, bad: false, text: `norte da biruta ajustado para ${String(e.deg)}°`, sub: 'pelo modo bancada' }
     case 'bench': return { icon: Wrench, bad: false, text: `modo bancada por ${String(e.minutes)} min`, sub: '' }
+    case 'info': return { icon: AlertTriangle, bad: false, text: String(e.msg ?? 'informação'), sub: 'caixa-preta: guardado na placa até conseguir enviar' }
     default: return { icon: CircleCheck, bad: false, text: String(e.kind), sub: '' }
   }
 }

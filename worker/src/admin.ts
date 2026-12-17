@@ -104,6 +104,8 @@ async function createRelease(url: URL, env: Env, actor: Actor, raw: Uint8Array) 
   if (!/^[\w.+-]{1,40}$/.test(version)) return json({ error: 'informe a versão (letras, números, ponto, hífen)' }, 422)
   if (raw.length < 100_000 || raw.length > MAX_FIRMWARE) return json({ error: `o firmware deve ter entre 100 KB e ${Math.round(MAX_FIRMWARE / 1000)} KB` }, 422)
   if (raw[0] !== 0xe9) return json({ error: 'o arquivo não parece um firmware de ESP32 (não começa com 0xE9)' }, 422)
+  // o FW_VERSION compilado fica em texto dentro do binário: com o número errado a estação baixaria o mesmo arquivo para sempre
+  if (!new TextDecoder('latin1').decode(raw).includes(version)) return json({ error: `o arquivo não contém a versão ${version}: confira o FW_VERSION e compile de novo` }, 422)
   const sha = await sha256Hex(raw)
   const n = Math.ceil(raw.length / CHUNK)
   const r = await env.DB.prepare('INSERT INTO releases (version, size, sha256, chunks, notes, created_by, created_at) VALUES (?,?,?,?,?,?,?)')

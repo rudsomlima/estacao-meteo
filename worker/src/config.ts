@@ -22,7 +22,7 @@ export function cleanConfig(input: Record<string, unknown>, base: Config): Confi
  */
 export function pinProblem(c: Config): string | null {
   const all: [string, number][] = [['SDA', c.pin_sda], ['SCL', c.pin_scl], ['vento', c.pin_wind], ['chuva', c.pin_rain], ['bateria', c.pin_vbat], ['alimentação I²C', c.pin_i2c_pwr]]
-  const pins = all.filter(([, p]) => p !== 255)  // 255 = alimentação I²C não usada
+  const pins = all.filter(([n, p]) => !(p === 255 && (n === 'bateria' || n === 'alimentação I²C')))  // 255 = não usado (só nos opcionais)
   for (const [name, p] of pins) {
     if (!USABLE_PINS.includes(p)) return `GPIO${p} não pode ser usado (${name}): 8 e 9 são de boot, 11 a 17 da flash e 18 e 19 da USB`
   }
@@ -30,6 +30,6 @@ export function pinProblem(c: Config): string | null {
     if (pins[i][1] === pins[j][1]) return `GPIO${pins[i][1]} está em ${pins[i][0]} e em ${pins[j][0]}`
   }
   if (c.pin_rain > PIN_MAX.pin_rain) return `o pino da chuva precisa acordar do deep sleep: GPIO0 a ${PIN_MAX.pin_rain}`
-  if (c.pin_vbat > PIN_MAX.pin_vbat) return `o pino da bateria precisa ser ADC1: GPIO0 a ${PIN_MAX.pin_vbat}`
+  if (c.pin_vbat !== 255 && c.pin_vbat > PIN_MAX.pin_vbat) return `o pino da bateria precisa ser ADC1: GPIO0 a ${PIN_MAX.pin_vbat}`
   return null
 }

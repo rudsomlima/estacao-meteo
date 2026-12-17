@@ -31,7 +31,7 @@ export const LIMITS: Record<string, [number, number]> = {
   pin_scl: [0, 21],
   pin_wind: [0, 21],
   pin_rain: [0, 21],
-  pin_vbat: [0, 21],
+  pin_vbat: [0, 255],
   pin_i2c_pwr: [0, 255],
 }
 export const INTEGER_FIELDS = ['interval_min', 'wind_window_s', 'gust_window_s', 'samples', 'wifi_timeout_s', 'slow_factor', 'charge_interval_min', 'send_every', 'continuous_wind', 'urgent_gust_kmh', 'bench_min', 'wifi_tx_save', 'idle_every', 'env_sensor', 'has_wind', 'has_vane', 'has_rain', 'rain_both_edges', 'pin_sda', 'pin_scl', 'pin_wind', 'pin_rain', 'pin_vbat', 'pin_i2c_pwr']

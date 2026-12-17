@@ -55,9 +55,10 @@ export function dayStats(readings: Reading[]): DayStats {
   const set = today.length ? today : [now]
   const hour = readings.filter((r) => r.ts > now.ts - 3600)
   const gusts = finite(set.map((r) => r.gust)), winds = finite(set.map((r) => r.wind))
+  const temps = finite(set.map((r) => r.temp))
   return {
-    tMin: Math.min(...set.map((r) => r.temp)),
-    tMax: Math.max(...set.map((r) => r.temp)),
+    tMin: temps.length ? Math.min(...temps) : NaN,
+    tMax: temps.length ? Math.max(...temps) : NaN,
     gustMax: gusts.length ? Math.max(...gusts) : 0,
     rainDay: sum(finite(set.map((r) => r.rain))),
     rainHour: sum(finite(hour.map((r) => r.rain))),

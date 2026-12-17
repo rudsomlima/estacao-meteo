@@ -69,7 +69,7 @@ X-Sig:     HMAC-SHA256(sha256hex(chave), "<id>|<nonce>|<corpo>")
 | `vbat` | V | 0 a 5 (0 = sem bateria, placa na USB) |
 | `rssi` | dBm | -120 a 0 |
 
-O servidor carimba cada leitura com `agora - age`. Uma leitura solta (sem `batch`) também é aceita. O lote tem de 1 a 24 leituras. `hum` e `dir` podem faltar (umidade no MS5611, direção sem biruta ou com vento abaixo de 0,5 m/s): vêm ausentes ou `null` e ficam vazias no banco. Os demais campos são obrigatórios; um valor fora da faixa rejeita o lote inteiro com `422`.
+O servidor carimba cada leitura com `agora - age`. Uma leitura solta (sem `batch`) também é aceita. O lote tem de 1 a 24 leituras. `temp`, `hum`, `pres`, `wind`, `gust`, `dir` e `rain` podem faltar (sensor não instalado ou sem resposta, umidade no MS5611, direção com vento abaixo de 0,5 m/s): vêm ausentes ou `null` e ficam vazios no banco. `vbat` e `rssi` são obrigatórios; um valor fora da faixa rejeita o lote inteiro com `422`.
 
 ### Formato em colunas (firmware 0.5+)
 
@@ -90,7 +90,7 @@ Para gastar menos rádio, o firmware 0.5 em diante manda o lote **em colunas**: 
 
 - `cfg` é a versão da configuração que a estação tem. O servidor guarda isso: o site mostra **pendente → aplicada**.
 - `fw` é a versão do firmware instalado.
-- `events` (até 16 por envio, opcional) são registros do firmware. Tipos aceitos: `boot`, `ota_ok`, `ota_fail`, `bench`, `info`. Os demais são ignorados.
+- `events` (até 16 por envio, opcional) são registros do firmware. Tipos aceitos: `boot`, `ota_ok`, `ota_fail`, `bench`, `north` (`deg`: ajuste do norte feito no modo bancada; atualiza `dir_offset`), `info`. Os demais são ignorados.
 
 **Resposta:**
 
@@ -149,7 +149,7 @@ Campos com os limites que o servidor aplica (valores fora da faixa são ajustado
 | `battery_mah` | 100 a 100000 | `bench_min` | 0 a 30 (minutos do modo bancada; 0 desliga) |
 | `battery_chem` | `li`, `lfp`, `lipo`, `aa` | `wifi_tx_save` | 0 ou 1 (reduz a potência do Wi-Fi quando o sinal é bom) |
 
-Os pinos (`pin_*`) seguem as regras de [firmware.md](firmware.md#configuração-remota); `pin_i2c_pwr` é opcional e 255 significa não usado.
+Os pinos (`pin_*`) seguem as regras de [firmware.md](firmware.md#configuração-remota); `pin_vbat` e `pin_i2c_pwr` são opcionais e 255 significa não usado.
 
 ## Login com Google, papéis e donos
 

@@ -57,7 +57,7 @@ export default function StationPanel({ station: s, source, onClose, onEdit }: { 
   const on = isOnline(s)
   const chem = CHEMS[s.config.battery_chem]
   const pct = l ? batteryPct(l.vbat, s.config.battery_chem) : 0
-  const temps = useMemo(() => readings.filter((_, i) => i % 3 === 0).map((r) => r.temp), [readings])
+  const temps = useMemo(() => readings.filter((_, i) => i % 3 === 0).map((r) => r.temp).filter(Number.isFinite), [readings])
 
   return (
     <aside className="glass absolute inset-x-3 bottom-3 z-20 rounded-2xl p-4 max-h-[70svh] overflow-y-auto sm:inset-x-auto sm:bottom-auto sm:right-4 sm:top-16 sm:max-h-[calc(100svh-140px)] sm:w-[300px]" aria-label={`Resumo de ${s.name}`}>
@@ -72,7 +72,7 @@ export default function StationPanel({ station: s, source, onClose, onEdit }: { 
           </div>
           <Spark values={temps} color="#38bdf8" />
           <dl className="num grid grid-cols-[1fr_auto] gap-x-4 gap-y-1.5 text-sm">
-            <dt className="text-ink-3">Vento</dt><dd>{f.wind(l.wind)} {compass16(l.dir)}</dd>
+            <dt className="text-ink-3">Vento</dt><dd>{Number.isFinite(l.wind) ? f.wind(l.wind) : ''} {Number.isFinite(l.dir) ? `${compass16(l.dir)} ${Math.round(l.dir)}°` : Number.isFinite(l.wind) ? '' : '—'}</dd>
             <dt className="text-ink-3">Rajada</dt><dd>{f.wind(l.gust)}</dd>
             <dt className="text-ink-3">Umidade</dt><dd>{Number.isFinite(l.hum) ? `${Math.round(l.hum)}%` : '—'}</dd>
             <dt className="text-ink-3">Chuva 24 h</dt><dd>{f.rain(s.day?.rain ?? 0)}</dd>

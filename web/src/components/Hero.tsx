@@ -56,6 +56,9 @@ export default function Hero({ readings, station }: { readings: Reading[]; stati
             {hasWind && (
               <>Vento{Number.isFinite(now.dir) ? <> de <b className="text-ink">{compass16(now.dir)}</b></> : ''} a <b className="num text-ink">{f.wind(now.wind)}</b> ({bf.name.toLowerCase()}).{' '}</>
             )}
+            {!hasWind && Number.isFinite(now.dir) && (
+              <>Vento vindo de <b className="text-ink">{compass16(now.dir)}</b> <span className="num">({Math.round(now.dir)}°)</span>.{' '}</>
+            )}
             {outlook}
           </p>
         </div>

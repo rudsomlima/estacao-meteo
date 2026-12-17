@@ -10,7 +10,7 @@ O AS5600 mede o ângulo direto, então **não há calibração de campo**: falta
 
 1. Confira se o campo *Ímã da biruta* mostra "ima ok".
 2. Aponte a biruta para o **norte geográfico** e toque em *Mostrar o ângulo do norte*.
-3. No site, em *Configuração → Ajuste do norte da biruta*, digite o número e salve.
+3. Toque em **Usar como norte**: o valor é salvo na placa e no site. O link para a página local também aparece no site, nas configurações da estação.
 4. Gire a biruta para L, S e O e confira no site. Se estiver **espelhado** (L aparece como O), confira se o pino DIR está no GND; se estiver, troque `DIR_SIGN` para `-1` em [config.h](../firmware/src/config.h).
 
 **Pela porta serial:** abra o monitor (`pio device monitor`), reinicie a placa e, nos 10 s seguintes (60 s se ela ainda não está configurada), envie **`n`** com a biruta apontada para o norte.
