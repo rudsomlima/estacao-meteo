@@ -4,6 +4,16 @@ Guias da montagem: [1. peças](montagem-3d-pecas-e-materiais.md) · [2. impress�
 
 Uma ficha por peça impressa (perspectiva, planta, frente e corte, medidas em mm), os detalhes de encaixe e a montagem em imagens. Os desenhos são gerados a partir dos próprios arquivos STL por `adaptacao_sensores_v2/fonte/figuras_detalhes.py`.
 
+## Conjuntos em 3D
+
+Na posição de uso: a parte que gira por cima, a tampa embaixo.
+
+![Biruta em 3D](img/montagem/biruta-3d.png)
+
+![Anemômetro em 3D](img/montagem/anemometro-3d.png)
+
+![Copos acima de uma base plana](img/montagem/anemometro-copos-na-base.png)
+
 ## Montagem em imagens
 
 ![Biruta: montagem passo a passo](img/montagem/biruta-passos.png)

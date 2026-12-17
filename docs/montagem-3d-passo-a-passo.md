@@ -15,6 +15,7 @@ Para marcar os polos, **empilhe todos os ímãs** e risque com caneta a mesma fa
 ## Biruta
 
 ![Biruta montada](img/montagem/biruta-montada.png)
+![Biruta em 3D, na posição de uso](img/montagem/biruta-3d.png)
 ![Biruta explodida](img/montagem/biruta-explodida.png)
 ![Biruta em corte](img/montagem/biruta-corte.png)
 ![Trava da placa AS5600](img/montagem/biruta-trava.png)
@@ -40,10 +41,13 @@ Em imagens, na ordem dos passos abaixo:
 ## Anemômetro
 
 ![Anemômetro montado](img/montagem/anemometro-montado.png)
+![Anemômetro em 3D, na posição de uso](img/montagem/anemometro-3d.png)
 ![Anemômetro explodido](img/montagem/anemometro-explodido.png)
 ![Anemômetro em corte](img/montagem/anemometro-corte.png)
 
-Montado, o anemômetro tem **31 mm** de altura.
+Montado, o anemômetro tem **31 mm** de altura. Os copos passam 5 mm acima de uma base plana encostada na tampa:
+
+![Copos acima de uma base plana](img/montagem/anemometro-copos-na-base.png)
 
 Em imagens, na ordem dos passos abaixo:
 

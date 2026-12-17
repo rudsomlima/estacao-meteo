@@ -477,6 +477,99 @@ def trava():
     salvar(f, 'biruta-trava.png')
 
 
+# ------------------------------------------------------------------ vistas em 3D, na posicao de uso
+def _virar(m):
+    return girar(m, 180, (1, 0, 0))
+
+
+def _vp(pontos):
+    return [[x, -y, -z] for x, y, z in pontos]
+
+
+def uso_biruta():
+    P = pecas_biruta()
+    c = Cena()
+    for k in ('copo', 'ima', 'brg', 'cab', 'pcb', 'chip', 'tampa', 'flecha', 'lastro'):
+        c.add(_virar(P[k]), COR[k], passo=k)
+    topo, z = g.Z_CAB + g.H_CAB, g.Z_CAB + g.FACE_Z + g.PCB_T
+    for i, cor in enumerate(FIOS):
+        d = -1.8 + 1.2 * i
+        c.fio(_vp([[-9, d, z], [-9 + d, 4, z + 4], [2, 10 + d / 2, z + 5], [7 + d, 12, topo], [7 + d, 12, topo + 14]]), cor, 0.55)
+    return c
+
+
+def uso_anemo():
+    P = pecas_anemo()
+    c = Cena()
+    c.add(_virar(P['rotor']), COR['rotor'], passo='rotor')
+    for m in P['pas']:
+        c.add(_virar(m), COR['pa'])
+    for m in P['imas']:
+        c.add(_virar(m), COR['ima'])
+    for k in ('cp', 'brg', 'sup', 'sensor', 'fixo', 'tampa'):
+        c.add(_virar(P[k]), COR[k], passo=k)
+    x, y, z = P['pos']
+    z, topo = z + g.H_SUP - 1, topo_anemo()
+    for i, cor in enumerate(FIOS[:3]):
+        d = -1.2 + 1.2 * i
+        c.fio(_vp([[x + d, y, z], [x + 2 * d, y - 1.5, z + 3], [7 + d, 12, topo - 3], [7 + d, 12, topo], [7 + d, 12, topo + 14]]),
+              cor, 0.45)
+    return c
+
+
+def quatro_vistas(cena_fn, arquivo, titulo, vistas, transparentes):
+    """vistas = [(titulo, camera, transparente?, cores a esconder)]."""
+    f, axs = plt.subplots(2, 2, figsize=(16, 13.5))
+    for ax, (t, camera, fantasma, fora) in zip(axs.flat, vistas):
+        c = cena_fn()
+        c.it = [i for i in c.it if i['cor'] not in fora]
+        if fantasma:
+            for i in c.it:
+                if i['passo'] in transparentes:
+                    i['op'] = 0.22
+        pl, img, _ = c.render(tam=(1400, 1100), **camera)
+        ax.imshow(img); ax.axis('off'); ax.set_title(t, fontsize=15)
+        pl.close()
+    f.suptitle(titulo, x=0.01, ha='left', fontsize=21, fontweight='bold')
+    f.tight_layout(rect=(0, 0, 1, 0.96), h_pad=1.5)
+    salvar(f, arquivo)
+
+
+def vistas_3d():
+    fl, pa = (COR['flecha'], COR['lastro']), (COR['pa'],)
+    quatro_vistas(uso_biruta, 'biruta-3d.png', 'Biruta em 3D, na posição de uso', [
+        ('Montada', dict(az=-60, el=20), False, ()), ('Montada, vista de baixo', dict(az=-60, el=-28), False, ()),
+        ('Transparente (sem a flecha)', dict(az=-70, el=20), True, fl),
+        ('Corte pelo eixo (sem a flecha)', dict(az=-90, el=6, corte=True), False, fl)], ('copo', 'cab', 'tampa'))
+    quatro_vistas(uso_anemo, 'anemometro-3d.png', 'Anemômetro em 3D, na posição de uso', [
+        ('Montado', dict(az=-60, el=24), False, ()), ('Montado, vista de baixo', dict(az=-60, el=-28), False, ()),
+        ('Transparente (sem os copos)', dict(az=-35, el=24), True, pa),
+        ('Corte pelo eixo e pelo sensor (sem os copos)', dict(az=180, el=6, corte='x'), False, pa)], ('rotor', 'fixo', 'tampa'))
+
+
+def copos_na_base():
+    """os copos passam acima de uma base plana encostada na tampa."""
+    P, face = pecas_anemo(), topo_anemo() + 2
+    base = cyl(95, face, face + 3)
+    folga = face - P['pas'][0].bounds[1, 2]
+    f, axs = plt.subplots(1, 2, figsize=(16, 7))
+    for ax, com_base, camera, t in ((axs[0], True, dict(az=-90, el=0),
+                                     'De lado, sobre uma base plana: %s mm de folga' % br(folga, 0)),
+                                    (axs[1], False, dict(az=-60, el=30), 'Copos de boca lisa e haste fina')):
+        c = Cena()
+        for k in ('rotor', 'fixo', 'tampa'):
+            c.add(_virar(P[k]), COR[k])
+        for m in P['pas']:
+            c.add(_virar(m), COR['pa'])
+        if com_base:
+            c.add(_virar(base), '#c9a06a')
+        pl, img, _ = c.render(tam=(1500, 1100), **camera)
+        ax.imshow(img); ax.axis('off'); ax.set_title(t, fontsize=14)
+        pl.close()
+    f.tight_layout()
+    salvar(f, 'anemometro-copos-na-base.png')
+
+
 # ------------------------------------------------------------------ sensor, imas, encaixe
 def solda_sot23():
     f, (a, b) = plt.subplots(1, 2, figsize=(15, 7.5), gridspec_kw=dict(width_ratios=[1, 1.15]))
@@ -637,3 +730,4 @@ if __name__ == '__main__':
     explodida(cena_pluv(True), LEG_PLUV, 'pluviometro-explodido.png', 'Pluviômetro: vista explodida', 215, 20)
     corte_biruta(); corte_anemo(); corte_pluv()
     solda_sot23(); suportes(); imas(); encaixe608(); trava()
+    vistas_3d(); copos_na_base()

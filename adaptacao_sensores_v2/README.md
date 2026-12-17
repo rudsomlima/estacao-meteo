@@ -6,6 +6,10 @@ Scripts que adaptam dois modelos do MakerWorld para AS5600 e DRV5032FA, com ím�
 
 ![Peças](../docs/img/montagem/pecas-para-imprimir.png)
 
+![Biruta em 3D](../docs/img/montagem/biruta-3d.png)
+
+![Anemômetro em 3D](../docs/img/montagem/anemometro-3d.png)
+
 ## Uso
 
 1. Baixe o `.3mf` dos dois modelos no MakerWorld (é preciso entrar com uma conta) e salve os dois numa pasta `origem/` que você cria aqui. O nome dos arquivos não importa: o script acha as peças pelo nome delas dentro do `.3mf`.
