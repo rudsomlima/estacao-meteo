@@ -15,6 +15,7 @@ Thumbs.db
 # Modelos 3D de terceiros não são distribuídos (veja THIRD_PARTY.md).
 *.stl
 *.3mf
+*.step
 web/public/firmware/
 
 web/public/__lan

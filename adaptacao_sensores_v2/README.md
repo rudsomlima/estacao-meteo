@@ -20,11 +20,19 @@ pip install -r requirements.txt
 python fonte/gerar_pecas.py     # cria imprimir/
 python fonte/placas_bambu.py A1 # placas para Bambu Lab em imprimir/bambu/ (A1, P1P, P1S ou X1C)
 python fonte/conferir.py        # interferências, encaixes e campo dos ímãs
+pip install cadquery-ocp        # só para o STEP
+python fonte/exportar_step.py   # sólidos para o Fusion 360 (opcional)
 python fonte/figuras.py
 python fonte/figuras_detalhes.py  # refaz docs/img/montagem/ (opcional)
 ```
 
 3. Siga os guias: [peças](../docs/montagem-3d-pecas-e-materiais.md) · [impressão](../docs/montagem-3d-impressao.md) · [montagem](../docs/montagem-3d-passo-a-passo.md) · [sensores e fiação](../docs/montagem-3d-sensores-e-fiacao.md) · [testes](../docs/montagem-3d-testes-e-manutencao.md) · [desenhos](../docs/montagem-3d-desenhos.md).
+
+## Editar no Fusion 360
+
+`exportar_step.py` grava um `.step` por peça em `imprimir/step/`. No Fusion, **Arquivo → Abrir → Abrir do meu computador**: a peça entra como sólido, pronta para cortar, furar, extrudar e usar *Pressionar/Puxar* nas faces planas.
+
+As peças nascem como malhas, então o STEP é **facetado**: cilindros e esferas são faixas planas, e não há histórico nem cotas. Para mudar uma medida do projeto, é melhor editar `gerar_pecas.py` e gerar tudo de novo. O copo do anemômetro sai uma vez só (os três são iguais).
 
 ## Pastas
 
@@ -32,7 +40,7 @@ python fonte/figuras_detalhes.py  # refaz docs/img/montagem/ (opcional)
 |---|---|---|
 | `fonte/` | Os scripts | Sim |
 | `origem/` | Os `.3mf` que você baixou | Não |
-| `imprimir/` | As peças geradas (12 STL) | Não |
+| `imprimir/` | As peças geradas (12 STL e os STEP) | Não |
 | `antigos/` | Versões anteriores (GY-273, Hall A3144), só na máquina do autor | Não |
 
 O GitHub não traz `origem/` nem `imprimir/`: as duas são ignoradas pelo `.gitignore` (`*.3mf`, `*.stl`), por causa das licenças dos modelos.
@@ -49,6 +57,7 @@ O GitHub não traz `origem/` nem `imprimir/`: as duas são ignoradas pelo `.giti
 | `conferir.py` | Conferência das montagens |
 | `figuras.py` | Vistas montadas, explodidas, cortes e diagramas |
 | `figuras_detalhes.py` | Fichas das peças, passo a passo em imagens e detalhes de encaixe |
+| `exportar_step.py` | Converte os STL em sólidos STEP (`imprimir/step/`), para editar no Fusion 360 |
 | `placas_bambu.py` | Placas de impressão para Bambu Lab em `imprimir/bambu/` ([configurações](../docs/montagem-3d-impressao.md#placas-prontas-para-bambu-lab)) |
 | `bambu_projeto.py` | Usado por `placas_bambu.py`: com o Bambu Studio instalado, grava impressora, filamento, processo e ajustes por peça em cada placa |
 | `figura_instalacao.py` | Desenho da instalação numa cerca de madeira ([guia](../docs/instalacao-na-cerca.md)) |
