@@ -39,7 +39,7 @@ Use o **modo bancada** (página local que a estação abre ao ligar; veja [calib
 - Imprima em PETG ou ASA, em cor clara.
 - Proteja placa, sensores e soldas com verniz isolante ou epóxi (sem cobrir o rolamento).
 - Faça um laço nos cabos antes de cada entrada (*drip loop*) e vede as passagens com silicone.
-- Em ambiente com pó ou maresia, prefira rolamentos 2RS.
+- Em ambiente com pó ou maresia, prefira rolamentos 2RS, mas saiba que as vedações de borracha seguram o rotor: ele passa a partir com mais vento. Onde der, mantenha o 608ZZ sem graxa e com óleo fino, e repita a gota de óleo a cada poucos meses.
 
 ## Manutenção
 

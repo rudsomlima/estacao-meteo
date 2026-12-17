@@ -8,7 +8,7 @@ export const HW = {
   sleep_mA: 0.012, // ESP32-C3 em deep sleep + regulador + divisor da bateria
   light_mA: 0.15, // ESP32-C3 em light sleep
   pulse_mA: 0.1, // média extra das acordadas a cada pulso do anemômetro (~6 pulsos/s)
-  vane_mA: 1.5, // AS5600 em LPM3: fica ligado o tempo todo, mesmo com a placa dormindo
+  vane_mA: 1.5, // AS5600 em LPM3: ligado o tempo todo, a menos que o VCC dos módulos I²C venha do pino pin_i2c_pwr
   boot_s: 0.4, boot_mA: 35,
   sample_s: 0.04, sample_mA: 6, // BME280 por amostra
   wifi_tx_save: 0.9, // com a potência de transmissão reduzida (sinal bom) a média do Wi-Fi cai ~10 %: estimativa, meça no seu local
@@ -19,12 +19,14 @@ export const HW = {
 
 export interface Phase { key: string; label: string; seconds: number; mA: number; color: string }
 
-type CycleCfg = Pick<StationConfig, 'interval_min' | 'wind_window_s' | 'samples' | 'battery_mah' | 'send_every' | 'continuous_wind'> & { wifi_tx_save?: number; has_vane?: number }
+type CycleCfg = Pick<StationConfig, 'interval_min' | 'wind_window_s' | 'samples' | 'battery_mah' | 'send_every' | 'continuous_wind'> & { wifi_tx_save?: number; has_vane?: number; pin_i2c_pwr?: number }
 
 export function cycle(cfg: CycleCfg) {
   const total = cfg.interval_min * 60
   const hasVane = (cfg.has_vane ?? 1) === 1
   const vaneMA = hasVane ? HW.vane_mA : 0
+  // com a alimentação I²C num pino (255 = não usado), o AS5600 desliga no deep sleep
+  const vaneSleepMA = (cfg.pin_i2c_pwr ?? 255) === 255 ? vaneMA : 0
   const windMA = HW.light_mA + HW.pulse_mA + vaneMA
   const continuous = cfg.continuous_wind === 1
   const send = Math.max(1, cfg.send_every)
@@ -41,7 +43,7 @@ export function cycle(cfg: CycleCfg) {
   } else {
     phases.push({ key: 'wind', label: 'janela de vento (light sleep)', seconds: cfg.wind_window_s, mA: windMA, color: '#38bdf8' })
     const active = fixed + cfg.wind_window_s
-    phases.push({ key: 'sleep', label: 'deep sleep', seconds: Math.max(0, total - active), mA: HW.sleep_mA + vaneMA, color: '#2b353a' })
+    phases.push({ key: 'sleep', label: 'deep sleep', seconds: Math.max(0, total - active), mA: HW.sleep_mA + vaneSleepMA, color: '#2b353a' })
   }
 
   const mAs = phases.reduce((s, p) => s + p.seconds * p.mA, 0) / total

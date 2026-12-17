@@ -8,7 +8,7 @@
  *    limite de CPU do plano gratuito.
  */
 import { sha256Hex } from './crypto'
-import { json, type Config, type Env } from './shared'
+import { json, type Config, type Env, parseConfig } from './shared'
 
 // ---------------- contadores ----------------
 const buf = new Map<string, number>()
@@ -97,7 +97,7 @@ export async function serverStats(env: Env) {
     env.DB.prepare('SELECT MIN(ts) t FROM readings').first<{ t: number | null }>(),
   ])
   const perStation = stations.results.map((s) => {
-    const cfg = JSON.parse(s.config) as Config
+    const cfg = parseConfig(s.config)
     const expected = Math.round(86400 / (Math.max(1, cfg.interval_min) * 60))
     return { id: s.id, name: s.name, rows: s.n, oldest: s.oldest, n24: s.n24, expected24: expected, events: s.ev, last_seen: s.last_seen, bytes: s.n * ROW_BYTES.readings }
   })

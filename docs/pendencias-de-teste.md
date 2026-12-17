@@ -24,8 +24,8 @@ O que foi e o que **não** foi verificado na reorganização da programação de
 4. **Placa recuperada pelo estado "não respondeu"** (RESET e nova procura) com a gravação feita pelo assistente.
 5. **Usuário comum e dono não administrador.** O assistente é só do administrador; conferir que nada aparece nem abre a porta USB para os outros, e que a página da estação não permite mais editar sensores e pinos.
 6. **Publicação.** O comportamento do assistente com o site em `https://` na Cloudflare (a gravação e a configuração foram testadas só em `localhost` com a API na rede local).
-7. **CI.** Os jobs do GitHub Actions rodaram só localmente (compilação, `tsc`, build); o novo passo `gen_schema.py --check` ainda não passou no GitHub.
-8. **Smoke da API** (`worker/scripts/smoke.mjs`): não foi rodado depois das mudanças.
+7. **CI.** Em 2026-12-16 o job do site falhava no `npm ci` (lockfile gerado pelo npm 11); o lockfile foi refeito com o npm 10, como o do CI. Confira a execução no GitHub depois do push.
+8. **Smoke da API** (`worker/scripts/smoke.mjs`): rodado em 2026-12-16 com banco local novo, tudo certo. Ele achou que configurações antigas sem `has_wind`/`has_vane`/`has_rain` apagavam vento, direção e chuva das leituras; o servidor agora completa os campos ausentes com o padrão.
 9. **Capturas de tela** de `docs/img/guia/*`: mostram a interface antiga do assistente.
 
 ## Troca para AS5600 e DRV5032 (firmware 0.6.0)
@@ -33,6 +33,7 @@ O que foi e o que **não** foi verificado na reorganização da programação de
 Compilado, mas **nada testado em hardware**:
 
 - Imprimir o gabarito do 608 e depois as peças; conferir o encaixe da placa AS5600 e dos suportes do DRV5032.
+- Assento do 608 com teto em cone de 45° (00, 03 e 06): conferir que o rolamento para na altura certa, apoiado no chanfro, e que a pista interna gira sem raspar. No fatiamento da A1 não sobrou parede no ar; falta a peça impressa.
 - Gerar as peças a partir de um `.3mf` recém-baixado do MakerWorld (só foi testado com o do autor do projeto).
 - AS5600: resposta em 0x36, estado do ímã, ângulo em 360° e sentido.
 - AS5600 em LPM3: corrente real com o ESP32 em deep sleep.
@@ -40,9 +41,35 @@ Compilado, mas **nada testado em hardware**:
 - Pluviômetro: 20 basculadas contadas como 20, com **Contar as duas viradas** ligado.
 - Fator do anemômetro contra uma referência.
 
-## Pluviômetro Rain Gauge e braço longo
+## Alimentação I²C pelo GPIO, I²C a 400 kHz e biruta numa transação (2026-12-16)
+
+Compilado; os testes da API passam; **nada testado em hardware**:
+
+- [ ] Com `pin_i2c_pwr` em *Não usado*: tudo como antes (BME280, AS5600 e pinos).
+- [ ] Com o VCC dos módulos no GPIO10 e `pin_i2c_pwr` = 10: BME280 e AS5600 respondem logo depois do boot e de cada deep sleep; corrente em deep sleep sem o 1,5 mA do AS5600.
+- [ ] Sem alimentação parasita: com o pino em nível baixo, medir a tensão no VCC dos módulos (deve ficar perto de 0 V).
+- [ ] I²C a 400 kHz com o cabo real da biruta: nenhuma leitura perdida numa hora de bancada.
+- [ ] Biruta lida em uma transação: ângulo e estado do ímã iguais aos de antes.
+- [ ] Chuva lida pelo registrador na interrupção: 20 basculadas contadas como 20.
+- [ ] Assistente: opção *Não usado* em **Alimentação I²C** e validação de pino repetido.
+
+## Lista para a primeira montagem
+
+Na ordem, anotando o resultado na seção acima de cada item:
+
+1. Imprimir o gabarito do 608 e só depois as peças.
+2. Bancada no cabo USB: BME280 e AS5600 respondem; `ima ok` na biruta; ângulo cresce no sentido horário.
+3. 20 voltas do rotor à mão contam 20 pulsos; 20 basculadas contam 20.
+4. Placa fora do cabo: deep sleep, corrente medida, primeiro lote chegando ao site.
+5. Dias no campo: vento comparado a uma referência e `k_wind` ajustado.
+
+## Pluviômetro Rain Gauge e copos Ø50
 
 - [ ] Imprimir a báscula com a pausa do ímã e conferir se ela vira livre no filamento.
 - [ ] Espaçador 09 no rebaixo: 20 basculadas contadas como 20, acordado e em deep sleep, com a báscula parada de cada lado.
 - [ ] Firmware: a placa não fica acordando sozinha com o ímã parado sobre o sensor (conferir o consumo ou o log).
-- [ ] Braço longo (07b): o rotor parte com vento fraco, não vibra e as hastes aguentam; 20 voltas dadas à mão contam 20.
+- [ ] Copos Ø50 de parede fina (07): imprimem sem suporte na Bambu Lab com as configurações do guia; os três com o mesmo peso; o rotor parte com cerca de 1 m/s com o rolamento sem graxa, não vibra e as hastes aguentam; 20 voltas dadas à mão contam 20.
+- [ ] Placas de `placas_bambu.py` abrem no Bambu Studio na posição certa.
+- [ ] Vento pelo tempo entre pulsos: com o rotor girado à mão em ritmo constante, média e rajada iguais; a rajada sobe quando se acelera o rotor no meio da janela.
+- [ ] Direção: vazia ("—") com vento abaixo de 0,5 m/s; com vento, igual à de antes. O log mostra a estabilidade (perto de 1 com a biruta firme).
+- [ ] `wind_offset`: o site salva e a placa aplica (aparece no `diag`).

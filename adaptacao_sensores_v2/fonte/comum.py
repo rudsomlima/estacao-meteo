@@ -150,6 +150,20 @@ def furo_608(z_boca, z_fundo, chanfro=0.6):
     return perfil([(r + chanfro / 2, z_boca - 1), (r + chanfro / 2, z_boca), (r, z_boca + chanfro), (r, z_fundo)])
 
 
+CANTO_R = BRG_D / 2 - 0.3            # onde termina o chanfro de 0,3 mm da pista externa do 608
+
+
+def teto_45(m, z_face, r_fim):
+    """troca o teto plano do assento (batente em balanco, que sai como anel solto no ar) por um cone de 45 graus.
+    O cone passa pelo chanfro da pista externa: a face do rolamento continua em z_face, apoiada no chanfro, e
+    nada imprime no ar. Chamar depois de abrir o furo e somar as nervuras. Sobe ate r_fim, em z_face + CANTO_R - r_fim."""
+    r = FURO_D / 2
+    z0 = z_face - (r - CANTO_R)
+    canto = cyl(r + 0.3, z0, z_face + 0.01)
+    cone = perfil([(r, z0), (r_fim, z_face + CANTO_R - r_fim)])
+    return T(M(m) + M(canto) - M(cone))
+
+
 def nervuras_furo(z0, z1, n=8, r_nervura=0.6):
     """nervuras a SOMAR depois de abrir o furo (encostam na pista externa)."""
     rc = PONTA_EXT_D / 2 + r_nervura

@@ -11,6 +11,7 @@ struct Settings {
   uint8_t  wifiTimeoutS  = SCH_DEF_wifi_timeout_s;
   float    mmPerTip      = SCH_DEF_mm_per_tip;
   float    kWind         = SCH_DEF_k_wind;   // m/s por (volta/s)
+  float    windOffset    = SCH_DEF_wind_offset;  // m/s somados quando o rotor gira (vento de partida): v = a + k·f
   float    dirOffset     = SCH_DEF_dir_offset;
   float    slowBelowV    = SCH_DEF_slow_below_v;
   float    criticalV     = SCH_DEF_critical_v;   // abaixo disso a estação só hiberna (depende da química da bateria)
@@ -26,7 +27,7 @@ struct Settings {
   uint8_t  hasVane       = SCH_DEF_has_vane;       // 0 = sem biruta (bússola) instalada: não mede direção
   uint8_t  hasRain       = SCH_DEF_has_rain;       // 0 = sem pluviômetro instalado: não mede
   uint8_t  rainBoth      = SCH_DEF_rain_both_edges;  // 1 = conta também a subida (ímã para sobre o sensor num dos lados)
-  uint8_t  pinSda = DEF_PIN_SDA, pinScl = DEF_PIN_SCL, pinWind = DEF_PIN_WIND, pinRain = DEF_PIN_RAIN, pinVbat = DEF_PIN_VBAT;
+  uint8_t  pinSda = DEF_PIN_SDA, pinScl = DEF_PIN_SCL, pinWind = DEF_PIN_WIND, pinRain = DEF_PIN_RAIN, pinVbat = DEF_PIN_VBAT, pinI2cPwr = DEF_PIN_I2C_PWR;
   uint8_t  wifiTxSave    = SCH_DEF_wifi_tx_save;       // 1 = reduz sozinha a potência de transmissão do Wi-Fi quando o sinal é bom
   uint8_t  idleEvery     = SCH_DEF_idle_every;       // sem leitura de sensor: manda o sinal de vida a cada N ciclos (1 = todo ciclo)
   uint32_t version       = 0;       // 0 = nunca recebeu configuração; o servidor manda a atual
@@ -38,15 +39,18 @@ extern Settings cfg;
 #define PIN_WIND (cfg.pinWind)
 #define PIN_RAIN (cfg.pinRain)
 #define PIN_VBAT (cfg.pinVbat)
+#define PIN_I2C_PWR (cfg.pinI2cPwr)
 
 /** Pinos aceitáveis no ESP32-C3: o da chuva precisa acordar do deep sleep (0-5) e o da bateria ser ADC1 (0-4). Sem repetir pino. */
-inline bool pinsValid(int sda, int scl, int wind, int rain, int vbat) {
-  const int p[5] = {sda, scl, wind, rain, vbat};
-  for (int i = 0; i < 5; i++) {
+constexpr int PIN_NONE = 255;
+inline bool pinsValid(int sda, int scl, int wind, int rain, int vbat, int pwr) {
+  const int p[6] = {sda, scl, wind, rain, vbat, pwr};
+  for (int i = 0; i < 6; i++) {
+    if (i == 5 && pwr == PIN_NONE) continue;  // alimentação I²C é opcional
     bool ok = false;
     for (uint8_t u : SCH_USABLE_PINS) if (u == p[i]) ok = true;
     if (!ok) return false;
-    for (int j = i + 1; j < 5; j++) if (p[i] == p[j]) return false;
+    for (int j = i + 1; j < 6; j++) if (p[i] == p[j]) return false;
   }
   return rain <= SCH_PIN_RAIN_MAX && vbat <= SCH_PIN_VBAT_MAX;
 }

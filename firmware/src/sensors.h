@@ -9,6 +9,11 @@ extern float simVbat;
 Env readEnv(uint8_t samples);
 
 /** AS5600 (ângulo magnético, I²C): confere que responde e deixa no modo de baixo consumo LPM3. */
+/**
+ * Liga ou desliga o VCC dos módulos I²C pelo pino `pin_i2c_pwr`. Desligado, o pino fica preso em nível baixo no deep sleep.
+ * Com o pino em 255 (padrão: VCC dos módulos direto no 3V3) não faz nada.
+ */
+void i2cPower(bool on);
 bool vaneStart();
 /** Registrador STATUS do AS5600 (bit 5 = ímã presente, 4 = fraco, 3 = forte). -1 se o chip não respondeu. */
 int vaneStatus();

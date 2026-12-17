@@ -159,8 +159,9 @@ void benchRun(uint8_t minutes) {
       uint32_t three = 0, best = 0;
       for (int i = 1; i <= 3; i++) three += secBuckets[(secIdx + 10 - i) % 10];
       for (int i = 0; i < 10; i++) best = max(best, secBuckets[i]);
-      liveWind = cfg.kWind / WIND_PULSES_PER_REV * (three / 3.0f);
-      liveGust = cfg.kWind / WIND_PULSES_PER_REV * best;
+      auto v = [](float hz) { return hz > 0 ? cfg.windOffset + cfg.kWind / WIND_PULSES_PER_REV * hz : 0.0f; };
+      liveWind = v(three / 3.0f);
+      liveGust = v(best);
     }
     if (now - lastSlow >= 2000) {
       lastSlow = now;

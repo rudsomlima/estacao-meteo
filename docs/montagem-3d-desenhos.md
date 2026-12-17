@@ -26,7 +26,7 @@ Uma ficha por peça impressa (perspectiva, planta, frente e corte, medidas em mm
 
 ## Fichas das peças
 
-[00](#peça-00) · [01](#peça-01) · [01b](#peça-01b) · [02](#peça-02) · [03](#peça-03) · [04](#peça-04) · [05](#peça-05) · [06](#peça-06) · [07](#peça-07) · [07b](#peça-07b) · [08](#peça-08) · [09](#peça-09)
+[00](#peça-00) · [01](#peça-01) · [01b](#peça-01b) · [01c](#peça-01c) · [02](#peça-02) · [03](#peça-03) · [04](#peça-04) · [05](#peça-05) · [06](#peça-06) · [07](#peça-07) · [08](#peça-08) · [09](#peça-09)
 
 ### Peça 00
 
@@ -45,6 +45,12 @@ Copo base (ímã em pé).
 Copo base (ímã diametral).
 
 ![Copo base (ímã diametral)](img/montagem/peca-01b.png)
+
+### Peça 01c
+
+Copo base fino: igual ao 01 (ímã em pé), com a saia de 0,84 mm.
+
+![Copo base fino](img/montagem/peca-01c.png)
 
 ### Peça 02
 
@@ -78,15 +84,9 @@ Cilindro fixo.
 
 ### Peça 07
 
-Copos.
+Copos Ø50 ogivais de parede fina (0,84 mm, aba de 1,6 mm na boca) com haste em D de 3,0 × 8 mm; centro do copo a 83 mm do eixo.
 
 ![Copos](img/montagem/peca-07.png)
-
-### Peça 07b
-
-Copos com braço longo (recomendado).
-
-![Copos com braço longo](img/montagem/peca-07b.png)
 
 ### Peça 08
 

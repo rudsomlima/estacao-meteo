@@ -8,6 +8,7 @@ constexpr auto SCH_DEF_samples = 8;
 constexpr auto SCH_DEF_wifi_timeout_s = 10;
 constexpr auto SCH_DEF_mm_per_tip = 0.2f;
 constexpr auto SCH_DEF_k_wind = 0.42f;
+constexpr auto SCH_DEF_wind_offset = 0.0f;
 constexpr auto SCH_DEF_dir_offset = 0.0f;
 constexpr auto SCH_DEF_slow_below_v = 3.55f;
 constexpr auto SCH_DEF_slow_factor = 3;
@@ -30,6 +31,7 @@ constexpr auto SCH_DEF_pin_scl = 7;
 constexpr auto SCH_DEF_pin_wind = 4;
 constexpr auto SCH_DEF_pin_rain = 3;
 constexpr auto SCH_DEF_pin_vbat = 0;
+constexpr auto SCH_DEF_pin_i2c_pwr = 255;
 
 /** Campos numéricos comuns (os pinos têm regras próprias): X(chave_json, membro_de_Settings, mínimo, máximo) */
 #define SCHEMA_FIELDS(X) \
@@ -40,6 +42,7 @@ constexpr auto SCH_DEF_pin_vbat = 0;
   X("wifi_timeout_s", wifiTimeoutS, 4.0f, 30.0f) \
   X("mm_per_tip", mmPerTip, 0.01f, 2.0f) \
   X("k_wind", kWind, 0.05f, 3.0f) \
+  X("wind_offset", windOffset, 0.0f, 2.0f) \
   X("dir_offset", dirOffset, 0.0f, 359.99f) \
   X("slow_below_v", slowBelowV, 0.0f, 4.2f) \
   X("slow_factor", slowFactor, 1.0f, 12.0f) \

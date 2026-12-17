@@ -2,7 +2,7 @@
  * Alertas no Telegram. Regra de ouro: avisa só quando o NÍVEL muda (por exemplo, de "ok" para "offline"),
  * e grava o novo nível ANTES de enviar. Se o envio falha, o nível volta ao anterior e o próximo ciclo tenta de novo.
  */
-import { batteryPct, compass16, type Config, type Env } from './shared'
+import { batteryPct, compass16, type Config, type Env, parseConfig } from './shared'
 
 export interface TgRules {
   offline: { on: boolean; min: number }
@@ -224,7 +224,7 @@ export async function evaluateOffline(env: Env) {
     if (!tg) { tg = await settingsFor(env, s.owner_email); cache.set(key, tg) }
     if (!tg.enabled || !tg.token || !tg.chatId) continue
     if (!watched(tg, s.id) || !s.last_seen) continue
-    const cfg = JSON.parse(s.config) as Config
+    const cfg = parseConfig(s.config)
     // envia em lote: o tempo esperado entre contatos é intervalo × lote
     const expected = cfg.interval_min * Math.max(1, cfg.send_every) * 60
     const limit = Math.max(tg.rules.offline.min * 60, expected * 2.5)

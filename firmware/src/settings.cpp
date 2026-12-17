@@ -14,8 +14,8 @@ static Preferences prefs;
 #define CFG_U8(X)  X(windWindowS, "wwin") X(gustWindowS, "gwin") X(samples, "samp") X(wifiTimeoutS, "wto") X(chargeIntervalMin, "chint") \
   X(benchMin, "bench") X(slowFactor, "slowf") X(sendEvery, "sendn") X(continuousWind, "cont") X(urgentGustKmh, "urg") X(envSensor, "env") \
   X(hasWind, "hwind") X(hasVane, "hvane") X(hasRain, "hrain") X(rainBoth, "rboth") \
-  X(pinSda, "psda") X(pinScl, "pscl") X(pinWind, "pwind") X(pinRain, "prain") X(pinVbat, "pvbat") X(wifiTxSave, "txs") X(idleEvery, "idle")
-#define CFG_F(X)   X(mmPerTip, "mmtip") X(kWind, "kwind") X(dirOffset, "north") X(slowBelowV, "slowv") X(criticalV, "critv") X(chargeAboveV, "chgv")
+  X(pinSda, "psda") X(pinScl, "pscl") X(pinWind, "pwind") X(pinRain, "prain") X(pinVbat, "pvbat") X(pinI2cPwr, "pipwr") X(wifiTxSave, "txs") X(idleEvery, "idle")
+#define CFG_F(X)   X(mmPerTip, "mmtip") X(kWind, "kwind") X(windOffset, "woff") X(dirOffset, "north") X(slowBelowV, "slowv") X(criticalV, "critv") X(chargeAboveV, "chgv")
 
 /** A estrutura do firmware 0.4.x, para ler o bloco antigo uma vez e passar para campo a campo. */
 struct SettingsV1 {
@@ -92,11 +92,11 @@ bool applyRemoteConfig(JsonObjectConst c) {
 #undef APPLY
   // pinos: só aceita um conjunto válido; qualquer mudança reinicia a placa para religar interrupções e I2C nos pinos novos
   const int sda = c["pin_sda"] | cfg.pinSda, scl = c["pin_scl"] | cfg.pinScl, wind = c["pin_wind"] | cfg.pinWind;
-  const int rain = c["pin_rain"] | cfg.pinRain, vbat = c["pin_vbat"] | cfg.pinVbat;
+  const int rain = c["pin_rain"] | cfg.pinRain, vbat = c["pin_vbat"] | cfg.pinVbat, pwr = c["pin_i2c_pwr"] | cfg.pinI2cPwr;
   bool pinsChanged = false;
-  if (pinsValid(sda, scl, wind, rain, vbat)) {
-    pinsChanged = sda != cfg.pinSda || scl != cfg.pinScl || wind != cfg.pinWind || rain != cfg.pinRain || vbat != cfg.pinVbat;
-    cfg.pinSda = sda; cfg.pinScl = scl; cfg.pinWind = wind; cfg.pinRain = rain; cfg.pinVbat = vbat;
+  if (pinsValid(sda, scl, wind, rain, vbat, pwr)) {
+    pinsChanged = sda != cfg.pinSda || scl != cfg.pinScl || wind != cfg.pinWind || rain != cfg.pinRain || vbat != cfg.pinVbat || pwr != cfg.pinI2cPwr;
+    cfg.pinSda = sda; cfg.pinScl = scl; cfg.pinWind = wind; cfg.pinRain = rain; cfg.pinVbat = vbat; cfg.pinI2cPwr = pwr;
   }
   cfg.version = c["version"] | cfg.version;
   saveSettings();

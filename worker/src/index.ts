@@ -25,8 +25,7 @@ import { notifyLive } from './hub'
 import { backfillHourly, daySummaries, hourAsReading, rebuildTouched, type HourRow } from './hourly'
 import { fromBase64, hmacHex, newKey, randomHex, same, sha256Hex, toBase64 } from './crypto'
 import {
-  type Config, DEFAULT_CONFIG, type Env, EVENT_KINDS, json, MAX_AGE_S, MAX_BATCH, OPTIONAL_READINGS, READING_RANGES,
-} from './shared'
+  type Config, DEFAULT_CONFIG, type Env, EVENT_KINDS, json, MAX_AGE_S, MAX_BATCH, OPTIONAL_READINGS, READING_RANGES, parseConfig } from './shared'
 
 export { Hub } from './hub'
 
@@ -104,7 +103,7 @@ function meta(input: Record<string, unknown>, base?: Pick<StationRow, 'name' | '
 const canManage = (u: Pick<Actor, 'email' | 'role'> | null, owner: string | null) => !!u && (u.role === 'admin' || (!!u.email && u.email === owner))
 
 const publicStation = (s: StationRow, u: User | null = null) => ({
-  id: s.id, name: s.name, city: s.city, lat: s.lat, lon: s.lon, alt: s.alt, config: JSON.parse(s.config) as Config,
+  id: s.id, name: s.name, city: s.city, lat: s.lat, lon: s.lon, alt: s.alt, config: parseConfig(s.config),
   cfg_applied: s.cfg_applied, last_seen: s.last_seen, fw_version: s.fw_version, vbat: s.vbat, rssi: s.rssi,
   cfg_applied_at: s.cfg_applied_at,
   cfg_sent: s.cfg_sent,
@@ -152,7 +151,7 @@ async function ingest(req: Request, env: Env, ctx: ExecutionContext) {
   if ((items.length < 1 && !heartbeat) || items.length > MAX_BATCH) return json({ error: `o lote precisa ter de 1 a ${MAX_BATCH} leituras` }, 422)
 
   const nowTs = Math.floor(Date.now() / 1000)
-  const cfg = JSON.parse(st.config) as Config
+  const cfg = parseConfig(st.config)
   // a estação diz quais sensores tem instalados (placa, sensores e pinos); o servidor obriga isso mesmo que o firmware
   // ainda não saiba (por exemplo, pino do anemômetro boiando e captando ruído como se fosse vento)
   const forcedNull = new Set<string>([
@@ -403,7 +402,7 @@ async function updateStation(env: Env, id: string, raw: Uint8Array) {
   const cur = await env.DB.prepare(`SELECT ${COLS} FROM stations WHERE id = ?`).bind(id).first<StationRow>()
   if (!cur) return json({ error: 'estação não encontrada' }, 404)
   const m = meta(body, cur)
-  const old = JSON.parse(cur.config) as Config
+  const old = parseConfig(cur.config)
   const cfg = { ...cleanConfig((body.config as Record<string, unknown>) ?? body, old), version: old.version + 1 }
   const bad = pinProblem(cfg)
   if (bad) return json({ error: bad }, 422)

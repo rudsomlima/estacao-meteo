@@ -6,7 +6,7 @@ import { backupChunk, serverStats } from './server'
 import { audit, type Actor, getSetting, putSetting, revokeSessions, rotateAdminToken } from './auth'
 import { sha256Hex, toBase64 } from './crypto'
 import { notifyLive } from './hub'
-import { type Config, DEFAULT_CONFIG, type Env, json, LIMITS } from './shared'
+import { type Config, DEFAULT_CONFIG, type Env, json, LIMITS, parseConfig } from './shared'
 import { cleanConfig, pinProblem } from './config'
 
 const MAX_FIRMWARE = 1_600_000
@@ -44,7 +44,7 @@ async function overview(env: Env) {
   return json({
     users: users?.n ?? 0,
     stations: st.results.map((s) => {
-      const c = JSON.parse(s.config) as Config
+      const c = parseConfig(s.config)
       return { id: s.id, name: s.name, city: s.city, owner_email: s.owner_email, last_seen: s.last_seen, fw_version: s.fw_version, fw_target: target.get(s.id) ?? null, cfg_version: c.version, cfg_applied: s.cfg_applied, cfg_applied_at: s.cfg_applied_at, command: s.cmd ? { name: s.cmd, at: s.cmd_at, sent: s.cmd_sent, done: s.cmd_done } : null, vbat: s.vbat, rssi: s.rssi, created_at: s.created_at }
     }),
   })
@@ -62,7 +62,7 @@ async function bulkConfig(env: Env, actor: Actor, raw: Uint8Array) {
   const only: Record<string, unknown> = Object.fromEntries(fields.map((k) => [k, patch[k]]))
   const stmts: D1PreparedStatement[] = []
   for (const s of list) {
-    const old = JSON.parse(s.config) as Config
+    const old = parseConfig(s.config)
     const cfg = { ...cleanConfig(only, old), version: old.version + 1 }
     const bad = pinProblem(cfg)
     if (bad) return json({ error: `${s.id}: ${bad}` }, 422)

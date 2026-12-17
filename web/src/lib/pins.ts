@@ -9,16 +9,20 @@ export const ENV_SENSORS = [
   { id: 3, label: 'BME280 + MS5611 · umidade do BME, pressão do MS5611', hint: 'Os dois no mesmo barramento: BME280 em 0x76 (SDO no GND) e MS5611 em 0x77 (CSB no GND).' },
 ] as const
 
-export type PinKey = 'pin_sda' | 'pin_scl' | 'pin_wind' | 'pin_rain' | 'pin_vbat'
+export type PinKey = 'pin_sda' | 'pin_scl' | 'pin_wind' | 'pin_rain' | 'pin_vbat' | 'pin_i2c_pwr'
 
-export const PIN_DEFAULTS: Record<PinKey, number> = { pin_sda: SCHEMA_DEFAULTS.pin_sda, pin_scl: SCHEMA_DEFAULTS.pin_scl, pin_wind: SCHEMA_DEFAULTS.pin_wind, pin_rain: SCHEMA_DEFAULTS.pin_rain, pin_vbat: SCHEMA_DEFAULTS.pin_vbat }
+export const PIN_DEFAULTS: Record<PinKey, number> = { pin_sda: SCHEMA_DEFAULTS.pin_sda, pin_scl: SCHEMA_DEFAULTS.pin_scl, pin_wind: SCHEMA_DEFAULTS.pin_wind, pin_rain: SCHEMA_DEFAULTS.pin_rain, pin_vbat: SCHEMA_DEFAULTS.pin_vbat, pin_i2c_pwr: SCHEMA_DEFAULTS.pin_i2c_pwr }
 
-export const PINS: { key: PinKey; label: string; hint: string }[] = [
+/** Valor de um pino opcional que não está em uso. */
+export const PIN_NONE = 255
+
+export const PINS: { key: PinKey; label: string; hint: string; optional?: boolean }[] = [
   { key: 'pin_sda', label: 'SDA (I²C)', hint: 'Dados dos sensores BME280, MS5611 e da bússola.' },
   { key: 'pin_scl', label: 'SCL (I²C)', hint: 'Clock dos mesmos sensores.' },
-  { key: 'pin_wind', label: 'Anemômetro', hint: 'Entrada do Hall do rotor, com pull-up externo.' },
+  { key: 'pin_wind', label: 'Anemômetro', hint: 'Saída do DRV5032 do rotor (push-pull, sem pull-up).' },
   { key: 'pin_rain', label: 'Pluviômetro', hint: 'Precisa acordar o chip do deep sleep: GPIO0 a 5.' },
   { key: 'pin_vbat', label: 'Bateria (ADC)', hint: 'Divisor de tensão da bateria: GPIO0 a 4 (ADC1).' },
+  { key: 'pin_i2c_pwr', label: 'Alimentação I²C', hint: 'VCC dos módulos I²C (AS5600, BME280, MS5611): ligado acordada, desligado no deep sleep. Corta ~1,5 mA do AS5600 no sono. "Não usado" se o VCC vai no 3V3.', optional: true },
 ]
 
 /** GPIOs do ESP32-C3 oferecidos nas listas: 8 e 9 são de boot, 11 a 17 da flash, 18 e 19 da USB. */
@@ -28,7 +32,7 @@ export const pinValue = (c: StationConfig, k: PinKey) => c[k] ?? PIN_DEFAULTS[k]
 
 /** Mesmas regras do servidor e do firmware. Devolve o problema ou null. */
 export function pinProblem(c: StationConfig): string | null {
-  const used = PINS.map((p) => ({ ...p, v: pinValue(c, p.key) }))
+  const used = PINS.map((p) => ({ ...p, v: pinValue(c, p.key) })).filter((p) => p.v !== PIN_NONE)
   for (let i = 0; i < used.length; i++) {
     for (let j = i + 1; j < used.length; j++) {
       if (used[i].v === used[j].v) return `GPIO${used[i].v} está em "${used[i].label}" e em "${used[j].label}": cada função precisa de um pino só dela.`

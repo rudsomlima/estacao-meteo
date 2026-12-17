@@ -259,7 +259,7 @@ LEG_BIRUTA = [
 def pecas_anemo():
     pas = []
     for ang in (0, 120, 240):
-        p = peca('pa')                                   # copo em x = -25, ponta em x = +45
+        p = g.pa()                                       # copo O50 em x = -25, ponta em x = +45
         p.apply_translation([-45, 0, -3.9])              # ponta na origem
         p = girar(p, 90, (1, 0, 0))                      # boca do copo de lado
         p = girar(p, 180)                                # haste para fora

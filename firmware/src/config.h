@@ -10,6 +10,7 @@ constexpr uint8_t DEF_PIN_SCL = SCH_DEF_pin_scl;
 constexpr uint8_t DEF_PIN_WIND = SCH_DEF_pin_wind;   // Hall DRV5032FA do anemômetro (saída push-pull, sem pull-up)
 constexpr uint8_t DEF_PIN_RAIN = SCH_DEF_pin_rain;   // Hall DRV5032FA do pluviômetro, acorda do deep sleep
 constexpr uint8_t DEF_PIN_VBAT = SCH_DEF_pin_vbat;   // ADC1, divisor de 2 resistores iguais e 100 nF para o GND
+constexpr uint8_t DEF_PIN_I2C_PWR = SCH_DEF_pin_i2c_pwr;  // 255 = não usado (VCC no 3V3). VCC dos módulos I²C: alto acordada, baixo no deep sleep (o AS5600 não tem repouso)
 constexpr int PIN_BOOT = 9;   // botão BOOT: segurar ao ligar abre o portal Wi-Fi
 
 constexpr float VBAT_DIV = 2.0f;        // relação do divisor (2 resistores iguais = 2,0)
@@ -19,6 +20,7 @@ constexpr uint8_t AS5600_ADDR = 0x36;
 constexpr float DIR_SIGN = 1.0f;        // com o pino DIR da placa no GND; use -1 se a direção girar ao contrário
 
 // ---------------- anemômetro ----------------
+constexpr float CALM_MS = 0.5f;               // abaixo disso a biruta para em qualquer posição: direção não é informada
 constexpr float WIND_PULSES_PER_REV = 1.0f;   // 3 ímãs em arco no rotor = 1 pulso longo por volta
 
 // ---------------- rede ----------------

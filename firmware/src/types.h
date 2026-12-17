@@ -18,6 +18,7 @@ struct Env {
 struct WindResult {
   float avg, gust, dir;    // m/s, m/s, graus (de onde vem)
   bool dirOk;
+  float dirSteady;         // 0 a 1: quanto a direção ficou parada na janela (1 = sempre a mesma)
   uint32_t pulses;
   uint16_t seconds;
 };

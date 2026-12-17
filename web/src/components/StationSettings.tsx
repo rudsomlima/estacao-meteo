@@ -32,7 +32,8 @@ function sensorsOf(c: StationConfig, r: Reading) {
   return [
     envRow,
     hasVane
-      ? { name: 'AS5600 · direção da biruta', state: (Number.isFinite(r.dir) ? 'ok' : 'bad') as 'ok' | 'bad', pin: `${i2c} · 0x36` }
+      // em calmaria (vento abaixo de 0,5 m/s) a estação não informa direção de propósito: não é falha do AS5600
+      ? { name: 'AS5600 · direção da biruta', state: (Number.isFinite(r.dir) || (hasWind && Number.isFinite(r.wind) && r.wind < 0.5) ? 'ok' : 'bad') as 'ok' | 'bad', pin: `${i2c} · 0x36` }
       : { name: 'AS5600 · direção da biruta: não instalada', state: 'off' as const, pin: '—' },
     hasWind
       ? { name: 'Hall · giro do anemômetro', state: (Number.isFinite(r.wind) ? 'ok' : 'bad') as 'ok' | 'bad', pin: pin('pin_wind') }

@@ -31,7 +31,7 @@ Endereço I²C fixo: **0x36**.
 
 | Pino da placa | Ligação |
 |---|---|
-| VCC | 3V3 |
+| VCC | 3V3, ou o pino de alimentação I²C (recomendado, veja abaixo) |
 | GND | GND |
 | SDA | GPIO **6** |
 | SCL | GPIO **7** |
@@ -40,7 +40,9 @@ Endereço I²C fixo: **0x36**.
 
 - Em 3,3 V o AS5600 precisa de VDD5V e VDD3V3 ligados entre si. A maioria das placas já traz a ligação; se o chip não responder, confira.
 - Se a placa tiver LED, retire-o: ele gasta bateria o tempo todo.
-- O chip fica **sempre alimentado** (cerca de 1,5 mA), o que pesa muito na bateria. Veja [energia.md](energia.md).
+- No 3V3 o chip fica **sempre alimentado** (cerca de 1,5 mA), o que pesa muito na bateria. Ligue o VCC dos módulos I²C num GPIO e escolha-o em **Alimentação I²C** no assistente: veja [hardware.md](hardware.md#alimentação-dos-sensores-pelo-gpio).
+- **Ímã:** o AS5600 foi feito para ímã **diametral** (Ø6 × 2,5 mm). O ímã comum 6 × 3 em pé funciona, porque o campo atravessa o chip de lado, mas o ângulo fica menos linear: se encontrar um diametral, prefira-o. A face do ímã fica a cerca de 0,5 a 3 mm do chip; o estado do ímã aparece na bancada (`ima fraco`, `ima forte`).
+- Os números do chip estão em [datasheets.md](datasheets.md#as5600-ams-osram--biruta).
 
 ## Ligação à estação
 
@@ -50,18 +52,30 @@ Os GPIOs se escolhem no assistente da placa; os da tabela são o padrão ([hardw
 
 ## Por que 3 ímãs, e até que vento mede
 
-O DRV5032FA olha o campo só cerca de **20 vezes por segundo**, e o limiar varia de unidade para unidade (liga entre 1,5 e 4,8 mT). Se o ímã passa entre duas olhadas, o pulso se perde e o vento forte aparece **mais fraco**.
+O DRV5032FA olha o campo só cerca de **20 vezes por segundo** ([datasheet](datasheets.md#drv5032-texas-instruments--anemômetro-e-pluviômetro)), e o limiar varia de unidade para unidade (liga entre 1,5 e 4,8 mT). Se o ímã passa entre duas olhadas, o pulso se perde e o vento forte aparece **mais fraco**.
 
 Três ímãs a 0°, 60° e 120° formam um "ímã comprido": o sensor fica ligado de 49 a 53 % da volta em toda a faixa do datasheet, com **1 pulso por volta**. Com 4 ímãs, um sensor sensível ficaria quase sempre ligado; com 1, o tempo ligado seria curto demais.
 
-O gargalo é essa amostragem. Ímãs a mais não ajudam: o sensor já fica ligado cerca de metade da volta, que é o melhor possível. O que resta é fazer o rotor **girar mais devagar para o mesmo vento**, pondo os copos mais longe do eixo.
+O gargalo é essa amostragem. Ímãs a mais não ajudam: o sensor já fica ligado cerca de metade da volta, que é o melhor possível. O rotor pode dar no máximo meia volta entre duas olhadas do sensor.
 
-| Centro do copo ao eixo | Arquivo | Vento máximo, sensor típico (20 Hz) | Pior caso (13 Hz) | `k_wind` para começar |
-|---|---|---|---|---|
-| **140 mm** (recomendado) | `07b` | **cerca de 23 m/s (83 km/h)** | cerca de 15 m/s (55 km/h) | **2,4** |
-| 83 mm (original) | `07` | cerca de 14 m/s (50 km/h) | cerca de 9 m/s (33 km/h) | 1,4 |
+O projeto usa o **braço curto do autor** (centro do copo a 83 mm do eixo), com copos **Ø50 de parede fina** e haste em D de **3,0 × 8 mm** ([por que](montagem-3d-impressao.md#por-que-o-anemômetro-é-assim)):
 
-Os copos são os mesmos (Ø40 mm); só a haste muda. Com o braço longo o conjunto gira num círculo de cerca de **32 cm**: afaste a biruta e o mastro.
+| | Valor (calculado) |
+|---|---|
+| `k_wind` para começar | **1,4** m/s por volta/s |
+| Vento máximo, sensor típico (20 Hz) | cerca de 14 m/s (**50 km/h**) |
+| Vento máximo, pior unidade (13,3 Hz) | cerca de 9 m/s (34 km/h) |
+| Vento de partida, rolamento sem graxa | cerca de 0,7 a 1,3 m/s (com a graxa de fábrica, cerca de 3 m/s) |
+| Círculo dos copos | cerca de 22 cm |
+| Esforço na haste a 120 km/h | cerca de 5 MPa (o PETG aguenta cerca de 50); a ponta dobra cerca de 1 mm |
+| Massa de cada copo com haste | 6,9 g |
+
+**Por que Ø50:** o rotor parte quando o vento vence o atrito do rolamento, e a força nos copos cresce com a área deles. O copo maior parte com brisa mais fraca sem mudar o raio, e portanto sem mudar o limite de cima. Com a parede de 0,84 mm ele pesa 6,9 g com a haste, e acompanha a rajada cerca de 30 % mais rápido que o copo original de Ø40. Mais importante que o copo é o **rolamento sem graxa** ([montagem](montagem-3d-passo-a-passo.md#anemômetro)).
+
+**Rajadas acima do limite:** com o DRV5032FA o vento acima de cerca de 50 km/h (34 km/h na pior unidade) aparece **menor** que o real. Para medir rajadas fortes com o braço curto há duas saídas, sem mudar as peças além do berço do sensor:
+
+- **DRV5032DG**, da mesma família, amostra a 80 Hz (40 a 120 Hz): limite de cerca de 100 km/h na pior unidade. É unipolar (os 3 ímãs com o mesmo polo virado para o sensor) e vem em encapsulamento X2SON, que pede plaquinha adaptadora.
+- **Reed switch** no lugar do Hall do anemômetro: sem limite de amostragem e sem consumo em repouso.
 
 São valores **calculados**. Acima do limite a leitura pode aparecer **menor** que o vento real. Antes de confiar, gire o rotor à mão contando 20 voltas e confira se a estação registra 20 pulsos, e [calibre o `k_wind`](calibracao.md).
 

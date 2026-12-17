@@ -40,13 +40,13 @@ O script acha as peças pela forma, e não pelo nome. Se o autor atualizar o mod
 | `00_gabarito_608.stl` | Teste do encaixe do rolamento. **Imprima primeiro.** | 1 |
 | `01_biruta_copo_base.stl` | Copo que gira, para ímã comum em pé | 1 |
 | `01b_biruta_copo_base_ima_diametral.stl` | Alternativa ao 01, para ímã diametral deitado | (ou) |
+| `01c_biruta_copo_base_fino.stl` | Igual ao 01 (ímã em pé), com a saia de 0,84 mm: 4,4 g mais leve e a biruta gira mais solta | (ou) |
 | `02_biruta_flecha_e_lastro.stl` | Flecha com rabo de andorinha e o lastro | 1 |
 | `03_biruta_cabecote.stl` | Parte fixa: rolamento e placa AS5600 | 1 |
 | `04_biruta_tampa.stl` | Tampa (serve à biruta e ao anemômetro) | **2** |
 | `05_anemometro_rotor.stl` | Rotor com 3 bolsos de ímã e 1 de contrapeso | 1 |
 | `06_anemometro_cilindro_fixo.stl` | Parte fixa: rolamento e sensor | 1 |
-| `07b_anemometro_copos_x3_braco_longo.stl` | Três copos com o centro a 140 mm (**recomendado**) | 1 |
-| `07_anemometro_copos_x3.stl` | Alternativa compacta: braço original, mede menos vento | (ou) |
+| `07_anemometro_copos_x3.stl` | Três copos Ø50 de parede fina (0,84 mm) com haste em D, centro a 83 mm do eixo | 1 |
 | `08_suporte_drv5032_anemometro.stl` | Berço do sensor do anemômetro | 1 |
 | `09_suporte_drv5032_pluviometro.stl` | Espaçador com o berço do sensor de chuva | 1 |
 

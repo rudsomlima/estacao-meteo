@@ -21,16 +21,19 @@ type Num = number
 
 export interface Config {
   interval_min: Num; wind_window_s: Num; gust_window_s: Num; samples: Num; wifi_timeout_s: Num
-  mm_per_tip: Num; k_wind: Num; dir_offset: Num
+  mm_per_tip: Num; k_wind: Num; wind_offset: Num; dir_offset: Num
   slow_below_v: Num; slow_factor: Num; critical_v: Num
   charge_above_v: Num; charge_interval_min: Num
   send_every: Num; continuous_wind: Num; rain_both_edges: Num; urgent_gust_kmh: Num; bench_min: Num; wifi_tx_save: Num
-  idle_every: Num; env_sensor: Num; has_wind: Num; has_vane: Num; has_rain: Num; pin_sda: Num; pin_scl: Num; pin_wind: Num; pin_rain: Num; pin_vbat: Num
+  idle_every: Num; env_sensor: Num; has_wind: Num; has_vane: Num; has_rain: Num; pin_sda: Num; pin_scl: Num; pin_wind: Num; pin_rain: Num; pin_vbat: Num; pin_i2c_pwr: Num
   battery_chem: 'li' | 'lfp' | 'lipo' | 'aa'; battery_mah: Num
   version: Num
 }
 
 export const DEFAULT_CONFIG: Config = { ...SCHEMA_DEFAULTS, battery_chem: 'li', version: 1 }
+
+/** Lê a configuração guardada e completa os campos que ela ainda não tem (estações gravadas antes de o campo existir). */
+export const parseConfig = (raw: string): Config => ({ ...DEFAULT_CONFIG, ...(JSON.parse(raw) as Partial<Config>) })
 
 export const CHEMS = BATTERY_CHEMS
 export const MAX_BATCH = 24

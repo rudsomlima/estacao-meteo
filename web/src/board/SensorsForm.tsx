@@ -1,6 +1,6 @@
 import { TriangleAlert } from 'lucide-react'
 import Toggle from '../components/Toggle'
-import { ENV_SENSORS, PIN_DEFAULTS, PINS, pinProblem, pinValue, USABLE_PINS, type PinKey } from '../lib/pins'
+import { ENV_SENSORS, PIN_DEFAULTS, PIN_NONE, PINS, pinProblem, pinValue, USABLE_PINS, type PinKey } from '../lib/pins'
 import { PIN_MAX } from '../lib/schema'
 import type { StationConfig } from '../types'
 
@@ -37,6 +37,7 @@ export default function SensorsForm({ cfg, set }: { cfg: StationConfig; set: (pa
           return (
             <label key={p.key} className="grid gap-1 font-medium">{p.label}
               <select className={input} value={v} onChange={(e) => set({ [p.key]: Number(e.target.value) } as Partial<StationConfig>)}>
+                {p.optional && <option value={PIN_NONE}>Não usado{PIN_DEFAULTS[p.key] === PIN_NONE ? ' (padrão)' : ''}</option>}
                 {USABLE_PINS.filter((n) => n <= limit || n === v).map((n) => (
                   <option key={n} value={n} disabled={taken.has(n)}>GPIO{n}{n === PIN_DEFAULTS[p.key as PinKey] ? ' (padrão)' : ''}{taken.has(n) ? ' · em uso' : ''}</option>
                 ))}

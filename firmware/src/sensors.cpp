@@ -3,6 +3,7 @@
 #include "usblink.h"
 #include <Adafruit_BME280.h>
 #include <Wire.h>
+#include <driver/gpio.h>
 #include "config.h"
 #include "settings.h"
 
@@ -120,6 +121,18 @@ Env readEnv(uint8_t samples) {
   return e;
 }
 
+// ---------------- alimentação dos módulos I²C ----------------
+void i2cPower(bool on) {
+  if (PIN_I2C_PWR == PIN_NONE) return;
+  const gpio_num_t p = (gpio_num_t)PIN_I2C_PWR;
+  gpio_hold_dis(p);
+  pinMode(PIN_I2C_PWR, OUTPUT);
+  digitalWrite(PIN_I2C_PWR, on ? HIGH : LOW);
+  if (on) { delay(10); return; }  // o AS5600 leva até ~10 ms para ligar; o BME280, ~2 ms
+  gpio_hold_en(p);                // mantém baixo no deep sleep (pino digital: precisa do hold geral)
+  gpio_deep_sleep_hold_en();
+}
+
 // ---------------- AS5600 (biruta) ----------------
 static bool vaneWrite(uint8_t reg, uint8_t val) {
   Wire.beginTransmission(AS5600_ADDR); Wire.write(reg); Wire.write(val);
@@ -136,9 +149,11 @@ static bool vaneRead(uint8_t reg, uint8_t *out, uint8_t n) {
 // CONF (byte baixo, 0x08), bits PM: 3 = LPM3 (~1,5 mA em vez de ~6,5 mA; atualiza o angulo a cada 100 ms).
 // A biruta e lida no maximo 4 vezes por segundo, entao o chip fica sempre em LPM3. Ele continua alimentado no deep sleep.
 bool vaneStart() {
-  if (!vaneWrite(0x08, 0x03)) return false;
-  delay(2);
-  return true;
+  for (int i = 0; i < 5; i++) {  // logo depois de ligado o chip pode ainda não responder
+    if (vaneWrite(0x08, 0x03)) { delay(2); return true; }
+    delay(4);
+  }
+  return false;
 }
 
 int vaneStatus() {
@@ -156,11 +171,9 @@ const char *vaneMagnetText() {
 }
 
 bool vaneVector(double &ux, double &uy) {
-  const int s = vaneStatus();
-  if (s < 0 || !(s & 0x20)) return false;
-  uint8_t b[2];
-  if (!vaneRead(0x0C, b, 2)) return false;  // RAW ANGLE, 12 bits
-  const float a = (((b[0] & 0x0F) << 8) | b[1]) * (2.0f * PI / 4096.0f);
+  uint8_t b[3];  // STATUS (0x0B) e RAW ANGLE (0x0C-0x0D) são vizinhos: uma transação só
+  if (!vaneRead(0x0B, b, 3) || !(b[0] & 0x20)) return false;
+  const float a = (((b[1] & 0x0F) << 8) | b[2]) * (2.0f * PI / 4096.0f);
   ux = cosf(a); uy = sinf(a);
   return true;
 }

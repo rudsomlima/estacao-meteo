@@ -6,6 +6,7 @@
 #include "log.h"
 #include "net.h"
 #include "power.h"
+#include "sensors.h"
 #include "settings.h"
 #include "state.h"
 #include "usblink.h"
@@ -49,6 +50,7 @@ void sleepFor(uint32_t seconds, bool rainWake) {
   }
   netOff();
   Wire.end();
+  i2cPower(false);  // corta o AS5600 (~1,5 mA mesmo no modo mais econômico) e os demais módulos I²C
   esp_sleep_enable_timer_wakeup((uint64_t)seconds * 1000000ULL);
   // acorda no nível oposto ao último visto: funciona com o ímã parado longe ou em cima do sensor, sem laço de despertar
   if (rainWake)

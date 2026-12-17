@@ -17,13 +17,16 @@ O AS5600 mede o ângulo direto, então **não há calibração de campo**: falta
 
 ## 2. Velocidade do vento
 
-A velocidade é `k_wind × (voltas por segundo)`; o rotor dá 1 pulso por volta. O valor padrão (0,42) era de um rotor muito menor. Com os copos de braço longo (centro a 140 mm) **comece com 2,4**; com os originais (83 mm), com 1,4. São estimativas. **Calibre.**
+A velocidade é `vento de partida + k_wind × (voltas por segundo)`, e o rotor dá 1 pulso por volta. Com o rotor parado, a velocidade é 0. O firmware mede o **tempo entre os pulsos**, então mesmo a brisa e a rajada saem sem degraus.
+
+O `k_wind` padrão (0,42) era de um rotor muito menor. Com os copos Ø50 do projeto (centro a 83 mm), **comece com 1,4** e o vento de partida em 0. São estimativas. **Calibre.**
 
 **Com um anemômetro de referência:**
 
 1. Coloque os dois lado a lado, em área aberta, num dia com vento moderado.
 2. Anote por 10 a 30 min a média dos dois.
 3. Novo `k_wind` = antigo × (média da referência ÷ média da estação).
+4. **Vento de partida (opcional):** anote também um trecho de brisa fraca. Se nele a estação marca sistematicamente menos que a referência, coloque a diferença em *Vento de partida* (`wind_offset`, de 0 a 2 m/s) e refaça o passo 3 num trecho de vento moderado. Todo anemômetro de copos tem esse valor; costuma ficar entre 0,2 e 0,8 m/s.
 
 **Sem referência (aproximação):** um carro em velocidade constante e baixa (cerca de 15 km/h), em dia sem vento e em reta, com o anemômetro estendido para fora, longe do fluxo da lataria. Compare com o velocímetro.
 

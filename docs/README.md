@@ -11,6 +11,8 @@
 | [firmware.md](firmware.md) | Gravar, primeiro acesso, ciclo de medição, configuração |
 | [energia.md](energia.md) | Consumo, modos de vento, autonomia e como medir |
 | [calibracao.md](calibracao.md) | Direção, velocidade, chuva e temperatura |
+| [datasheets.md](datasheets.md) | Links dos datasheets e os parâmetros de cada chip que o projeto usa |
+| [instalacao-na-cerca.md](instalacao-na-cerca.md) | Onde e como prender biruta, anemômetro, pluviômetro, abrigo e caixa numa cerca de madeira |
 | [implantacao.md](implantacao.md) | Publicar na Cloudflare, mapa, domínio, backup |
 | [api.md](api.md) | Endpoints, formatos e limites |
 | [solucao-de-problemas.md](solucao-de-problemas.md) | Sintomas comuns e o que verificar |

@@ -8,6 +8,7 @@
     {"key": "wifi_timeout_s",      "fw": "wifiTimeoutS",      "def": 10,   "min": 4,    "max": 30,     "int": true},
     {"key": "mm_per_tip",          "fw": "mmPerTip",          "def": 0.2,  "min": 0.01, "max": 2},
     {"key": "k_wind",              "fw": "kWind",             "def": 0.42, "min": 0.05, "max": 3},
+    {"key": "wind_offset",         "fw": "windOffset",        "def": 0,    "min": 0,    "max": 2},
     {"key": "dir_offset",          "fw": "dirOffset",         "def": 0,    "min": 0,    "max": 359.99},
     {"key": "slow_below_v",        "fw": "slowBelowV",        "def": 3.55, "min": 0,    "max": 4.2},
     {"key": "slow_factor",         "fw": "slowFactor",        "def": 3,    "min": 1,    "max": 12,     "int": true},
@@ -30,11 +31,12 @@
     {"key": "pin_scl",             "fw": "pinScl",  "pin": true, "def": 7, "min": 0, "max": 21, "int": true},
     {"key": "pin_wind",            "fw": "pinWind", "pin": true, "def": 4, "min": 0, "max": 21, "int": true},
     {"key": "pin_rain",            "fw": "pinRain", "pin": true, "def": 3, "min": 0, "max": 21, "int": true, "pinMax": 5},
-    {"key": "pin_vbat",            "fw": "pinVbat", "pin": true, "def": 0, "min": 0, "max": 21, "int": true, "pinMax": 4}
+    {"key": "pin_vbat",            "fw": "pinVbat", "pin": true, "def": 0, "min": 0, "max": 21, "int": true, "pinMax": 4},
+    {"key": "pin_i2c_pwr",         "fw": "pinI2cPwr", "pin": true, "def": 255, "min": 0, "max": 255, "int": true, "optional": true}
   ],
   "pins": {
     "usable": [0, 1, 2, 3, 4, 5, 6, 7, 10, 20, 21],
-    "_": "8 e 9 são de boot, 11 a 17 da flash, 18 e 19 da USB. pinMax: chuva só 0-5 (acorda do deep sleep) e bateria só 0-4 (ADC1)."
+    "_": "8 e 9 são de boot, 11 a 17 da flash, 18 e 19 da USB. pin_i2c_pwr = 255 quer dizer não usado (VCC dos módulos no 3V3). pinMax: chuva só 0-5 (acorda do deep sleep) e bateria só 0-4 (ADC1)."
   },
   "battery_chems": ["li", "lfp", "lipo", "aa"]
 }

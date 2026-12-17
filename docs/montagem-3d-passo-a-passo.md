@@ -26,6 +26,7 @@ Em imagens, na ordem dos passos abaixo:
 1. **Ímã.** O AS5600 só mede um ímã **magnetizado de lado**.
    - Ímã comum (magnetizado na face, o mais fácil de achar): use o arquivo **01** e ponha o ímã **em pé** na fenda da ponta do poste.
    - Ímã diametral: use o arquivo **01b** e ponha o ímã **deitado**.
+   - Para a biruta responder melhor ao vento fraco, use o **01c** (ímã em pé, saia fina de 0,84 mm). Manuseie com cuidado: a saia é fina.
    Cole com uma gota de epóxi e não deixe o ímã girar. A rotação dele não importa: o ajuste do norte no site compensa.
 2. **Placa AS5600.** Com os fios já soldados, assente a placa no bolso do cabeçote, **chip voltado para o rolamento**. Os fios saem pelo canal lateral. Cole bem: em uso a placa fica pendurada.
 3. **Rolamento.** Pressione o 608ZZ no cabeçote até o fundo, empurrando **pela pista externa** (um soquete serve). Ele sobra 0,8 mm para fora.
@@ -47,9 +48,9 @@ Em imagens, na ordem dos passos abaixo:
 1. **Ímãs.** Cole os 3 nos bolsos do piso do rotor (0°, 60° e 120°), **todos com a face marcada para cima**. Um ímã invertido gera pulsos a mais. O quarto bolso, maior, **não** leva ímã.
 2. **Contrapeso.** No bolso maior, cole cerca de 1,3 g de fio de solda enrolado.
 3. **Suporte e sensor.** Cole o suporte 08 no piso do cilindro fixo, num setor **liso entre duas nervuras**, com o lado comprido atravessado ao raio e o centro do sensor a **15 mm do eixo** (fica quase encostado na cúpula central). O chanfro vai para o lado da cúpula. Passe os fios pelo topo.
-4. **Rolamento.** Pressione o 608ZZ no cilindro fixo até o batente; ele fica rente à boca.
+4. **Rolamento.** Antes, **tire a graxa**: solte as duas tampas metálicas com a ponta de um estilete, lave o rolamento em álcool isopropílico, deixe secar e pingue **uma gota de óleo fino** (de máquina de costura). Com a graxa de fábrica o rotor só parte com cerca de 3 m/s; sem ela, com cerca de 1 m/s. Faça o mesmo no rolamento da biruta. Depois pressione o 608 no cilindro fixo até o batente; ele fica rente à boca.
 5. **Rotor.** Encaixe o poste no rolamento. Entre o rotor e o cilindro fixo sobra cerca de 1 mm.
-6. **Copos.** Use os de braço longo (07b) ou os originais (07). Encaixe as três hastes nos rasgos do rotor, **todos com a boca para o mesmo lado**, e cole.
+6. **Copos.** Os copos 07 (Ø50, parede fina). Pese os três antes (diferença de até 0,2 g). Encaixe as hastes nos rasgos do rotor, **todos com a boca para o mesmo lado**, e cole. Não aperte o copo com força: a parede é fina.
 7. **Tampa** no topo do cilindro fixo.
 8. **Balanceamento.** Com o eixo **deitado**, o rotor não deve parar sempre com o mesmo lado para baixo. Ajuste o contrapeso.
 
@@ -77,7 +78,7 @@ No site, ligue **Contar as duas viradas do pluviômetro** e use **0,64 mm** por 
 
 ## Instalação
 
-- Siga o modelo do autor para braços, abrigo e mastro.
+- Disposição, alturas e fixação: [instalação na cerca](instalacao-na-cerca.md). Os suportes de tubo 3/4", o abrigo e a caixa são os do modelo do autor.
 - Tudo **na vertical**, conferido com nível de bolha: eixo inclinado faz a biruta parar de um lado e o pluviômetro medir errado.
 - Biruta e anemômetro acima de obstáculos; pluviômetro longe de beirais e árvores.
 - Depois de fixar a biruta, [ajuste o norte](calibracao.md).

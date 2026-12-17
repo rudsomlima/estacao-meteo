@@ -21,7 +21,8 @@ export function cleanConfig(input: Record<string, unknown>, base: Config): Confi
  * O firmware faz a mesma checagem e ignora um conjunto inválido.
  */
 export function pinProblem(c: Config): string | null {
-  const pins: [string, number][] = [['SDA', c.pin_sda], ['SCL', c.pin_scl], ['vento', c.pin_wind], ['chuva', c.pin_rain], ['bateria', c.pin_vbat]]
+  const all: [string, number][] = [['SDA', c.pin_sda], ['SCL', c.pin_scl], ['vento', c.pin_wind], ['chuva', c.pin_rain], ['bateria', c.pin_vbat], ['alimentação I²C', c.pin_i2c_pwr]]
+  const pins = all.filter(([, p]) => p !== 255)  // 255 = alimentação I²C não usada
   for (const [name, p] of pins) {
     if (!USABLE_PINS.includes(p)) return `GPIO${p} não pode ser usado (${name}): 8 e 9 são de boot, 11 a 17 da flash e 18 e 19 da USB`
   }

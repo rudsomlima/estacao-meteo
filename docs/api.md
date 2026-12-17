@@ -69,7 +69,7 @@ X-Sig:     HMAC-SHA256(sha256hex(chave), "<id>|<nonce>|<corpo>")
 | `vbat` | V | 0 a 5 (0 = sem bateria, placa na USB) |
 | `rssi` | dBm | -120 a 0 |
 
-O servidor carimba cada leitura com `agora - age`. Uma leitura solta (sem `batch`) também é aceita. O lote tem de 1 a 24 leituras. `hum` e `dir` podem faltar (umidade no MS5611, direção sem biruta): vêm ausentes ou `null` e ficam vazias no banco. Os demais campos são obrigatórios; um valor fora da faixa rejeita o lote inteiro com `422`.
+O servidor carimba cada leitura com `agora - age`. Uma leitura solta (sem `batch`) também é aceita. O lote tem de 1 a 24 leituras. `hum` e `dir` podem faltar (umidade no MS5611, direção sem biruta ou com vento abaixo de 0,5 m/s): vêm ausentes ou `null` e ficam vazias no banco. Os demais campos são obrigatórios; um valor fora da faixa rejeita o lote inteiro com `422`.
 
 ### Formato em colunas (firmware 0.5+)
 
@@ -144,10 +144,12 @@ Campos com os limites que o servidor aplica (valores fora da faixa são ajustado
 | `wifi_timeout_s` | 4 a 30 | `charge_interval_min` | 1 a 60 |
 | `mm_per_tip` | 0,01 a 2 | `send_every` | 1 a 12 |
 | `k_wind` | 0,05 a 3 | `continuous_wind` | 0 ou 1 |
-| `rain_both_edges` | 0 ou 1 | | |
+| `rain_both_edges` | 0 ou 1 | `wind_offset` | 0 a 2 (m/s, vento de partida) |
 | `dir_offset` | 0 a 359,99 | `urgent_gust_kmh` | 0 a 200 |
 | `battery_mah` | 100 a 100000 | `bench_min` | 0 a 30 (minutos do modo bancada; 0 desliga) |
 | `battery_chem` | `li`, `lfp`, `lipo`, `aa` | `wifi_tx_save` | 0 ou 1 (reduz a potência do Wi-Fi quando o sinal é bom) |
+
+Os pinos (`pin_*`) seguem as regras de [firmware.md](firmware.md#configuração-remota); `pin_i2c_pwr` é opcional e 255 significa não usado.
 
 ## Login com Google, papéis e donos
 

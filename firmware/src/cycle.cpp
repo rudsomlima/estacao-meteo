@@ -28,8 +28,9 @@ static bool measureAndStore(float vbat, uint16_t windSeconds) {
   // a medição roda do mesmo jeito (pulso e bússola saem da mesma janela) e cada campo vai para a leitura conforme o que existe.
   const WindResult w = (cfg.hasWind || cfg.hasVane) ? windMeasure(windSeconds) : WindResult{};
   const Env e = readEnv(cfg.samples);
-  LOG("T=%.1f H=%.0f P=%.1f | vento %.1f m/s, rajada %.1f, dir %.0f%s (%u pulsos em %u s)\n", e.t, e.h, e.p, w.avg, w.gust,
-      w.dir, w.dirOk ? "" : " (sem biruta)", (unsigned)w.pulses, w.seconds);
+  LOG("T=%.1f H=%.0f P=%.1f | vento %.1f m/s, rajada %.1f, dir %.0f%s, estabilidade %.2f (%u pulsos em %u s)\n", e.t, e.h, e.p,
+      w.avg, w.gust, w.dir, w.dirOk ? "" : (cfg.hasWind && w.avg < CALM_MS ? " (calmo)" : " (sem biruta)"), w.dirSteady,
+      (unsigned)w.pulses, w.seconds);
   if (!e.ok) { rtcSkipped = min<uint8_t>(rtcSkipped + 1, 250); LOG(cfg.envSensor ? "sensor de ambiente nao respondeu: leitura descartada\n" : "sem sensor de ambiente configurado: so o sinal de vida\n"); return false; }
 
   // sem leitura da biruta a direção vai vazia (o site mostra "—"), e não a última conhecida como se fosse nova

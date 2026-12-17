@@ -138,12 +138,12 @@ bool usbHandleLine(const String &line) {
     d["fw"] = FW_VERSION;
     JsonObject c = d["cfg"].to<JsonObject>();
     c["interval_min"] = cfg.intervalMin; c["wind_window_s"] = cfg.windWindowS; c["gust_window_s"] = cfg.gustWindowS;
-    c["samples"] = cfg.samples; c["wifi_timeout_s"] = cfg.wifiTimeoutS; c["mm_per_tip"] = cfg.mmPerTip; c["k_wind"] = cfg.kWind;
+    c["samples"] = cfg.samples; c["wifi_timeout_s"] = cfg.wifiTimeoutS; c["mm_per_tip"] = cfg.mmPerTip; c["k_wind"] = cfg.kWind; c["wind_offset"] = cfg.windOffset;
     c["dir_offset"] = cfg.dirOffset; c["slow_below_v"] = cfg.slowBelowV; c["slow_factor"] = cfg.slowFactor; c["critical_v"] = cfg.criticalV;
     c["charge_above_v"] = cfg.chargeAboveV; c["charge_interval_min"] = cfg.chargeIntervalMin; c["bench_min"] = cfg.benchMin;
     c["send_every"] = cfg.sendEvery; c["continuous_wind"] = cfg.continuousWind; c["urgent_gust_kmh"] = cfg.urgentGustKmh;
     c["wifi_tx_save"] = cfg.wifiTxSave; c["env_sensor"] = cfg.envSensor; c["has_wind"] = cfg.hasWind; c["has_vane"] = cfg.hasVane; c["has_rain"] = cfg.hasRain; c["rain_both_edges"] = cfg.rainBoth; c["pin_sda"] = cfg.pinSda; c["pin_scl"] = cfg.pinScl;
-    c["pin_wind"] = cfg.pinWind; c["pin_rain"] = cfg.pinRain; c["pin_vbat"] = cfg.pinVbat; c["version"] = cfg.version;
+    c["pin_wind"] = cfg.pinWind; c["pin_rain"] = cfg.pinRain; c["pin_vbat"] = cfg.pinVbat; c["pin_i2c_pwr"] = cfg.pinI2cPwr; c["version"] = cfg.version;
     diagFill(d["state"].to<JsonObject>());
     d["vbat"] = batteryVolts();
     d["simvbat"] = simVbat;

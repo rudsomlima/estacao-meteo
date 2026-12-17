@@ -35,7 +35,7 @@ Tudo o que é preciso para montar uma estação: lista de materiais, ligações,
 
 O **DRV5032FA** funciona de 1,65 a 5,5 V, gasta poucos µA, aciona com qualquer polo do ímã e tem saída push-pull (não precisa de pull-up).
 
-Ele olha o campo só cerca de 20 vezes por segundo. Por isso o rotor leva 3 ímãs em arco e braços longos, o que deixa a contagem confiável, pelo cálculo, até algo como 23 m/s (15 m/s no pior caso). Veja [o limite](montagem-3d-sensores-e-fiacao.md#por-que-3-ímãs-e-até-que-vento-mede).
+Ele olha o campo só cerca de 20 vezes por segundo. Por isso o rotor leva 3 ímãs em arco, e com o braço curto do projeto a contagem é confiável, pelo cálculo, até cerca de 14 m/s, ou 50 km/h (9 m/s no pior caso). Veja [o limite](montagem-3d-sensores-e-fiacao.md#por-que-3-ímãs-e-até-que-vento-mede).
 
 ## Pinagem do ESP32-C3
 
@@ -52,9 +52,23 @@ Padrão do projeto (o site muda qualquer um deles na página da estação, em o 
 | Vento | **GPIO4** | OUT do DRV5032 do anemômetro |
 | Chuva | **GPIO3** | OUT do DRV5032 do pluviômetro. Acorda do deep sleep. |
 | Bateria | **GPIO0** (ADC) | Meio do divisor 1 MΩ + 1 MΩ, com 100 nF para o GND |
+| Alimentação I²C (opcional) | não usado; sugerido **GPIO10** | VCC do AS5600, do BME280 e do MS5611, no lugar do 3V3. Veja abaixo. |
 | Portal | GPIO9 (BOOT) | Botão da placa. Depois de ligar, aperte por meio segundo nos primeiros 6 s para abrir o portal Wi-Fi. Não segure BOOT durante o reset: isso coloca o ESP32-C3 no modo de gravação. |
 
 Por que esses pinos: só GPIO0 a GPIO5 acordam o ESP32-C3 do deep sleep, GPIO0 a GPIO4 são ADC1 (a leitura da bateria precisa de um deles), e GPIO2, GPIO8 e GPIO9 são pinos de boot. Os módulos I²C já trazem pull-up de 10 kΩ.
+
+### Alimentação dos sensores pelo GPIO
+
+O AS5600 não tem modo de repouso: ligado no 3V3, ele gasta cerca de 1,5 mA também com a placa em deep sleep, mais que todo o resto ([energia.md](energia.md)). Para cortar esse gasto:
+
+1. Ligue o **VCC** do AS5600, do BME280 e do MS5611 a um GPIO livre (sugerido: **GPIO10**) em vez do 3V3. Os Halls continuam no 3V3: o do pluviômetro precisa acordar a placa.
+2. No assistente da placa, em *Sensores e pinos*, escolha esse GPIO em **Alimentação I²C** (o padrão é *Não usado*).
+
+O firmware liga o pino ao acordar, espera 10 ms e só então inicia o I²C; antes do deep sleep desliga o barramento e prende o pino em nível baixo. Os três módulos juntos pedem menos de 10 mA, dentro do que um GPIO fornece.
+
+- **Todos os módulos do barramento** devem sair desse pino. Um módulo que fique no 3V3 mantém SDA e SCL em nível alto pelos pull-ups dele e alimenta os outros por dentro dos pinos, o que gasta corrente e pode danificar os chips.
+- Confira com um multímetro de µA o consumo em deep sleep depois da mudança ([como medir](energia.md)).
+- Com o pino em *Não usado* nada muda: os módulos ficam no 3V3, como antes.
 
 ### Trocar os pinos
 

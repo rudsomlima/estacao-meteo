@@ -6,7 +6,7 @@
 import numpy as np
 import trimesh
 
-from comum import B, M, T, box, cyl, peca, at
+from comum import B, M, T, box, cyl, peca, perfil, at
 import gerar_pecas as g
 import make_andorinha
 import campo
@@ -29,8 +29,10 @@ def mover(m, x=0, y=0, z=0):
     m = m.copy(); m.apply_translation([x, y, z]); return m
 
 
-def anel608(z0):
-    return B('difference', cyl(11, z0, z0 + 7), cyl(4, z0 - 1, z0 + 8))
+def anel608(z0, c=0.3):
+    """608 com a quebra minima de canto da pista externa (r_s min 0,3 mm): o teto do assento apoia nela."""
+    externo = perfil([(11 - c, z0), (11, z0 + c), (11, z0 + 7 - c), (11 - c, z0 + 7)])
+    return B('difference', externo, cyl(4, z0 - 1, z0 + 8))
 
 
 def soquetes():

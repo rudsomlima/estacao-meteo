@@ -90,6 +90,8 @@ Em outro terminal, `cd web && npm run dev` (o Vite encaminha `/api` para o Worke
 | **Colocar a primeira estação no ar, com telas** | [docs/guia-primeira-estacao.md](docs/guia-primeira-estacao.md) |
 | Publicar na Cloudflare (gratuito para uso pequeno) | [docs/implantacao.md](docs/implantacao.md) |
 | Lista de materiais e ligações | [docs/hardware.md](docs/hardware.md) |
+| Parâmetros dos chips e datasheets | [docs/datasheets.md](docs/datasheets.md) |
+| Instalar os sensores numa cerca | [docs/instalacao-na-cerca.md](docs/instalacao-na-cerca.md) |
 | Gravar o ESP32 e primeiro acesso | [docs/firmware.md](docs/firmware.md) |
 | Calibrar vento, direção e chuva | [docs/calibracao.md](docs/calibracao.md) |
 | Entender o consumo e escolher o modo | [docs/energia.md](docs/energia.md) |

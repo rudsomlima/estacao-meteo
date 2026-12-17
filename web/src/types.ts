@@ -25,6 +25,7 @@ export interface StationConfig {
   wifi_timeout_s: number
   mm_per_tip: number
   k_wind: number
+  wind_offset?: number // m/s somados quando o rotor gira (vento de partida): v = a + k·f
   dir_offset: number
   slow_below_v: number
   slow_factor: number
@@ -46,6 +47,7 @@ export interface StationConfig {
   pin_wind?: number
   pin_rain?: number
   pin_vbat?: number
+  pin_i2c_pwr?: number // VCC dos módulos I²C, desligado no deep sleep
   wifi_tx_save?: number // 1 = a estação reduz sozinha a potência de transmissão do Wi-Fi quando o sinal é bom
   battery_chem: BatteryChem
   battery_mah: number

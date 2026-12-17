@@ -1,13 +1,10 @@
-import { useEffect, useMemo, type ReactNode } from 'react'
-import Analyses from './components/Analyses'
-import AdminPage from './components/AdminPage'
+import { lazy, Suspense, useEffect, useMemo, type ReactNode } from 'react'
 import GlobalSettings from './components/GlobalSettings'
 import StationSettings from './components/StationSettings'
 import { NoReadings } from './components/StationPanel'
 import Hero from './components/Hero'
 import MapPage from './components/MapPage'
 import Navbar from './components/Navbar'
-import BoardAssistant from './board/BoardAssistant'
 import TechCard from './components/TechCard'
 import Trends from './components/Trends'
 import { useLenis } from './hooks/useLenis'
@@ -15,9 +12,21 @@ import { useNetwork, useReadings } from './hooks/useNetwork'
 import { go, useRoute } from './hooks/useRoute'
 import { isOnline } from './lib/derive'
 import { getPrefs } from './lib/prefs'
+import { useIsAdmin } from './lib/session'
+import { usbSupported } from './lib/usb'
 import type { Reading, Station } from './types'
 
 type Net = ReturnType<typeof useNetwork>
+
+// o assistente (e o esptool) só é baixado por quem pode usá-lo: administrador num navegador com Web Serial
+// páginas pouco visitadas (a de administração traz o esptool) vêm em arquivos separados
+const Analyses = lazy(() => import('./components/Analyses'))
+const AdminPage = lazy(() => import('./components/AdminPage'))
+const BoardAssistant = lazy(() => import('./board/BoardAssistant'))
+function BoardGate(props: { stations: Station[]; source: Net['source']; onChanged: () => unknown }) {
+  const admin = useIsAdmin()
+  return admin && usbSupported() ? <Suspense fallback={null}><BoardAssistant {...props} /></Suspense> : null
+}
 
 const REPO_URL = 'https://github.com/rudsomlima/estacao-meteo'
 
@@ -149,7 +158,7 @@ function Routes({ net }: { net: Net }) {
     return (
       <>
         <Navbar mode="admin" title="Administração" source={net.source} status={null} back={{ to: '', label: 'Rede' }} />
-        <main><AdminPage stations={net.stations} source={net.source} /></main>
+        <main><Suspense fallback={null}><AdminPage stations={net.stations} source={net.source} /></Suspense></main>
       </>
     )
   }
@@ -159,7 +168,7 @@ function Routes({ net }: { net: Net }) {
       <>
         <Navbar mode={route.page} title={cfg ? 'Preferências' : 'Análises'} source={net.source} status={null} back={{ to: '', label: 'Rede' }} />
         <main>
-          {cfg ? <GlobalSettings stations={net.stations} source={net.source} /> : <Analyses stations={net.stations} source={net.source} />}
+          {cfg ? <GlobalSettings stations={net.stations} source={net.source} /> : <Suspense fallback={null}><Analyses stations={net.stations} source={net.source} /></Suspense>}
         </main>
       </>
     )
@@ -186,7 +195,7 @@ export default function App() {
   return (
     <>
       <Routes net={net} />
-      <BoardAssistant stations={net.stations} source={net.source} onChanged={net.refresh} />
+      <BoardGate stations={net.stations} source={net.source} onChanged={net.refresh} />
     </>
   )
 }

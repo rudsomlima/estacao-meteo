@@ -83,15 +83,15 @@ Escolhem-se o sensor de ambiente e os GPIOs no **assistente da placa**, com a pl
 | 2 | MS5611 (GY-63) | 0x77 (CSB no GND) ou 0x76; temperatura e pressão, **sem umidade** (o site mostra "—") |
 | 3 | BME280 + MS5611 | BME280 em 0x76 (temperatura e umidade) e MS5611 em 0x77 (pressão) |
 
-Pinos (`pin_sda`, `pin_scl`, `pin_wind`, `pin_rain`, `pin_vbat`), padrão 6, 7, 4, 3, 0. Regras, iguais no site, no servidor e no firmware: sem repetir pino; GPIO0 a 7, 10, 20 e 21 (ficam de fora 8 e 9 de boot, 11 a 17 da flash, 18 e 19 da USB); o da chuva precisa acordar do deep sleep (0 a 5); o da bateria precisa ser ADC1 (0 a 4). O servidor responde 422 a um conjunto inválido, e o firmware ignora um conjunto inválido. Mudar um pino reinicia a placa ao receber a configuração. A fiação tem de estar igual ao configurado.
+Pinos (`pin_sda`, `pin_scl`, `pin_wind`, `pin_rain`, `pin_vbat`), padrão 6, 7, 4, 3, 0. `pin_i2c_pwr` é opcional (255 = não usado, o padrão): o GPIO que alimenta os módulos I²C e é desligado no deep sleep ([hardware.md](hardware.md#alimentação-dos-sensores-pelo-gpio)). Regras, iguais no site, no servidor e no firmware: sem repetir pino; GPIO0 a 7, 10, 20 e 21 (ficam de fora 8 e 9 de boot, 11 a 17 da flash, 18 e 19 da USB); o da chuva precisa acordar do deep sleep (0 a 5); o da bateria precisa ser ADC1 (0 a 4). O servidor responde 422 a um conjunto inválido, e o firmware ignora um conjunto inválido. Mudar um pino reinicia a placa ao receber a configuração. A fiação tem de estar igual ao configurado.
 
 ## Medição
 
 | Grandeza | Como é medida |
 |---|---|
-| **Velocidade média** | `kWind × (pulsos ÷ segundos)`: 1 pulso por volta (3 ímãs em arco). O fator é calibrado no site. |
-| **Rajada** | Maior média de `gust_window_s` segundos (padrão 3 s) dentro do período. |
-| **Direção** | AS5600 amostrado 4 vezes por segundo (janelas curtas) ou 1 vez por segundo (longas). **Média vetorial** de vetores unitários, para que 350° e 10° deem 0°, e não 180°. É a direção **de onde o vento vem**. |
+| **Velocidade média** | `wind_offset + k_wind × voltas/s`, com as voltas/s tiradas do tempo entre o primeiro e o último pulso (se cobrem menos de meia janela, pulsos ÷ segundos). 1 pulso por volta (3 ímãs em arco); rotor parado marca 0. |
+| **Rajada** | Maior número de voltas por segundo numa janela de `gust_window_s` segundos (padrão 3 s), medido pelo tempo entre pulsos, para sair contínua em vez de em degraus. |
+| **Direção** | AS5600 amostrado 4 vezes por segundo (janelas curtas) ou 1 vez por segundo (longas). **Média vetorial** de vetores unitários, para que 350° e 10° deem 0°, e não 180°; cada leitura pesa o vento daquele instante. Com anemômetro e vento abaixo de 0,5 m/s, a direção não é informada. É a direção **de onde o vento vem**. |
 | **Temperatura, umidade, pressão** | BME280 em modo forçado, média de `samples` leituras. |
 | **Chuva** | Basculadas × `mm_per_tip`. A placa acompanha o nível do pino e acorda na mudança; com `rain_both_edges`, cada mudança é uma basculada. |
 | **Bateria** | ADC com média de 16 leituras, vezes `VBAT_DIV`. |
@@ -113,7 +113,8 @@ O ESP32 manda a versão da configuração que tem (`cfg`). Se o servidor tiver u
 | `wifi_timeout_s` | 10 | Tempo máximo para conectar. |
 | `mm_per_tip` | 0,2 | Chuva por basculada (0,64 no pluviômetro do projeto). |
 | `rain_both_edges` | 0 | 1 = conta as duas mudanças do sinal (pluviômetro do projeto). |
-| `k_wind` | 0,42 | m/s por volta/s do anemômetro. |
+| `k_wind` | 0,42 | m/s por volta/s do anemômetro (1,4 com os copos do projeto). |
+| `wind_offset` | 0 | Vento de partida, somado quando o rotor gira: v = `wind_offset` + `k_wind` × voltas/s. |
 | `dir_offset` | 0 | Graus lidos com a biruta apontando para o norte. |
 | `slow_below_v` / `slow_factor` | 3,55 V / 3 | Economia com bateria baixa. |
 | `critical_v` | 3,20 V | Hibernação. |
@@ -214,7 +215,7 @@ Se a direção girar ao contrário, troque `DIR_SIGN` para `-1` em [config.h](..
 | [`uplink.cpp`](../firmware/src/uplink.cpp) | Decide se é hora de enviar, abre o portal ou conecta, envia e confirma a configuração. |
 | [`state.cpp`](../firmware/src/state.cpp) | O estado do ciclo na memória RTC (sobrevive ao deep sleep). |
 | [`diag.cpp`](../firmware/src/diag.cpp) | Estado do ciclo para os comandos USB `diag` e `body`. |
-| [`wind.cpp`](../firmware/src/wind.cpp) | Contagem de pulsos em light sleep, rajada, direção vetorial, chuva. |
+| [`wind.cpp`](../firmware/src/wind.cpp) | Pulsos em light sleep, vento e rajada pelo tempo entre pulsos, direção vetorial ponderada pelo vento (sem direção abaixo de 0,5 m/s), chuva. |
 | [`sensors.cpp`](../firmware/src/sensors.cpp) | BME280, MS5611, AS5600, bateria, ângulo do norte pela serial. |
 | [`net.cpp`](../firmware/src/net.cpp) | Wi-Fi rápido, portal cativo, envio do lote em colunas, HTTPS validado com as raízes de `roots.h`. |
 | [`auth.cpp`](../firmware/src/auth.cpp) | HMAC-SHA256 (mbedtls) dos pedidos e conferência da resposta do servidor. |

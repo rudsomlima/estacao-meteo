@@ -69,8 +69,9 @@ void setup() {
     pushEvent(EV_BOOT, (int32_t)reason, (int32_t)rtcBootCount, coldBoot ? "power-on" : "timer");
   }
 
+  i2cPower(true);  // liga os módulos I²C antes do barramento
   Wire.begin(PIN_SDA, PIN_SCL);
-  Wire.setClock(100000);
+  Wire.setClock(400000);  // os três sensores aceitam o modo rápido: menos tempo acordada
   if (coldBoot) {
     // BOOT é o GPIO9: segurá-lo ao ligar coloca o ESP32-C3 em modo de gravação. Por isso o portal se abre apertando o botão
     // DEPOIS que a placa liga, numa janela de 6 s (meio segundo apertado basta).

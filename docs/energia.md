@@ -16,7 +16,7 @@ A bateria dura muito mais ou muito menos conforme **como** a estação mede e en
 
 **Entre as fases do ESP32, o Wi-Fi domina.** Por isso a estação envia **em lote**: mede a cada 10 min, guarda na memória e conecta só a cada N leituras. O firmware já reconecta rápido (canal, BSSID e IP guardados na RTC, sem varredura nem DHCP).
 
-**A biruta pesa mais que tudo isso.** O AS5600 fica alimentado o tempo todo e gasta cerca de **1,5 mA** (modo de baixo consumo LPM3, que o firmware liga na primeira medição), cerca de 900 mA·s por intervalo de 10 min. Para recuperar a autonomia é preciso cortar a alimentação dele entre as medições, com um transistor comandado por um GPIO (ainda não implementado).
+**A biruta pesa mais que tudo isso.** O AS5600 fica alimentado o tempo todo e gasta cerca de **1,5 mA** (modo de baixo consumo LPM3, que o firmware liga na primeira medição), cerca de 900 mA·s por intervalo de 10 min. Para recuperar a autonomia, alimente os módulos I²C por um GPIO (`pin_i2c_pwr`, veja [hardware.md](hardware.md#alimentação-dos-sensores-pelo-gpio)): o firmware os liga ao acordar e os desliga no deep sleep. No perfil padrão o consumo cai de cerca de 1,70 para **cerca de 0,22 mA**.
 
 ## Os dois modos de vento
 
@@ -45,6 +45,8 @@ Fica em light sleep o ciclo inteiro, conta cada pulso e, no fim do intervalo, en
 | Contínuo, envio a cada 3 leituras | ≈ 1,91 mA, ~52 dias | ≈ 0,41 mA, ~244 dias |
 | Contínuo, envio a cada leitura | ≈ 2,23 mA, ~45 dias | ≈ 0,73 mA, ~137 dias |
 
+Com a alimentação I²C cortada no deep sleep (`pin_i2c_pwr`), o modo janela com biruta fica em **≈ 0,22 mA (~450 dias)** enviando a cada 3 leituras e **≈ 0,55 mA (~180 dias)** enviando a cada leitura. No modo contínuo a placa não entra em deep sleep, e o AS5600 fica ligado de qualquer jeito.
+
 Calculado com 80% da capacidade nominal. Nos perfis de menor consumo a **autodescarga da bateria** (algo como 2% ao mês) e o frio passam a pesar mais que o chip, e o painel solar vale a pena. O site calcula a autonomia ao vivo conforme você mexe na configuração (página *Configurações* da estação).
 
 ## Botões de economia no site
@@ -67,7 +69,7 @@ Uma atualização de firmware pelo ar baixa até 1,6 MB com o Wi-Fi ligado: cont
 ## O que mais gasta sem você perceber
 
 - **Placa de desenvolvimento:** LED e regulador podem consumir centenas de µA o tempo todo.
-- **AS5600:** 1,5 mA o tempo todo (6,5 mA se não estivesse em LPM3), mais o LED da plaquinha, se houver.
+- **AS5600:** 1,5 mA o tempo todo (6,5 mA se não estivesse em LPM3), mais o LED da plaquinha, se houver. Use `pin_i2c_pwr` para desligá-lo no deep sleep.
 - **Divisor da bateria de 10 kΩ:** 200 µA. Use 1 MΩ.
 - **Pull-up baixo na saída do DRV5032:** não precisa; se usar, 1 MΩ.
 - **Cabo USB num computador:** a placa não dorme enquanto ele estiver ali (para a porta continuar disponível). Em campo, sem cabo ou só com carregador, ela segue o ciclo de baixo consumo.

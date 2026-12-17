@@ -8,12 +8,13 @@ Scripts que adaptam dois modelos do MakerWorld para AS5600 e DRV5032FA, com ím�
 
 ## Uso
 
-1. Baixe o `.3mf` dos dois modelos e salve em `origem/`.
+1. Baixe o `.3mf` dos dois modelos no MakerWorld (é preciso entrar com uma conta) e salve os dois numa pasta `origem/` que você cria aqui. O nome dos arquivos não importa: o script acha as peças pelo nome delas dentro do `.3mf`.
 2. Rode:
 
 ```bash
 pip install -r requirements.txt
 python fonte/gerar_pecas.py     # cria imprimir/
+python fonte/placas_bambu.py A1 # placas para Bambu Lab em imprimir/bambu/ (A1, P1P, P1S ou X1C)
 python fonte/conferir.py        # interferências, encaixes e campo dos ímãs
 python fonte/figuras.py
 python fonte/figuras_detalhes.py  # refaz docs/img/montagem/ (opcional)
@@ -27,7 +28,10 @@ python fonte/figuras_detalhes.py  # refaz docs/img/montagem/ (opcional)
 |---|---|---|
 | `fonte/` | Os scripts | Sim |
 | `origem/` | Os `.3mf` que você baixou | Não |
-| `imprimir/` | As peças geradas | Não |
+| `imprimir/` | As peças geradas (12 STL) | Não |
+| `antigos/` | Versões anteriores (GY-273, Hall A3144), só na máquina do autor | Não |
+
+O GitHub não traz `origem/` nem `imprimir/`: as duas são ignoradas pelo `.gitignore` (`*.3mf`, `*.stl`), por causa das licenças dos modelos.
 
 ## Scripts
 
@@ -41,3 +45,6 @@ python fonte/figuras_detalhes.py  # refaz docs/img/montagem/ (opcional)
 | `conferir.py` | Conferência das montagens |
 | `figuras.py` | Vistas montadas, explodidas, cortes e diagramas |
 | `figuras_detalhes.py` | Fichas das peças, passo a passo em imagens e detalhes de encaixe |
+| `placas_bambu.py` | Placas de impressão para Bambu Lab em `imprimir/bambu/` ([configurações](../docs/montagem-3d-impressao.md#placas-prontas-para-bambu-lab)) |
+| `bambu_projeto.py` | Usado por `placas_bambu.py`: com o Bambu Studio instalado, grava impressora, filamento, processo e ajustes por peça em cada placa |
+| `figura_instalacao.py` | Desenho da instalação numa cerca de madeira ([guia](../docs/instalacao-na-cerca.md)) |

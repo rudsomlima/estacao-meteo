@@ -38,6 +38,7 @@ export const GROUPS = {
   calibracao: [
     F('mm_per_tip', 'Chuva por basculada do tanque', 'Calibre despejando um volume conhecido.', 0.01, 2, 0.01, 'mm', 2),
     F('k_wind', 'Fator do anemômetro', 'm/s por volta/s do rotor (1 pulso por volta). Calibre com um anemômetro de referência.', 0.05, 3, 0.01, 'm/s', 2),
+    F('wind_offset', 'Vento de partida', 'Somado à velocidade quando o rotor gira: v = partida + fator × voltas/s. Vem da calibração; 0 desliga.', 0, 2, 0.05, 'm/s', 2),
     F('dir_offset', 'Ajuste do norte da biruta', 'Graus lidos quando a biruta aponta para o norte (o modo bancada mostra o valor).', 0, 359, 1, '°'),
   ],
   bancada: [
@@ -111,7 +112,7 @@ export function ConfigSection({ section, station, source, onChange }: { section:
                 <span className="ml-2 text-xs text-ink-3">firmware {station.fw_version ?? '—'}</span>
               </div>
               <p className="text-sm text-ink-2">
-                Sensores e pinos mudam com a placa no cabo USB, no assistente da placa: plugue a placa, abra o assistente e escolha <b>Sensores e pinos</b>. Ele salva no servidor e aplica na placa. Hoje: {sensor.label.toLowerCase()}, GPIO {pinValue(cfg, 'pin_sda')}/{pinValue(cfg, 'pin_scl')} (I²C), {pinValue(cfg, 'pin_wind')} (vento), {pinValue(cfg, 'pin_rain')} (chuva), {pinValue(cfg, 'pin_vbat')} (bateria).
+                Sensores e pinos mudam com a placa no cabo USB, no assistente da placa: plugue a placa, abra o assistente e escolha <b>Sensores e pinos</b>. Ele salva no servidor e aplica na placa. Hoje: {sensor.label.toLowerCase()}, GPIO {pinValue(cfg, 'pin_sda')}/{pinValue(cfg, 'pin_scl')} (I²C), {pinValue(cfg, 'pin_wind')} (vento), {pinValue(cfg, 'pin_rain')} (chuva), {pinValue(cfg, 'pin_vbat')} (bateria), {pinValue(cfg, 'pin_i2c_pwr') === 255 ? 'sem corte da alimentação I²C' : `${pinValue(cfg, 'pin_i2c_pwr')} (alimentação I²C)`}.
               </p>
               {admin && <button type="button" onClick={requestUsb} className="w-fit rounded-lg border border-line px-3 py-1.5 text-xs hover:bg-card-hover">Abrir o assistente da placa</button>}
             </Group>
