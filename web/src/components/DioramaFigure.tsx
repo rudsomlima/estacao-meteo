@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { dayOffsetMinutes } from '../lib/daily'
+import { getPrefs } from '../lib/prefs'
 import { beaufort, compass16, dayStats, dewPoint, feelsLike } from '../lib/derive'
 import type { Reading, Station } from '../types'
 import { buildLive } from './live'
@@ -35,7 +37,7 @@ export default function DioramaFigure({ station, readings }: { station: Station;
   const L = buildLive(station, readings)
   const f = L.f
   const now = readings[readings.length - 1]
-  const day = dayStats(readings)
+  const day = dayStats(readings, dayOffsetMinutes(getPrefs().day))
   const bf = beaufort(now.wind)
   const dew = dewPoint(now.temp, now.hum)
   const feels = feelsLike(now.temp, now.hum, now.wind)

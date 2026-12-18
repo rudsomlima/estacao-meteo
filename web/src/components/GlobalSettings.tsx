@@ -47,6 +47,7 @@ export default function GlobalSettings({ stations, source }: { stations: Station
             <Choice label="Temperatura" name="temp" value={p.temp} options={[['c', '°C'], ['f', '°F']]} />
             <Choice label="Chuva" name="rain" value={p.rain} options={[['mm', 'mm'], ['in', 'polegadas']]} />
             <Choice label="Pressão" name="pres" value={p.pres} options={[['hpa', 'hPa'], ['inhg', 'inHg'], ['mmhg', 'mmHg']]} />
+            <Choice label="Início do dia (chuva, mínima e máxima)" name="day" value={p.day} options={[['local', 'Meia-noite'], ['met', '12 UTC (INMET)']]} />
             <Choice label="Mapa de fundo" name="basemap" value={p.basemap} options={[['dark', 'Escuro'], ['streets', 'Ruas'], ['satellite', 'Satélite'], ['terrain', 'Relevo']]} />
             <div role="group" aria-label="Camadas do mapa" className="grid gap-1.5 sm:col-span-2">
               <span className="text-sm text-ink-2">Camadas ligadas ao abrir o mapa (pode ligar várias)</span>

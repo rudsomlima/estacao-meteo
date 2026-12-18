@@ -22,9 +22,11 @@ export interface Prefs {
   updates: 'live' | 'poll'
   /** segundos entre consultas: de segurança no tempo real (0 desliga) ou o intervalo da consulta periódica (mínimo 5) */
   pollS: number
+  /** onde começa o dia da chuva e dos extremos: meia-noite local (dia civil) ou 12 UTC (convenção do INMET e da OMM) */
+  day: 'local' | 'met'
 }
 
-export const DEFAULT_PREFS: Prefs = { wind: 'kmh', temp: 'c', rain: 'mm', pres: 'hpa', favorites: [], layers: ['wind'], basemap: 'dark', openMain: false, updates: 'live', pollS: 60 }
+export const DEFAULT_PREFS: Prefs = { wind: 'kmh', temp: 'c', rain: 'mm', pres: 'hpa', favorites: [], layers: ['wind'], basemap: 'dark', openMain: false, updates: 'live', pollS: 60, day: 'local' }
 
 const KEY = 'meteo.prefs'
 const EVENT = 'meteo:prefs'
@@ -54,6 +56,7 @@ export function sanitize(input: unknown): Prefs {
     basemap: pick(o.basemap, ['dark', 'streets', 'satellite', 'terrain'], DEFAULT_PREFS.basemap),
     openMain: o.openMain === true,
     updates: pick(o.updates, ['live', 'poll'], DEFAULT_PREFS.updates),
+    day: pick(o.day, ['local', 'met'], DEFAULT_PREFS.day),
     pollS: typeof o.pollS === 'number' && Number.isFinite(o.pollS) ? Math.min(3600, Math.max(0, Math.round(o.pollS))) : DEFAULT_PREFS.pollS,
   }
 }

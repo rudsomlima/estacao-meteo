@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { Reading } from '../types'
 import { batteryPct } from './battery'
-import { beaufort, compass16, dewPoint, feelsLike, pressureTendency, seaLevelPressure, trend, windRose } from './derive'
+import { beaufort, compass16, dayStats, dewPoint, feelsLike, pressureTendency, seaLevelPressure, trend, windRose } from './derive'
+import { dayOffsetMinutes, dayStart } from './daily'
 import { pinProblem } from './pins'
 import { SCHEMA_DEFAULTS } from './schema'
 import { makeFmt } from './units'
@@ -74,5 +75,27 @@ describe('bateria, pinos e unidades', () => {
     expect(f.temp(Number.NaN)).toBe('—°C')
     expect(f.wind(10)).toBe('36 km/h')
     expect(f.pres(Number.NaN)).toBe('— hPa')
+  })
+})
+
+describe('início do dia', () => {
+  const T = Date.UTC(2026, 11, 18, 14, 30) / 1000 // 18/12, 14h30 UTC = 11h30 em Brasília
+  it('meia-noite em Brasília (UTC−3)', () => {
+    expect(dayStart(T, -180)).toBe(Date.UTC(2026, 11, 18, 3) / 1000)
+  })
+  it('12 UTC: depois das 12 UTC o dia começou hoje, antes, ontem', () => {
+    expect(dayOffsetMinutes('met')).toBe(720)
+    expect(dayStart(T, 720)).toBe(Date.UTC(2026, 11, 18, 12) / 1000)
+    expect(dayStart(T - 4 * 3600, 720)).toBe(Date.UTC(2026, 11, 17, 12) / 1000)
+  })
+  it('chuva do dia soma só o que veio depois do início', () => {
+    const base = { temp: 20, hum: 50, pres: 1010, wind: 1, gust: 2, dir: 0, vbat: 4, rssi: -60 }
+    const rs: Reading[] = [
+      { ...base, ts: Date.UTC(2026, 11, 18, 11, 50) / 1000, rain: 5 },
+      { ...base, ts: Date.UTC(2026, 11, 18, 12, 10) / 1000, rain: 1 },
+      { ...base, ts: T, rain: 0.5 },
+    ]
+    expect(dayStats(rs, 720).rainDay).toBeCloseTo(1.5)
+    expect(dayStats(rs, -180).rainDay).toBeCloseTo(6.5)
   })
 })

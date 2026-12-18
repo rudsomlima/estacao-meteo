@@ -2,7 +2,8 @@ import { subscribeRefresh, type LiveInfo } from '../lib/refresh'
 import { pushConfigToUsb } from '../lib/usb'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ApiError, createStation, deleteStation, fetchDaily, fetchEvents, fetchFirmware, fetchReadings, fetchReadingsSince, fetchStations, fixNulls, rotateKey, store, updateStation, type StationEdit } from '../lib/api'
-import { aggregateDaily, localTzMinutes } from '../lib/daily'
+import { aggregateDaily, dayOffsetMinutes } from '../lib/daily'
+import { usePrefs } from '../lib/prefs'
 import { demoHistory, demoNetwork, demoNext } from '../lib/demo'
 import type { DailyRow, FirmwareInfo, Reading, Source, Station, StationEvent } from '../types'
 
@@ -225,6 +226,7 @@ export function useMultiReadings(ids: string[], source: Source, hours: number) {
 
 /** Um resumo por dia (para o calendário e o resumo do mês). */
 export function useDaily(id: string | null, source: Source, days = 365) {
+  const dayMode = usePrefs().day
   const [rows, setRows] = useState<DailyRow[]>([])
   const [loading, setLoading] = useState(false)
 
@@ -232,11 +234,11 @@ export function useDaily(id: string | null, source: Source, days = 365) {
     if (!id) { setRows([]); return }
     let alive = true
     setLoading(true)
-    const tz = localTzMinutes()
+    const tz = dayOffsetMinutes(dayMode)
     const run = source === 'api' ? fetchDaily(id, days, tz) : Promise.resolve(aggregateDaily(demoHistory(id, days * 24), tz))
     run.then((r) => { if (alive) setRows(r) }).catch(() => { if (alive) setRows([]) }).finally(() => { if (alive) setLoading(false) })
     return () => { alive = false }
-  }, [id, source, days])
+  }, [id, source, days, dayMode])
 
   return { rows, loading }
 }

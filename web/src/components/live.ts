@@ -1,6 +1,7 @@
 // Dados ao vivo das figuras da estação (animada, foto e diorama) e os pontos de legenda de cada medidor.
 import { CHEMS, batteryPct } from '../lib/battery'
 import { compass16, dayStats, dewPoint, kmh, trend } from '../lib/derive'
+import { dayOffsetMinutes } from '../lib/daily'
 import { getPrefs } from '../lib/prefs'
 import { makeFmt, type Fmt } from '../lib/units'
 import type { Reading, Station } from '../types'
@@ -32,7 +33,7 @@ export const CO = [
 /** Os dados ao vivo que as duas versões da figura (animada e foto) mostram. */
 export function buildLive(station: Station, readings: Reading[]): Live {
   const now = readings[readings.length - 1]
-  const st = dayStats(readings)
+  const st = dayStats(readings, dayOffsetMinutes(getPrefs().day))
   return {
     ws: kmh(now.wind), gust: kmh(now.gust), wd: now.dir, rain: st.rainHour, temp: now.temp, hum: now.hum, pres: now.pres,
     pct: batteryPct(now.vbat, station.config.battery_chem), vbat: now.vbat, chem: station.config.battery_chem, mah: station.config.battery_mah,

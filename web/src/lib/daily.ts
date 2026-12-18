@@ -24,3 +24,12 @@ export function aggregateDaily(readings: Reading[], tzMinutes: number): DailyRow
 }
 
 export const localTzMinutes = () => -new Date().getTimezoneOffset()
+
+/**
+ * Deslocamento, em minutos a leste de UTC, que define onde o dia começa. "local" é a meia-noite do navegador. "met" é 12 UTC:
+ * o dia D vai de 12 UTC de D−1 a 12 UTC de D, como o INMET soma a chuva diária (9 h em Brasília).
+ */
+export const dayOffsetMinutes = (mode: 'local' | 'met') => (mode === 'met' ? 720 : localTzMinutes())
+
+/** Início (em segundos Unix) do dia que contém ts, com o deslocamento dado. */
+export const dayStart = (ts: number, offsetMin: number) => Math.floor((ts + offsetMin * 60) / 86400) * 86400 - offsetMin * 60

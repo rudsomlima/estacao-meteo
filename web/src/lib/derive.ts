@@ -1,5 +1,6 @@
 import { serverNow } from './clock'
 import type { Reading } from '../types'
+import { dayStart, localTzMinutes } from './daily'
 
 const DIRS = ['N', 'NNE', 'NE', 'ENE', 'L', 'ESE', 'SE', 'SSE', 'S', 'SSO', 'SO', 'OSO', 'O', 'ONO', 'NO', 'NNO']
 /** Rumo em 16 pontos; "—" quando não há direção (estação sem biruta). */
@@ -78,11 +79,10 @@ export interface DayStats {
 const finite = (a: number[]) => a.filter((v) => Number.isFinite(v))
 const sum = (a: number[]) => a.reduce((s, v) => s + v, 0)
 /** Sensor desligado (vento, rajada, chuva) manda NaN (veja fixNulls em lib/api.ts): soma e média ignoram, sem virar NaN. */
-export function dayStats(readings: Reading[]): DayStats {
+export function dayStats(readings: Reading[], offsetMin = localTzMinutes()): DayStats {
   const now = readings[readings.length - 1]
-  const mid = new Date(now.ts * 1000)
-  mid.setHours(0, 0, 0, 0)
-  const today = readings.filter((r) => r.ts >= mid.getTime() / 1000)
+  const start = dayStart(now.ts, offsetMin)
+  const today = readings.filter((r) => r.ts >= start)
   const set = today.length ? today : [now]
   const hour = readings.filter((r) => r.ts > now.ts - 3600)
   const gusts = finite(set.map((r) => r.gust)), winds = finite(set.map((r) => r.wind))

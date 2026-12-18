@@ -60,7 +60,7 @@ Ao abrir, o mapa vai para a **sua localização** (o navegador pede permissão; 
 
 Os botões do topo (**Vento, Temperatura, Pressão, Chuva 24 h, Bateria, Sinal Wi-Fi, Última vez visto**) podem ser ligados **todos ao mesmo tempo**: cada estação mostra uma linha por camada ligada. Estação sem sensor de pressão mostra "—".
 
-As camadas que abrem ligadas, as unidades (km/h, °C, hPa…) e o mapa de fundo padrão se escolhem em **Preferências**:
+As camadas que abrem ligadas, as unidades (km/h, °C, hPa…) o mapa de fundo padrão e o início do dia da chuva (meia-noite ou 12 UTC, como o INMET) se escolhem em **Preferências**:
 
 ![Preferências do site](img/guia/15-ajustes-do-site.png)
 

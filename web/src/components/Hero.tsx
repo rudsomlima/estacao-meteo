@@ -2,6 +2,8 @@ import { Battery, Droplets, Gauge, MapPin, Thermometer, Waves, Wind } from 'luci
 import { motion } from 'motion/react'
 import { useMemo } from 'react'
 import { batteryPct, CHEMS } from '../lib/battery'
+import { dayOffsetMinutes } from '../lib/daily'
+import { usePrefs } from '../lib/prefs'
 import { beaufort, compass16, dayStats, dewPoint, feelsLike, pressureTendency, seaLevelPressure, trend } from '../lib/derive'
 import { currentCondition } from '../lib/outlook'
 import { useScene } from '../lib/scene'
@@ -29,7 +31,8 @@ export default function Hero({ readings, station }: { readings: Reading[]; stati
   const scene = useScene()
   const f = useFmt()
   const now = readings[readings.length - 1]
-  const day = useMemo(() => dayStats(readings), [readings])
+  const dayMode = usePrefs().day
+  const day = useMemo(() => dayStats(readings, dayOffsetMinutes(dayMode)), [readings, dayMode])
   // a config pode dizer que o sensor existe, mas a leitura em si pode faltar (estação antiga, config desatualizada):
   // sem isso bastasse, "NaN km/h" apareceria em vez de simplesmente esconder o que não há de verdade.
   const hasWind = (config.has_wind ?? 1) === 1 && Number.isFinite(now.wind)
@@ -79,7 +82,7 @@ export default function Hero({ readings, station }: { readings: Reading[]; stati
             : 'sensor sem pressão'} />
         {hasWind && <Tile icon={Wind} label="Rajada" value={f.wind(now.gust)} sub={`máx hoje ${f.windV(day.gustMax)}`} />}
         {hasWind && <Tile icon={Waves} label="Beaufort" value={`${bf.n}`} sub={bf.name} />}
-        {hasRain && <Tile icon={Droplets} label="Chuva hoje" value={f.rain(day.rainDay)} sub={`${f.rain(day.rainHour)} na última hora`} />}
+        {hasRain && <Tile icon={Droplets} label={dayMode === 'met' ? 'Chuva do dia' : 'Chuva hoje'} value={f.rain(day.rainDay)} sub={`${f.rain(day.rainHour)} na última hora${dayMode === 'met' ? ' · dia desde 12 UTC' : ''}`} />}
         <Tile icon={Battery} label="Bateria" value={`${now.vbat.toFixed(2)} V`} sub={`${pct}% · ${CHEMS[config.battery_chem].label}`} />
         {hasWind && <Tile icon={Wind} label="Média hoje" value={f.wind(day.windAvg)} sub="vento" />}
       </div>

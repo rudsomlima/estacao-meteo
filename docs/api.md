@@ -115,7 +115,7 @@ Para gastar menos rádio, o firmware 0.5 em diante manda o lote **em colunas**: 
 | `GET /api/stations` | pública | Lista com a última leitura e o resumo de 24 h (`day`). Inclui `cfg_applied`, `last_seen` e `fw_version`. |
 | `GET /api/stations/:id` | pública | Uma estação, com a configuração. |
 | `GET /api/stations/:id/readings?hours=24` | pública | Leituras em ordem de tempo (1 a 720 horas). Até 48 h, leitura a leitura; acima disso, as últimas 24 h leitura a leitura e o resto em médias por hora (marcadas com `"agg":"h"`). `?since=<unix>` devolve só as leituras depois desse instante (até 2000). `&res=raw` força leitura a leitura (exportação, até 30 dias). |
-| `GET /api/stations/:id/daily?days=30&tz=-180` | pública | Um resumo por dia (mín, máx, média, chuva, rajada, pressão), calculado do resumo por hora. `tz` é o fuso em minutos (fusos de meia hora caem na hora cheia). Até 730 dias. |
+| `GET /api/stations/:id/daily?days=30&tz=-180` | pública | Um resumo por dia (mín, máx, média, chuva, rajada, pressão), calculado do resumo por hora. `tz` é o fuso em minutos (fusos de meia hora caem na hora cheia). Com `tz=720` o dia D vai de 12 UTC de D−1 a 12 UTC de D, a convenção do INMET para a chuva diária; o site usa isso quando a preferência **Início do dia** está em 12 UTC. Até 730 dias. |
 | `GET /api/stations/:id/events?limit=50` | pública | Eventos do firmware (reinícios, atualizações, modo bancada). |
 | `GET /api/stations/:id/firmware` | pública | Firmware publicado e instalado. |
 | `GET /api/layout` | pública | Ordem dos cartões de gráfico e cenário do topo da página da estação: `{ "order": ["temp","hum","wind","pres","rain","windrose"], "scene": "animada" }`. `scene` é `animada`, `foto` ou `diorama`. |
