@@ -191,6 +191,23 @@ export class Link {
     } finally { this.busy = false }
   }
 
+  /**
+   * Abre o modo calibração na hora (a placa conecta ao Wi-Fi conhecido, ou cria a rede EstacaoCalib-XXXX) e devolve o
+   * endereço da página. Firmware antigo responde "comando": é preciso atualizá-lo.
+   */
+  async bench(): Promise<{ ok: boolean; ip?: string; host?: string; ap?: string; minutes?: number; error?: string }> {
+    this.busy = true
+    try {
+      await this.send({ cmd: 'bench' })
+      const r = await this.next(40000, (o) => o.bench === true || 'error' in o) // conectar ao Wi-Fi leva alguns segundos
+      if (!r) return { ok: false, error: 'a placa não respondeu' }
+      if (r.ok !== true) return { ok: false, error: r.error === 'comando' ? 'o firmware da placa é antigo e não tem o modo calibração pelo cabo (atualize o firmware)' : String(r.error ?? 'recusado') }
+      return { ok: true, ip: typeof r.ip === 'string' ? r.ip : undefined, host: typeof r.host === 'string' ? r.host : undefined, ap: typeof r.ap === 'string' ? r.ap : undefined, minutes: Number(r.minutes) }
+    } catch {
+      return { ok: false, error: 'falha ao escrever na porta' }
+    } finally { this.busy = false }
+  }
+
   async provision(p: Provision): Promise<{ ok: boolean; error?: string }> {
     this.busy = true
     try {

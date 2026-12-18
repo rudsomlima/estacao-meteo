@@ -14,7 +14,8 @@
  *   {"cmd":"simvbat","v":3.4}                          -> simula a tensão da bateria (v<0 desliga); só para testes pela USB
  *   {"cmd":"nettest","url":"https://..."}             -> conecta ao Wi-Fi e faz um GET validando o HTTPS (diagnóstico; sem dados da estação)
  *   {"cmd":"portal"}                                  -> abre o portal Wi-Fi como se o BOOT estivesse apertado (3 min)
- *   {"cmd":"restart"}                                -> reinicia
+ *   {"cmd":"bench"}                                   -> abre o modo calibração na hora (Wi-Fi conhecido ou rede EstacaoCalib-XXXX); responde com o endereço antes de abrir
+ *   {"cmd":"restart"}                              -> reinicia
  * As respostas também são uma linha JSON.
  *
  * A porta só é aberta quando há um computador do outro lado do cabo. Em campo (bateria, painel solar ou carregador sem
@@ -28,6 +29,8 @@ void usbOpen();
 /** Atende uma linha JSON pendente, se houver. Devolve true se atendeu. */
 bool usbPoll();
 bool usbHandleLine(const String &line);
+/** Abre o modo calibração na hora (Wi-Fi conhecido ou rede EstacaoCalib-XXXX) e só volta quando ele termina. */
+void usbBench();
 /** O site mandou uma configuração pela USB: o próximo ciclo começa já e envia, para o servidor saber que foi aplicada. */
 extern volatile bool usbSendNow;
 /** Preenche o estado do ciclo (memória RTC) para o comando "diag". Definida em main.cpp. */

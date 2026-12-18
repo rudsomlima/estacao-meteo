@@ -282,7 +282,9 @@ bool benchRun(uint8_t minutes) {
   vaneOk = vaneStart();
   rainAttach();
   rainBase = rtcRainTips;
-  if (cfg.hasWind) attachInterrupt(digitalPinToInterrupt(PIN_WIND), isrBenchWind, FALLING);
+  // modo teste: todos os sensores valem, estejam ou não ligados na configuração (a página serve justamente para descobrir o que responde)
+  if (PIN_WIND != PIN_NONE) attachInterrupt(digitalPinToInterrupt(PIN_WIND), isrBenchWind, FALLING);
+  const uint8_t savedEnv = cfg.envSensor;  // só na memória: o sensor de ambiente é procurado sozinho e a configuração volta ao fim
   benchWind = 0;
   benchLastUs = 0;
   endNow = wantPortal = false;
@@ -342,6 +344,9 @@ bool benchRun(uint8_t minutes) {
     }
     if (now - lastSlow >= 2000) {
       lastSlow = now;
+      if (cfg.envSensor == 0) {  // sem sensor de ambiente na configuração: tenta o BME280 e depois o MS5611
+        for (uint8_t m = 1; m <= 2 && !liveEnvOk; m++) { cfg.envSensor = m; if (readEnv(1).ok) liveEnvOk = true; else cfg.envSensor = 0; }
+      }
       const Env e = readEnv(1);
       liveEnvOk = e.ok;
       if (e.ok) { liveTemp = e.t; liveHum = isnan(e.h) ? -1 : e.h; livePres = e.p; }
@@ -357,7 +362,8 @@ bool benchRun(uint8_t minutes) {
   server.stop();
   if (apOk) { dns.stop(); WiFi.softAPdisconnect(true); }
   if (mdns) MDNS.end();
-  if (cfg.hasWind) detachInterrupt(digitalPinToInterrupt(PIN_WIND));
+  if (PIN_WIND != PIN_NONE) detachInterrupt(digitalPinToInterrupt(PIN_WIND));
+  cfg.envSensor = savedEnv;
   WiFi.mode(staOk ? WIFI_STA : WIFI_OFF);
   apOk = false;
   ledMode(LED_OFF);

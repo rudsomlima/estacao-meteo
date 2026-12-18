@@ -2,6 +2,18 @@
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). As versões do firmware seguem o [SemVer](https://semver.org/lang/pt-BR/).
 
+## Firmware e site (2026-12-18, modo calibração pelo cabo)
+
+### Novo
+
+- Firmware: comando USB `bench`, que abre o modo calibração na hora e responde com o endereço da página.
+- Site: botão **Modo calibração e teste agora** no assistente da placa. Abre a página da placa numa aba nova sozinho.
+
+### Mudou
+
+- Firmware: com o cabo no computador, o toque no BOOT abre a calibração direto, sem esperar a janela da USB, a medição e o primeiro envio.
+- Firmware: o modo calibração liga todos os sensores, mesmo os desligados na configuração (anemômetro e sensor de ambiente).
+
 ## Site (2026-12-18, segunda rodada)
 
 ### Novo

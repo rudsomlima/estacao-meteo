@@ -1,6 +1,7 @@
 #include "usblink.h"
 #include <ArduinoJson.h>
 #include <WiFi.h>
+#include "bench.h"
 #include "config.h"
 #include "console.h"
 #include "log.h"
@@ -56,6 +57,33 @@ static void fail(const char *why) {
 }
 
 /** Trata uma linha recebida. Devolve true se ela era um comando (para o menu serial saber que o site está ali). */
+void usbBench() {
+  // abre o modo calibração na hora, sem esperar o próximo envio: no Wi-Fi conhecido, ou na rede própria da estação
+  const uint8_t minutes = max<uint8_t>(cfg.benchMin, BENCH_MANUAL_MIN);
+  setCpuFrequencyMhz(160);
+  const bool sta = !wifiSsid.isEmpty() && wifiConnect(cfg.wifiTimeoutS * 1000UL);
+  uint8_t mac[6];
+  WiFi.macAddress(mac);
+  char host[24];
+  snprintf(host, sizeof(host), "estacao-%02x%02x", mac[4], mac[5]);
+  JsonDocument d;
+  d["ok"] = true;
+  d["bench"] = true;
+  d["minutes"] = minutes;
+  d["host"] = String(host) + ".local";
+  if (sta) d["ip"] = WiFi.localIP().toString();
+  else { char ap[24]; snprintf(ap, sizeof(ap), "EstacaoCalib-%02X%02X", mac[4], mac[5]); d["ap"] = ap; }
+  reply(d);
+  Console.flush();
+  const bool wantsPortal = benchRun(minutes);  // só volta no fim (Terminar, BOOT ou tempo); o cabo segue atendido lá dentro
+  netOff();
+  if (wantsPortal) { runPortal(); netOff(); }
+  JsonDocument e;
+  e["ok"] = true;
+  e["benchDone"] = true;
+  reply(e);
+}
+
 bool usbHandleLine(const String &line) {
   JsonDocument in;
   if (deserializeJson(in, line)) { fail("json"); return true; }
@@ -206,6 +234,8 @@ bool usbHandleLine(const String &line) {
     e["portalDone"] = true;
     e["saved"] = ok;
     reply(e);
+  } else if (cmd == "bench") {
+    usbBench();
   } else if (cmd == "restart") {
     JsonDocument d;
     d["ok"] = true;

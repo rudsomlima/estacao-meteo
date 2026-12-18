@@ -104,6 +104,7 @@ void setup() {
     rtcCount = 0;
     if (usbPlugged()) {  // sem computador do outro lado do cabo não se espera nada
       usbOpen();
+      if (bootBench) { bootBench = false; usbBench(); }  // com o cabo, o toque no BOOT abre a calibração já, sem esperar o primeiro envio
       bbPrint();  // o que aconteceu nas vezes anteriores, inclusive na tomada
       // placa sem configuração: espera mais, para o site ter tempo de reconhecê-la e configurá-la antes do portal
       const bool unconfigured = wifiSsid.isEmpty() || serverUrl.isEmpty() || (deviceKey.isEmpty() && claimCode.isEmpty());

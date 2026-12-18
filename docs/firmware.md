@@ -188,6 +188,7 @@ Além de `hello`, `scan`, `provision`, `config` e `restart`, a placa entende (um
 | `{"cmd":"diag"}` | Devolve **tudo o que a placa tem guardado** (todos os campos da configuração, inclusive pinos e sensor) e o estado do ciclo: nível de bateria, se está carregando, leituras no lote, falhas seguidas de Wi-Fi, intervalo atual e quanto falta para o próximo ciclo. |
 | `{"cmd":"simvbat","v":3.4}` | Simula a tensão da bateria (`v` negativo desliga). Serve para testar economia, hibernação e carga sem uma bateria ligada. Some ao reiniciar. |
 | `{"cmd":"portal"}` | Abre o portal Wi-Fi (3 min) como se o BOOT tivesse sido apertado. |
+| `{"cmd":"bench"}` | Abre o [modo calibração e teste](#modo-calibração-e-teste-sem-cabo-serial) na hora (10 min): conecta ao Wi-Fi conhecido, ou cria `EstacaoCalib-XXXX`, e responde com `ip`/`host` (ou `ap`) antes de abrir. Leva alguns segundos (a conexão ao Wi-Fi). Quando termina, manda `benchDone`. |
 | `{"cmd":"nettest","url":"https://..."}` | Conecta ao Wi-Fi e faz um GET validando o HTTPS, sem mandar dados: diz se a rede e o certificado estão OK. |
 | `{"cmd":"body","columns":true}` | Mostra o corpo que o próximo envio levaria (para conferir o formato), sem enviar. |
 
@@ -204,15 +205,18 @@ A conexão tem três caminhos, do mais rápido ao mais lento: **rápida** (canal
 
 Uma página local com as leituras ao vivo (vento, rajada, direção e ângulo bruto, pulsos do anemômetro, chuva, temperatura, umidade, pressão, bateria), o estado do ímã da biruta, a **varredura I²C** (quais chips respondem em 0x36, 0x76 e 0x77), o botão para **achar e salvar o norte**, o estado da rede, a memória livre e a versão do firmware e da configuração. Serve para calibrar e para diagnosticar sem monitor serial.
 
-**Como abrir** (qualquer um dos três):
+**Como abrir** (qualquer um dos quatro):
 
 | Caminho | Como |
 |---|---|
-| Botão **BOOT** | Ligue a placa ou aperte RESET e, nos primeiros 6 s, dê **um toque rápido** no BOOT (três piscadas do LED confirmam). Não segure ao ligar (modo de gravação). A página abre depois que a placa conecta ao Wi-Fi e envia a primeira leitura. |
-| Pelo site | *Configurações → Diagnóstico → Abrir o modo calibração e teste* (administrador). A estação recebe o pedido no **próximo envio**, que pode levar até `interval_min × send_every` minutos; o painel mostra pedido, entregue e aberto, e o link da página. Para entrar já, use o BOOT. |
+| Botão **BOOT** | Ligue a placa ou aperte RESET e, nos primeiros 6 s, dê **um toque rápido** no BOOT (três piscadas do LED confirmam). Não segure ao ligar (modo de gravação). Sem cabo, a página abre depois que a placa conecta ao Wi-Fi e envia a primeira leitura. **Com o cabo no computador, abre direto**, em poucos segundos, sem esperar o envio. |
+| Pelo cabo USB | No site, *Administração → Site e placas → assistente da placa*, com a placa reconhecida: **Modo calibração e teste agora**. O site abre a página da placa numa aba nova (se o navegador permitir pop-ups); sem Wi-Fi, mostra a rede `EstacaoCalib-XXXX`. Equivale ao comando USB `bench`. |
+| Pelo site | *Configurações → Diagnóstico → Abrir o modo calibração e teste* (administrador). A estação recebe o pedido no **próximo envio**, que pode levar até `interval_min × send_every` minutos; o painel mostra pedido, entregue e aberto, e o link da página. Para entrar já, use o cabo USB ou o BOOT. |
 | Ao ligar | `bench_min` maior que 0: depois da primeira leitura enviada, a página abre por esse tempo. |
 
 **Como acessar (o Wi-Fi conhecido tem prioridade).** A estação primeiro conecta à rede Wi-Fi que já tem salva e a página abre nela: `http://estacao-xxxx.local` ou o IP (o site mostra o link). **Só se não conseguir conectar** ela cria a própria rede, **`EstacaoCalib-XXXX`, aberta e sem senha** (até 3 aparelhos): conecte o celular nela e a página abre sozinha, ou vá a `http://192.168.4.1`. Essa rede não tem internet. Como não há senha nem login, não deixe o modo aberto sem necessidade.
+
+**Todos os sensores valem no teste.** Mesmo que a configuração tenha desligado o anemômetro (`has_wind`) ou o sensor de ambiente (`env_sensor` = 0), a página conta os pulsos e procura o BME280 e o MS5611. É para descobrir o que responde; a configuração não muda. Os pinos continuam os configurados (padrão: anemômetro no GPIO4).
 
 **LED.** Com o LED da placa (GPIO8, o da SuperMini; outra placa: `-DPIN_LED=` e `-DLED_ACTIVE_LOW=` no `platformio.ini`), o estado é visível sem tela: **pisca devagar (1 s)** com o portal Wi-Fi aberto, **pisca rápido** no modo calibração e teste, **três piscadas** quando a placa vê o toque no BOOT, e **apagado** no resto do tempo.
 
