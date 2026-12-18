@@ -46,6 +46,14 @@ Repita com o dobro do volume para conferir. O funil e o tanque entopem com folha
 
 ## 4. Temperatura e umidade
 
-O BME280 sai de fábrica calibrado, mas o **abrigo** é o que mais importa: sol direto no sensor, ou calor da caixa de eletrônica, dá erro de vários °C. O firmware não tem ajuste de offset. Se precisar, compare com um termômetro de referência por um dia inteiro e corrija no seu lado (por exemplo, no site).
+O BME280 sai de fábrica calibrado, mas o **abrigo** é o que mais importa: sol direto no sensor, ou calor da caixa de eletrônica, dá erro de vários °C. Antes de corrigir, resolva o abrigo. Depois, se ainda houver diferença:
+
+1. Ponha um termômetro e um higrômetro de referência **dentro do mesmo abrigo**, perto do sensor, por pelo menos um dia inteiro (dia e noite).
+2. Calcule a diferença média (referência − estação) da temperatura e da umidade. Use a média, não uma leitura só: o erro de radiação muda ao longo do dia.
+3. Informe em *Configurações → Calibração*: **Correção da temperatura** (°C) e **Correção da umidade** (pontos). A estação aplica no próximo envio.
+
+**Pressão.** Compare com a pressão de uma estação oficial próxima (aeroporto ou INMET), que publica a pressão ao nível do mar. O site mostra a da sua estação reduzida ao nível do mar com a altitude cadastrada, por isso **confira primeiro a altitude** (1 m de erro dá ~0,12 hPa). Se a diferença for constante, informe em **Correção da pressão** (hPa).
+
+As correções valem a partir do envio seguinte; as leituras antigas ficam como foram medidas.
 
 A pressão é a do nível da estação. Para a pressão ao nível do mar, use a fórmula barométrica com a altitude da estação (campo *Altitude* na configuração).

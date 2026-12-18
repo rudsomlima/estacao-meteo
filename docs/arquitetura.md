@@ -66,6 +66,9 @@ sequenceDiagram
 - **Um Worker só.** O mesmo Worker serve o site (`web/dist`) e a API, sem CORS e com um único deploy.
 - **Resumo por hora.** `readings_hourly` guarda médias, mínimas, máximas, chuva e rajada de cada hora. A lista de estações, o calendário e o histórico longo leem as horas (e a última leitura guardada na própria estação), não as leituras brutas: no plano gratuito o banco cobra por linha lida.
 - **Banco simples.** O essencial são `stations` e `readings`; o resto (`events`, `users`, `releases`, `settings`, `claims`, `audit`...) guarda diagnóstico, contas, firmware e configurações. O vento fica em m/s e a pressão em hPa, e o site converte para as unidades escolhidas.
+- **Controle de qualidade no servidor.** Medida fora da faixa física vira vazia e gera o evento `qc`; o resto da leitura fica. Reenvio de um lote já guardado é reconhecido pelos valores e não duplica a chuva (veja [api.md](api.md)).
+- **Pressão da estação no banco, nível do mar na tela.** A estação manda a pressão que mede; o site a reduz ao nível do mar com a altitude cadastrada, que é a pressão comparável entre estações e com os boletins.
+- **A placa se recupera sozinha.** Um vigia põe a placa para dormir se a acordada travar, e uma versão nova de firmware que falha volta à anterior (veja [firmware.md](firmware.md)).
 - **Campo de vento do mapa.** As partículas usam ponderação inversa da distância entre as estações online. É uma **estimativa visual**, e não um modelo meteorológico.
 
 ## Mapa do código
@@ -73,9 +76,11 @@ sequenceDiagram
 ```
 estacao-meteo/
 ├── firmware/            ESP32-C3 (PlatformIO)
-│   └── src/             main (setup/loop), cycle, power, uplink, state, diag, wind, sensors, net, auth, ota, usblink, bench, events, settings, config, schema_gen.h (gerado)
+│   ├── src/             main (setup/loop), cycle, power, uplink, state, diag, wind, sensors, net, auth, ota, guard, usblink, bench, events, settings, config, logic.h (regras puras), schema_gen.h (gerado)
+│   └── test/            testes da lógica pura (pio test -e native)
 ├── worker/              Cloudflare Worker + D1
-│   ├── src/             index (API), admin, auth, alerts, hub (WebSocket), config, crypto, schema.ts (gerado)
+│   ├── src/             index (API), quality (controle de qualidade e reenvio), admin, auth, alerts, hub (WebSocket), config, crypto, hourly, schema.ts (gerado)
+│   ├── test/            testes de unidade (Vitest)
 │   ├── schema.sql       tabelas (e migrations/ para bancos antigos)
 │   └── scripts/         seed.mjs (dados de exemplo) e smoke.mjs (testes)
 ├── web/                 Site (React)

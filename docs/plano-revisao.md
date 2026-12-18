@@ -40,4 +40,21 @@ Deploy, migrações no D1 remoto, push e merge. Testes em hardware ficam listado
 
 ## Resultado
 
-(preenchido ao fim de cada fase)
+| Fase | Commit | O que mudou |
+|---|---|---|
+| 1. Contrato | `8c6c804` | Curvas de bateria e faixas de leitura no esquema único; offsets de temperatura, umidade e pressão; `tools/check_contract.py` confere firmware, NVS, API e site. |
+| 2. Firmware | `e11a98b` | Versão 0.7.0: vigia da acordada (dorme 60 s se travar), volta automática do OTA depois de falhas, calibração por offset, regras puras em `logic.h` com 12 testes nativos. |
+| 3. API | `9d1206e` | Controle de qualidade (fora da faixa vira nulo e gera evento `qc`), reenvio sem duplicar, retenção diária no cron, campos de placa só para administrador, 28 testes Vitest; smoke com 167 verificações. |
+| 4–5. Site | `80c181d` | Pressão ao nível do mar, tendência de 3 h (faixas do Met Office), calmaria a 0,5 m/s (OMM), calibração no painel, diagnóstico dos eventos novos, contraste AA, cabeçalhos de segurança, 19 testes. |
+| 6. Peças e padrões | `9ea6d9c` | Padrões iguais ao hardware do projeto: 0,64 mm por basculada, k do vento 1,4 e contagem nas duas bordas. |
+| 7. Manuais | este branch | API, firmware, calibração, arquitetura, pendências e instruções de contribuição em dia com o código. |
+| 8. Organização e CI | este branch | CI com Node 24, testes e artefato do firmware; Dependabot; `SECURITY.md` e `CHANGELOG.md`; `.gitignore` revisado. |
+
+### Fica para depois
+
+- Avisos de lint restantes (28, de estilo React: `set-state-in-effect`, `Date.now` na renderização, exportações mistas).
+- Core Arduino 3.x: exige revisar OTA, Wi-Fi e sono; a flash do aplicativo já está em ~89 %, então convém revisar a tabela de partições junto.
+- Chuva diária pela convenção do INMET (12 UTC a 12 UTC): hoje o dia é o civil, desde a meia-noite no fuso do navegador (`dayStats` em `web/src/lib/derive.ts`).
+- Pedaço do mapa com ~1 MB: carregar o MapLibre sob demanda.
+- Testes em hardware: listados em [pendencias-de-teste.md](pendencias-de-teste.md).
+- Nenhuma migração de D1 foi necessária; nada foi publicado.

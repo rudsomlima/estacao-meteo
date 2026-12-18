@@ -94,7 +94,7 @@ Pinos (`pin_sda`, `pin_scl`, `pin_wind`, `pin_rain`, `pin_vbat`), padrão 6, 7, 
 | **Velocidade média** | `wind_offset + k_wind × voltas/s`, com as voltas/s tiradas do tempo entre o primeiro e o último pulso (se cobrem menos de meia janela, pulsos ÷ segundos). 1 pulso por volta (3 ímãs em arco); rotor parado marca 0. |
 | **Rajada** | Maior número de voltas por segundo numa janela de `gust_window_s` segundos (padrão 3 s), medido pelo tempo entre pulsos, para sair contínua em vez de em degraus. |
 | **Direção** | AS5600 amostrado 4 vezes por segundo (janelas curtas) ou 1 vez por segundo (longas). **Média vetorial** de vetores unitários, para que 350° e 10° deem 0°, e não 180°; cada leitura pesa o vento daquele instante. Com anemômetro e vento abaixo de 0,5 m/s, a direção não é informada. É a direção **de onde o vento vem**. |
-| **Temperatura, umidade, pressão** | BME280 em modo forçado, média de `samples` leituras. |
+| **Temperatura, umidade, pressão** | BME280 em modo forçado (o recomendado pela Bosch para estação meteorológica: sem filtro, sem aquecer o sensor) ou MS5611, média de `samples` leituras. Depois somam-se as correções `temp_offset`, `hum_offset` (umidade presa entre 0 e 100 %) e `pres_offset`. A pressão enviada é a do nível da estação; o site a reduz ao nível do mar com a altitude cadastrada. |
 | **Chuva** | Basculadas × `mm_per_tip`. A placa acompanha o nível do pino e acorda na mudança; com `rain_both_edges`, cada mudança é uma basculada. |
 | **Bateria** | ADC com média de 16 leituras, vezes `VBAT_DIV`. |
 
@@ -118,6 +118,7 @@ O ESP32 manda a versão da configuração que tem (`cfg`). Se o servidor tiver u
 | `k_wind` | 1,4 | m/s por volta/s do anemômetro, estimado para os copos Ø50 do projeto. Calibre. |
 | `wind_offset` | 0 | Vento de partida, somado quando o rotor gira: v = `wind_offset` + `k_wind` × voltas/s. |
 | `dir_offset` | 0 | Graus lidos com a biruta apontando para o norte. |
+| `temp_offset`, `hum_offset`, `pres_offset` | 0 | Correções somadas à temperatura (°C), à umidade (pontos) e à pressão (hPa), vindas da comparação com uma referência ([calibracao.md](calibracao.md)). |
 | `slow_below_v` / `slow_factor` | 3,55 V / 3 | Economia com bateria baixa. |
 | `critical_v` | 3,20 V | Hibernação. |
 | `charge_above_v` / `charge_interval_min` | 0 (desligado) / 5 | Acima dessa tensão a estação entende que está **carregando** (sol no painel) e usa o intervalo curto. |
@@ -243,7 +244,9 @@ Se a direção girar ao contrário, troque `DIR_SIGN` para `-1` em [config.h](..
 | [`sensors.cpp`](../firmware/src/sensors.cpp) | BME280, MS5611, AS5600, bateria, ângulo do norte pela serial. |
 | [`net.cpp`](../firmware/src/net.cpp) | Wi-Fi rápido, portal cativo, envio do lote em colunas, HTTPS validado com as raízes de `roots.h`. |
 | [`auth.cpp`](../firmware/src/auth.cpp) | HMAC-SHA256 (mbedtls) dos pedidos e conferência da resposta do servidor. |
-| [`ota.cpp`](../firmware/src/ota.cpp) | Atualização pelo ar com conferência de tamanho e SHA-256. |
+| [`ota.cpp`](../firmware/src/ota.cpp) | Atualização pelo ar com conferência de tamanho e SHA-256; prova da versão nova e volta automática. |
+| [`guard.cpp`](../firmware/src/guard.cpp) | Vigia da acordada: dorme e tenta de novo se a acordada travar. |
+| [`logic.h`](../firmware/src/logic.h) | Regras puras (pinos, bateria com histerese, intervalo, velocidade do vento), testadas no computador. |
 | [`usblink.cpp`](../firmware/src/usblink.cpp) | Conversa com o site pela USB (JSON), detecção do computador plugado. |
 | [`bench.cpp`](../firmware/src/bench.cpp) | Página local do modo calibração e teste. |
 | [`events.cpp`](../firmware/src/events.cpp) | Registro de reinícios e atualizações na RTC, enviado com o lote. |
@@ -251,6 +254,10 @@ Se a direção girar ao contrário, troque `DIR_SIGN` para `-1` em [config.h](..
 | [`config.h`](../firmware/src/config.h) | Constantes de hardware, versão e limites. A estrutura `Settings` está em `settings.h`. |
 | [`schema_gen.h`](../firmware/src/schema_gen.h) | Limites e padrões dos campos de configuração (gerado de `shared/board-schema.json` por `tools/gen_schema.py`; não edite). |
 | [`roots.h`](../firmware/src/roots.h) | Autoridades raiz para validar o HTTPS (gerado por `tools/make_roots.py`). |
+
+## Testes no computador
+
+As regras puras de [`logic.h`](../firmware/src/logic.h) têm testes em [`firmware/test`](../firmware/test) (Unity). Rode `cd firmware && pio test -e native`; precisa de um compilador C++ no computador (gcc ou clang). `pio run` continua compilando só a placa.
 
 ## Envio dos dados
 
@@ -266,6 +273,8 @@ Quando o motivo do reinício **não** é o acordar normal do deep sleep (queda d
 
 **Caixa-preta (desde a 0.6.4).** Os eventos acima ficam na memória RTC e se perdem ao tirar a estação da tomada. Por isso a placa também anota na flash, a cada vez que liga, o motivo do reinício, até onde chegou (ligou, mediu, tentou o Wi-Fi, conectou), por quanto tempo ficou ligada e as falhas de Wi-Fi e de envio. No primeiro envio que der certo, as sessões com problema vão ao site; com a placa num computador, elas também saem no monitor serial. Depois de uma queda de tensão, o Wi-Fi começa na potência baixa.
 
+**Vigia da acordada (desde a 0.7.0).** Em campo ninguém aperta RESET. Se uma acordada passar do prazo (Wi-Fi que não volta, HTTPS preso, sensor segurando o I²C), um temporizador de alta prioridade põe a placa em deep sleep por 60 s. O lote na memória RTC fica, e o ciclo seguinte tenta de novo. O prazo é `240 s + janela do vento + 6 × wifi_timeout_s` (mais o intervalo no modo contínuo); o portal, o modo calibração e o OTA têm prazos próprios. Com o cabo num computador o vigia não dorme. O site mostra o fato no diagnóstico ("o vigia pôs a placa para dormir").
+
 **Idade das leituras e eventos (desde a 0.6.5).** É contada pelo contador do RTC, que não salta quando o NTP acerta a hora. Antes, a primeira leitura e os eventos anotados logo depois de ligar chegavam ao site com dias de atraso.
 
 ## Atualização pelo ar (OTA)
@@ -276,7 +285,7 @@ Gere o binário (`pio run`, arquivo `firmware/.pio/build/esp32c3/firmware.bin`),
 2. adia se a bateria estiver baixa e desiste da versão depois de 3 falhas;
 3. baixa, confere tamanho e SHA-256 e só então grava e reinicia.
 
-**Não há reversão automática**: se o firmware novo travar ao iniciar, a estação precisa de cabo. Teste antes numa estação de bancada. Em HTTP assinado, a oferta de atualização vem numa resposta assinada, então ninguém na rede consegue empurrar um firmware falso.
+**Volta automática (desde a 0.7.0).** A versão nova fica *em prova* até o primeiro envio que der certo. Em prova, 3 reinícios por falha (pânico, watchdog ou o vigia) ou 6 envios falhos com o Wi-Fi conectado fazem a placa voltar à versão anterior, que continua gravada na outra partição. A versão que falhou fica recusada até você publicar outra, e o diagnóstico mostra "a versão nova falhou na prova". Não cobre um firmware que trava antes do `setup()` nem um que envia mas mede errado: teste antes numa estação de bancada. A volta só existe a partir de uma versão instalada pela 0.7.0 ou mais nova. Em HTTP assinado, a oferta de atualização vem numa resposta assinada, então ninguém na rede consegue empurrar um firmware falso.
 
 ## Envio por HTTP assinado
 
@@ -284,12 +293,13 @@ Se o endereço do site no portal começar com `http://`, a estação não manda 
 
 ## Segurança
 
-- O HTTPS **não valida o certificado por padrão** (`setInsecure`). Para validar, cole o certificado raiz do seu servidor em `ROOT_CA_PEM` em [net.cpp](../firmware/src/net.cpp).
+- O HTTPS **valida o certificado** com as raízes de [`roots.h`](../firmware/src/roots.h). Se a validação falhar, os envios seguem assinados (a chave não viaja) e a estação registra o evento `tls`. O pareamento por código não tem esse plano B: ele exige certificado válido, porque a chave volta na resposta. O download do OTA não valida o certificado, mas a imagem só é gravada se o SHA-256 bater com o que veio na resposta assinada do envio.
 - A chave do dispositivo só autoriza **enviar leituras**. Não dá acesso à configuração nem às outras estações.
 - A senha do Wi-Fi e a chave ficam na flash, sem criptografia.
 
 ## Limites conhecidos
 
-- **Não foi validado em hardware.** O código compila e a lógica foi revisada, mas o light sleep com wake por GPIO depende do comportamento real do chip e do Hall.
+- **Validação em hardware parcial.** O que foi e o que não foi testado na placa está em [pendencias-de-teste.md](pendencias-de-teste.md); o light sleep com wake por GPIO, o deep sleep em campo e as funções da 0.7.0 ainda não.
+- **Espaço para OTA.** O aplicativo ocupa ~89 % da partição de 1,25 MB. Para crescer bem mais, uma placa nova precisaria de outra tabela de partições (gravação completa em `0x0`; não dá para mudar pelo ar).
 - O wake por GPIO no light sleep é por **nível**, então cada pulso acorda duas vezes (descida e subida). Em ventos muito fortes o consumo sobe.
 - O relógio não tem hora real: as leituras vão com a idade em segundos e o servidor carimba. Se a estação perder energia, as leituras guardadas na RTC se perdem.

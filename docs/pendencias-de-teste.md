@@ -84,3 +84,17 @@ Conferido só no computador.
 - [ ] Sensor do anemômetro e seu conector cabem no cilindro fixo.
 - [ ] Copos giram sem raspar na base; hastes de 2,2 mm não vibram nem empenam ao sol.
 - [ ] A saia mais curta protege da chuva o cabeçote e o cilindro fixo.
+
+## Revisão geral: firmware 0.7.0, API e site (2026-12-18)
+
+Testado no computador: testes de unidade da API (28), do site (19) e do firmware (12, `pio test -e native`), o smoke da API (167 checagens, banco novo), a checagem de contrato do esquema, a compilação do firmware e a página da estação no navegador (modo demonstração). **Nada testado na placa.**
+
+- [ ] Vigia: com o Wi-Fi desligado no meio do envio (ou o roteador sem internet), a placa dorme depois do prazo e volta no ciclo seguinte; o diagnóstico mostra "o vigia pôs a placa para dormir"; o lote não se perde.
+- [ ] Vigia não dispara em acordadas normais (bateria fraca, Wi-Fi lento) nem com o cabo plugado.
+- [ ] OTA em prova: atualizar 0.7.0 → 0.7.1 e ver a versão confirmada no primeiro envio (`OTA: versao ... confirmada` no log).
+- [ ] Volta automática: publicar uma versão que trava logo no `setup()` (por exemplo, `abort()` depois de `otaBootCheck()`), ver a placa voltar à anterior depois de 3 reinícios e o evento "falhou na prova"; a mesma versão oferecida de novo fica recusada.
+- [ ] Correções de temperatura, umidade e pressão: salvar no site, a placa aplica (comando USB `diag`) e a leitura muda pelo valor.
+- [ ] Reenvio: derrubar o Wi-Fi logo depois do POST (resposta perdida) e conferir que a leitura não aparece duplicada e a chuva não dobra.
+- [ ] Controle de qualidade: um sensor desconectado no meio de uma leitura não para os envios; o evento `qc` aparece no diagnóstico.
+- [ ] Cabeçalhos de `web/public/_headers` no site publicado (login com Google, mapa, assistente da placa e localização continuam funcionando).
+- [ ] Estação nova criada depois da 0.7.0 vem com 0,64 mm por basculada, as duas viradas ligadas e `k_wind` 1,4.

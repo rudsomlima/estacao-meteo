@@ -69,7 +69,11 @@ X-Sig:     HMAC-SHA256(sha256hex(chave), "<id>|<nonce>|<corpo>")
 | `vbat` | V | 0 a 5 (0 = sem bateria, placa na USB) |
 | `rssi` | dBm | -120 a 0 |
 
-O servidor carimba cada leitura com `agora - age`. Uma leitura solta (sem `batch`) também é aceita. O lote tem de 1 a 24 leituras. `temp`, `hum`, `pres`, `wind`, `gust`, `dir` e `rain` podem faltar (sensor não instalado ou sem resposta, umidade no MS5611, direção com vento abaixo de 0,5 m/s): vêm ausentes ou `null` e ficam vazios no banco. `vbat` e `rssi` são obrigatórios; um valor fora da faixa rejeita o lote inteiro com `422`.
+O servidor carimba cada leitura com `agora - age`. Uma leitura solta (sem `batch`) também é aceita. O lote tem de 1 a 24 leituras. `temp`, `hum`, `pres`, `wind`, `gust`, `dir` e `rain` podem faltar (sensor não instalado ou sem resposta, umidade no MS5611, direção com vento abaixo de 0,5 m/s): vêm ausentes ou `null` e ficam vazios no banco. `vbat` e `rssi` são esperados em toda leitura.
+
+**Controle de qualidade.** Cada medida é conferida contra a faixa física de [`shared/board-schema.json`](../shared/board-schema.json) (temperatura de -60 a 90 °C, umidade de 0 a 100 %, pressão de 300 a 1100 hPa, vento até 120 m/s, rajada até 150 m/s, direção de 0 a 360°, chuva até 200 mm por leitura, bateria de 0 a 5 V, sinal de -120 a 0 dBm). Uma medida fora da faixa, não numérica ou obrigatória e ausente vira vazia; as outras medidas da mesma leitura são guardadas, e o descarte vira o evento `qc` (`{"discarded":[{"k":"hum","got":140,"age":120}],"stale":0}`), que aparece no diagnóstico da estação. Antes o lote inteiro era recusado, e a estação o reenviava a cada ciclo até descartá-lo. Leituras com mais de 7 dias (`age` > 604800) são descartadas: o carimbo seria um chute.
+
+**Reenvio.** Se a resposta de um envio se perde, a estação manda o mesmo lote de novo; o carimbo de cada leitura sai deslocado de 1 ou 2 s. O servidor procura, até 20 s de distância, uma leitura já guardada com os mesmos valores (o sinal Wi-Fi não conta, porque é medido no envio) e não a grava de novo. Assim a chuva não é contada em dobro.
 
 ### Formato em colunas (firmware 0.5+)
 
@@ -97,6 +101,8 @@ Para gastar menos rádio, o firmware 0.5 em diante manda o lote **em colunas**: 
 ```json
 { "ts": 1792282013, "stored": 2, "config": null, "ota": null }
 ```
+
+- `stored`: leituras gravadas. `duplicates` aparece quando parte do lote já estava guardada (reenvio).
 
 - `config`: a configuração completa quando `cfg` é diferente da versão do servidor.
 - `ota`: `{ "version", "size", "sha256" }` quando há firmware publicado **com versão diferente** da instalada. A estação baixa em `GET /api/ota/firmware.bin` (mesma credencial), confere o SHA-256 e só então grava.
@@ -133,13 +139,13 @@ Resposta `201` com `{ "id": "serra", ..., "key": "..." }`. Guarde a chave. O `id
 
 ### Configuração
 
-Campos com os limites que o servidor aplica (valores fora da faixa são ajustados):
+Campos com os limites que o servidor aplica (valores fora da faixa são ajustados). A fonte é [`shared/board-schema.json`](../shared/board-schema.json):
 
 | Campo | Faixa | Campo | Faixa |
 |---|---|---|---|
-| `interval_min` | 1 a 60 | `slow_below_v` | 1,8 a 4,2 |
+| `interval_min` | 1 a 60 | `slow_below_v` | 0 a 4,2 (0 desliga) |
 | `wind_window_s` | 2 a 30 | `slow_factor` | 1 a 12 |
-| `gust_window_s` | 1 a 10 | `critical_v` | 1,5 a 4,0 |
+| `gust_window_s` | 1 a 10 | `critical_v` | 0 a 4,0 (0 desliga) |
 | `samples` | 1 a 32 | `charge_above_v` | 0 a 5 (0 desliga) |
 | `wifi_timeout_s` | 4 a 30 | `charge_interval_min` | 1 a 60 |
 | `mm_per_tip` | 0,01 a 2 | `send_every` | 1 a 12 |
@@ -148,8 +154,10 @@ Campos com os limites que o servidor aplica (valores fora da faixa são ajustado
 | `dir_offset` | 0 a 359,99 | `urgent_gust_kmh` | 0 a 200 |
 | `battery_mah` | 100 a 100000 | `bench_min` | 0 a 30 (minutos do modo bancada; 0 desliga) |
 | `battery_chem` | `li`, `lfp`, `lipo`, `aa` | `wifi_tx_save` | 0 ou 1 (reduz a potência do Wi-Fi quando o sinal é bom) |
+| `temp_offset` | -10 a 10 (°C somados) | `hum_offset` | -20 a 20 (pontos de umidade) |
+| `pres_offset` | -20 a 20 (hPa somados) | `idle_every` | 1 a 12 |
 
-Os pinos (`pin_*`) seguem as regras de [firmware.md](firmware.md#configuração-remota); `pin_vbat` e `pin_i2c_pwr` são opcionais e 255 significa não usado.
+Os pinos (`pin_*`) seguem as regras de [firmware.md](firmware.md#configuração-remota); `pin_vbat` e `pin_i2c_pwr` são opcionais e 255 significa não usado. Sensores e pinos (`env_sensor`, `has_wind`, `has_vane`, `has_rain` e `pin_*`) só mudam por um administrador: num `PUT` de um dono que não é administrador esses campos são ignorados, como no site.
 
 ## Login com Google, papéis e donos
 
@@ -268,13 +276,13 @@ O cron (`*/5 * * * *`, em [wrangler.toml](../worker/wrangler.toml)) confere esta
 | 401 | credencial ausente ou errada, assinatura inválida, pedido de administrador fora da janela de 2 minutos, ou nonce velho (`{"error":"nonce"}`) |
 | 404 | estação ou rota inexistente |
 | 409 | `id` já existe |
-| 422 | campo ausente, fora da faixa ou lote com tamanho inválido |
+| 422 | configuração inválida (pinos), cadastro incompleto ou lote com tamanho inválido. Medidas fora da faixa no envio não dão erro: viram vazias (veja o controle de qualidade) |
 
 ## Limites e segurança
 
 - **Não há limite de requisições.** Em produção, crie uma regra de rate limit da Cloudflare para `/api/ingest`.
-- Há **um único administrador** (o token). Não existem contas de usuário.
-- Leituras com mais de 400 dias e eventos com mais de 120 dias são apagados aleatoriamente em ~1% das gravações.
+- Contas pelo login com Google, com os papéis de usuário e administrador (acima); o token de administrador fica para scripts.
+- Retenção, uma vez por dia no cron das 03:00 (Brasília): leituras com mais de 400 dias, horas resumidas com mais de 800, eventos com mais de 120, auditoria com mais de 400 e códigos de pareamento vencidos são apagados.
 - Comparação de segredos em tempo constante; a chave nunca é gravada em claro, e o token do bot do Telegram nunca volta ao navegador.
 - O D1 guarda o token do bot em texto. Quem tem acesso ao banco tem o bot.
 
