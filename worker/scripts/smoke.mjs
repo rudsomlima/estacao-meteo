@@ -80,7 +80,7 @@ check('aceita leitura solta e devolve a configuração', r.status === 200 && r.j
   await sleep(300)
   check('responde ao ping sem acordar o servidor', msgs.includes('pong'), JSON.stringify(msgs))
   msgs.length = 0
-  await call('POST', '/api/ingest', { body: reading, headers: dev })
+  await call('POST', '/api/ingest', { body: { ...reading, temp: 20.7 }, headers: dev }) // valores únicos: igual a uma leitura recente seria reenvio
   await sleep(500)
   check('avisa os navegadores quando a estação envia', msgs.some((m) => m.includes('"update"') && m.includes('serra')), JSON.stringify(msgs))
   const upd = msgs.map((m) => { try { return JSON.parse(m) } catch { return {} } }).find((m) => m.t === 'update' && m.id === 'serra')
@@ -97,8 +97,23 @@ check('a leitura antiga ficou com o horário certo', r.json.filter((x) => Date.n
 r = await call('GET', '/api/stations/serra')
 check('guarda a versão da configuração que a estação disse ter', r.json.cfg_applied === 999 && r.json.fw_version === '0.1.0' && r.json.last_seen > Date.now() / 1000 - 60, r.text)
 
-r = await call('POST', '/api/ingest', { body: { batch: [{ ...reading, hum: 140 }] }, headers: dev })
-check('rejeita valor fora da faixa', r.status === 422)
+r = await call('POST', '/api/ingest', { body: { batch: [{ ...reading, hum: 140, age: 120 }] }, headers: dev })
+check('valor fora da faixa: guarda a leitura sem ele', r.status === 200 && r.json.stored === 1, r.text)
+r = await call('GET', '/api/stations/serra/readings?hours=1')
+check('a umidade fora da faixa ficou vazia', r.json.some((x) => x.hum === null && x.temp === reading.temp && Math.abs(Date.now() / 1000 - 120 - x.ts) < 30), r.text.slice(0, 300))
+r = await call('GET', '/api/stations/serra/events?limit=5')
+check('o descarte vira o evento qc', r.json.some((e) => e.kind === 'qc' && e.discarded?.[0]?.k === 'hum'), r.text.slice(0, 300))
+{
+  const once = { cfg: 999, batch: [{ ...reading, rain: 0.6, wind: 7.7, age: 900 }] }
+  const a = await call('POST', '/api/ingest', { body: once, headers: dev })
+  await sleep(1500)
+  const b = await call('POST', '/api/ingest', { body: once, headers: dev })
+  check('reenvio do mesmo lote não duplica a leitura', a.json?.stored === 1 && b.json?.stored === 0 && b.json?.duplicates === 1, `${a.text} ${b.text}`)
+  r = await call('GET', '/api/stations/serra/readings?hours=1')
+  check('a leitura reenviada aparece uma vez só', r.json.filter((x) => x.wind === 7.7 && x.rain === 0.6).length === 1)
+}
+r = await call('POST', '/api/ingest', { body: { batch: [{ ...reading, age: 8 * 86400 }] }, headers: dev })
+check('leitura com mais de 7 dias é descartada', r.status === 200 && r.json.stored === 0, r.text)
 r = await call('POST', '/api/ingest', { body: { batch: Array(25).fill(reading) }, headers: dev })
 check('rejeita lote grande demais', r.status === 422)
 r = await call('POST', '/api/ingest', { body: {}, headers: { 'x-device-key': 'errada' } })
@@ -127,7 +142,7 @@ check('assinatura errada é recusada', r.status === 401)
 r = await call('POST', '/api/ingest', { body: { cfg: 999, batch: [{ ...reading }], events: [{ kind: 'boot', reason: 3, wake: 'power-on', count: 7, age: 20 }, { kind: 'nao_existe' }] }, headers: dev })
 check('aceita eventos', r.status === 200)
 r = await call('GET', '/api/stations/serra/events?limit=5')
-check('lista os eventos (ignora os desconhecidos)', r.json.length >= 1 && r.json[0].kind === 'boot' && r.json[0].count === 7, r.text)
+check('lista os eventos (ignora os desconhecidos)', r.json.some((e) => e.kind === 'boot' && e.count === 7) && !r.json.some((e) => e.kind === 'nao_existe'), r.text)
 r = await call('POST', '/api/ingest', { body: { cfg: 999, batch: [], events: [{ kind: 'north', deg: 123 }] }, headers: dev })
 check('o norte ajustado na bancada vira configuração e volta na resposta', r.status === 200 && r.json.config?.dir_offset === 123, r.text)
 
@@ -199,7 +214,7 @@ await call('POST', '/api/ingest', { body: { cfg: 999, batch: [strong] }, headers
 await sleep(600)
 check('não repete enquanto o nível não muda', sent.length === 1, JSON.stringify(sent.length))
 await call('POST', '/api/ingest', { body: { cfg: 999, batch: [{ ...reading, gust: 4 }] }, headers: dev })
-await call('POST', '/api/ingest', { body: { cfg: 999, batch: [strong] }, headers: dev })
+await call('POST', '/api/ingest', { body: { cfg: 999, batch: [{ ...strong, temp: strong.temp + 0.1 }] }, headers: dev }) // outra leitura (a mesma seria reenvio)
 await sleep(600)
 check('avisa de novo depois de voltar ao calmo', sent.length === 2, JSON.stringify(sent.length))
 
@@ -512,8 +527,8 @@ fake.close()
   check('o evento "tls" (HTTPS não validado) é guardado', ev.json.some((e) => e.kind === 'tls' && e.stage === 'sem_validacao'), ev.text.slice(0, 160))
   r = await call('POST', '/api/ingest', { body: { batch: [{ ...reading, dir: null }] }, headers: dev })
   check('o formato antigo continua aceito, também com a direção vazia', r.status === 200, r.text)
-  r = await call('POST', '/api/ingest', { body: { ...cols, temp: [21, 'x', 22] }, headers: dev })
-  check('coluna com valor inválido é recusada', r.status === 422)
+  r = await call('POST', '/api/ingest', { body: { ...cols, t: [30, 20, 10], temp: [21, 'x', 22] }, headers: dev })
+  check('coluna com valor inválido: as leituras ficam, só o valor vira vazio', r.status === 200 && r.json.stored === 3, r.text)
   r = await admin('PUT', '/api/stations/serra', { body: { config: { idle_every: 4 } } })
   check('o ajuste "sinal de vida a cada N" (idle_every) é aceito e chega à estação', r.status === 200 && r.json.config.idle_every === 4, r.text)
 }

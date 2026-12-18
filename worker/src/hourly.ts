@@ -19,11 +19,11 @@ export interface HourRow {
   rain: number; vbat_avg: number | null; rssi_avg: number | null
 }
 
-interface Raw { ts: number; temp: number | null; hum: number | null; pres: number | null; wind: number | null; gust: number | null; dir: number | null; rain: number | null; vbat: number | null; rssi: number | null }
+export interface Raw { ts: number; temp: number | null; hum: number | null; pres: number | null; wind: number | null; gust: number | null; dir: number | null; rain: number | null; vbat: number | null; rssi: number | null }
 
 const r2 = (x: number) => Math.round(x * 100) / 100
 
-function summarize(hour: number, rows: Raw[]): HourRow {
+export function summarize(hour: number, rows: Raw[]): HourRow {
   const vals = (k: keyof Raw) => rows.map((r) => r[k]).filter((v): v is number => typeof v === 'number' && Number.isFinite(v))
   const avg = (a: number[]) => (a.length ? r2(a.reduce((s, v) => s + v, 0) / a.length) : null)
   const temp = vals('temp'), hum = vals('hum'), pres = vals('pres'), wind = vals('wind'), gust = vals('gust')

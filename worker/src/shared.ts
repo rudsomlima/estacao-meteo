@@ -1,4 +1,4 @@
-import { BATTERY_CHEMS, INTEGER_FIELDS, LIMITS, SCHEMA_DEFAULTS } from './schema'
+import { BATTERY_CHEMS, INTEGER_FIELDS, LIMITS, READING_RANGES, SCHEMA_DEFAULTS, batteryPct } from './schema'
 
 export interface Env {
   DB: D1Database
@@ -21,7 +21,7 @@ type Num = number
 
 export interface Config {
   interval_min: Num; wind_window_s: Num; gust_window_s: Num; samples: Num; wifi_timeout_s: Num
-  mm_per_tip: Num; k_wind: Num; wind_offset: Num; dir_offset: Num
+  mm_per_tip: Num; k_wind: Num; wind_offset: Num; dir_offset: Num; temp_offset: Num; hum_offset: Num; pres_offset: Num
   slow_below_v: Num; slow_factor: Num; critical_v: Num
   charge_above_v: Num; charge_interval_min: Num
   send_every: Num; continuous_wind: Num; rain_both_edges: Num; urgent_gust_kmh: Num; bench_min: Num; wifi_tx_save: Num
@@ -45,36 +45,20 @@ export { INTEGER_FIELDS, LIMITS }
 /** Medidas que podem faltar numa leitura: sensor não instalado ou sem resposta no ciclo. Bateria e sinal são obrigatórios. */
 export const OPTIONAL_READINGS = ['temp', 'hum', 'pres', 'dir', 'wind', 'gust', 'rain']
 
-export const READING_RANGES: Record<string, [Num, Num]> = {
-  temp: [-60, 90], hum: [0, 100], pres: [300, 1100], wind: [0, 120], gust: [0, 150],
-  dir: [0, 360], rain: [0, 200], vbat: [0, 5], rssi: [-120, 0],
-}
+/** Faixa física aceita por medida: shared/board-schema.json */
+export { READING_RANGES }
 
+/** Abaixo disto não há célula ligada (placa na USB ou pino solto): o mesmo limite do firmware e do site. */
+export const NO_BATTERY_V = 2
+
+/** Eventos que a estação pode mandar. O servidor também grava "qc" (medidas descartadas pelo controle de qualidade). */
 export const EVENT_KINDS = ['boot', 'ota_fail', 'ota_ok', 'bench', 'tls', 'north', 'info']
 
 export const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...headers } })
 
-// ---- bateria: mesma curva do site (web/src/lib/battery.ts)
-const LI: [number, number][] = [[3.0, 0], [3.3, 5], [3.5, 15], [3.6, 28], [3.7, 45], [3.8, 60], [3.9, 72], [4.0, 85], [4.1, 94], [4.2, 100]]
-const CURVES: Record<string, [number, number][]> = {
-  li: LI,
-  lfp: [[2.8, 0], [3.0, 5], [3.2, 20], [3.25, 40], [3.3, 70], [3.35, 90], [3.45, 97], [3.6, 100]],
-  lipo: LI.map(([v, p]) => [Math.max(v, 3.3), p] as [number, number]),
-  aa: [[2.0, 0], [2.2, 10], [2.4, 25], [2.6, 45], [2.8, 65], [3.0, 85], [3.2, 100]],
-}
-
-export function batteryPct(v: number, chem: string) {
-  const c = CURVES[chem] ?? LI
-  if (v <= c[0][0]) return 0
-  for (let i = 1; i < c.length; i++) {
-    if (v <= c[i][0]) {
-      const [v0, p0] = c[i - 1], [v1, p1] = c[i]
-      return Math.round(p0 + ((v - v0) / (v1 - v0)) * (p1 - p0))
-    }
-  }
-  return 100
-}
+/** Curvas de bateria: shared/board-schema.json (as mesmas do site) */
+export { batteryPct }
 
 const CARD = ['N', 'NNE', 'NE', 'ENE', 'L', 'ESE', 'SE', 'SSE', 'S', 'SSO', 'SO', 'OSO', 'O', 'ONO', 'NO', 'NNO']
 export const compass16 = (deg: number) => CARD[Math.round((((deg % 360) + 360) % 360) / 22.5) % 16]

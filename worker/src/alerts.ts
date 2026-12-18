@@ -2,7 +2,7 @@
  * Alertas no Telegram. Regra de ouro: avisa só quando o NÍVEL muda (por exemplo, de "ok" para "offline"),
  * e grava o novo nível ANTES de enviar. Se o envio falha, o nível volta ao anterior e o próximo ciclo tenta de novo.
  */
-import { batteryPct, compass16, type Config, type Env, parseConfig } from './shared'
+import { batteryPct, compass16, type Config, type Env, NO_BATTERY_V, parseConfig } from './shared'
 
 export interface TgRules {
   offline: { on: boolean; min: number }
@@ -162,7 +162,8 @@ async function transition(env: Env, tg: TgSettings, stationId: string, kind: str
 }
 
 export interface AlertStation { id: string; name: string; city: string; config: Config; owner_email?: string | null }
-export interface AlertReading { ts: number; gust: number; dir: number; vbat: number; rain: number }
+/** Medidas podem vir vazias: sensor não instalado, sem resposta ou descartado pelo controle de qualidade. */
+export interface AlertReading { ts: number; gust: number | null; dir: number | null; vbat: number | null; rain: number | null }
 
 /** O dono usa o Telegram dele, se estiver ligado e completo; senão vale o do administrador. */
 async function settingsFor(env: Env, owner: string | null | undefined): Promise<TgSettings> {
@@ -181,8 +182,10 @@ export async function evaluateAfterIngest(env: Env, st: AlertStation, last: Aler
   const tg = await settingsFor(env, st.owner_email)
   if (!watched(tg, st.id)) return
   const base = { station: st.name, city: st.city || '—' }
-  const pct = batteryPct(last.vbat, st.config.battery_chem)
-  const vars = { ...base, pct, vbat: last.vbat.toFixed(2), gust: Math.round(last.gust * 3.6), dir: compass16(last.dir) }
+  const vbat = last.vbat ?? 0
+  const pct = batteryPct(vbat, st.config.battery_chem)
+  const gustMs = last.gust ?? 0
+  const vars = { ...base, pct, vbat: vbat.toFixed(2), gust: Math.round(gustMs * 3.6), dir: last.dir == null ? '—' : compass16(last.dir) }
 
   // voltou a enviar
   await transition(env, tg, st.id, 'offline', 'ok', (prev) => (prev === 'offline' && tg.rules.online.on ? render(tpl(tg, 'online'), vars) : null))
@@ -190,14 +193,14 @@ export async function evaluateAfterIngest(env: Env, st: AlertStation, last: Aler
   // bateria: histerese de 5 pontos percentuais
   const low = tg.rules.lowBattery
   const lvl = await getLevel(env, st.id, 'battery')
-  const noBattery = last.vbat < 1 // placa na USB, sem bateria: não há o que avisar
+  const noBattery = vbat < NO_BATTERY_V // placa na USB, sem bateria (o mesmo limite do firmware e do site): não há o que avisar
   const next = noBattery ? 'ok' : pct <= low.pct ? 'low' : pct >= low.pct + 5 || lvl === null ? 'ok' : (lvl ?? 'ok')
   await transition(env, tg, st.id, 'battery', next, (prev) =>
     next === 'low' ? (low.on ? render(tpl(tg, 'lowBattery'), vars) : null) : prev === 'low' && tg.rules.batteryOk.on ? render(tpl(tg, 'batteryOk'), vars) : null)
 
   // rajada: volta a "calmo" abaixo de 80% do limite
   const g = tg.rules.gust
-  const gustKmh = last.gust * 3.6
+  const gustKmh = gustMs * 3.6
   const gl = await getLevel(env, st.id, 'gust')
   const gnext = gustKmh >= g.kmh ? 'strong' : gustKmh < g.kmh * 0.8 || gl === null ? 'calm' : (gl ?? 'calm')
   await transition(env, tg, st.id, 'gust', gnext, () => (gnext === 'strong' && g.on ? render(tpl(tg, 'gust'), vars) : null))

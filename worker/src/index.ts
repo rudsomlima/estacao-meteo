@@ -24,8 +24,9 @@ import { cleanConfig, pinProblem } from './config'
 import { notifyLive } from './hub'
 import { backfillHourly, daySummaries, hourAsReading, rebuildTouched, type HourRow } from './hourly'
 import { fromBase64, hmacHex, newKey, randomHex, same, sha256Hex, toBase64 } from './crypto'
+import { checkItems, existingNear, placeReading } from './quality'
 import {
-  type Config, DEFAULT_CONFIG, type Env, EVENT_KINDS, json, MAX_AGE_S, MAX_BATCH, OPTIONAL_READINGS, READING_RANGES, parseConfig } from './shared'
+  type Config, DEFAULT_CONFIG, type Env, EVENT_KINDS, json, MAX_AGE_S, MAX_BATCH, READING_RANGES, parseConfig } from './shared'
 
 export { Hub } from './hub'
 
@@ -163,24 +164,24 @@ async function ingest(req: Request, env: Env, ctx: ExecutionContext) {
   const writes: D1PreparedStatement[] = []
   let latest: ({ ts: number } & Record<string, number | null>) | null = null
   const stamps: number[] = []
-  for (const rawItem of items) {
-    const item = (rawItem ?? {}) as Record<string, unknown>
-    const v: Record<string, number> = {}
-    for (const [k, [lo, hi]] of Object.entries(READING_RANGES)) {
-      const n = item[k]
-      if (forcedNull.has(k)) { v[k] = null as unknown as number; continue } // sensor marcado como não instalado: ignora o que a placa mandar
-      if (OPTIONAL_READINGS.includes(k) && n == null) { v[k] = null as unknown as number; continue } // umidade sem o sensor, direção sem a biruta
-      if (typeof n !== 'number' || !Number.isFinite(n) || n < lo || n > hi) {
-        console.warn(`ingest recusado (${st.id}): campo ${k} = ${JSON.stringify(n)} fora de ${lo}..${hi}`) // aparece no log do wrangler
-        return json({ error: `campo ${k} ausente ou fora da faixa` }, 422)
-      }
-      v[k] = n
-    }
-    const age = typeof item.age === 'number' && Number.isFinite(item.age) ? Math.min(MAX_AGE_S, Math.max(0, Math.round(item.age))) : 0
-    const ts = nowTs - age
+  // Controle de qualidade: medida fora da faixa física vira vazia (as outras da leitura ficam) e o fato vira um evento "qc".
+  // Recusar o lote inteiro fazia a estação reenviar o mesmo lote a cada ciclo até descartá-lo, perdendo todas as leituras dele.
+  const { kept, qc, stale } = checkItems(items, forcedNull)
+  // reenvio de um lote já guardado (a resposta anterior se perdeu): não grava de novo, senão a chuva contaria em dobro
+  const known = kept.length ? await existingNear(env, st.id, kept.map((k) => nowTs - k.age)) : []
+  let dups = 0
+  for (const { age, v } of kept) {
+    const place = placeReading(nowTs - age, v, known)
+    if (place.dup) { dups++; continue }
+    const ts = place.ts
+    known.push({ ts, ...v })
     writes.push(ins.bind(st.id, ts, v.temp, v.hum, v.pres, v.wind, v.gust, v.dir, v.rain, v.vbat, v.rssi))
     stamps.push(ts)
     if (!latest || ts >= latest.ts) latest = { ts, temp: v.temp, hum: v.hum, pres: v.pres, wind: v.wind, gust: v.gust, dir: v.dir, rain: v.rain, vbat: v.vbat, rssi: v.rssi }
+  }
+  if (qc.length || stale) {
+    console.warn(`qc (${st.id}): ${JSON.stringify(qc)}${stale ? `, ${stale} leitura(s) com mais de 7 dias descartada(s)` : ''}`)
+    writes.push(env.DB.prepare('INSERT INTO events (station_id, ts, kind, data) VALUES (?,?,?,?)').bind(st.id, nowTs, 'qc', JSON.stringify({ discarded: qc.slice(0, 12), stale })))
   }
 
   // eventos do firmware (reinício, falha de atualização...)
@@ -235,13 +236,6 @@ async function ingest(req: Request, env: Env, ctx: ExecutionContext) {
   count('rows', items.length); count('d1w', writes.length + 4) // gravações estimadas: as de cima + o resumo por hora
   await env.DB.batch(writes)
   if (stamps.length) await rebuildTouched(env, st.id, stamps) // resumo por hora das horas que este lote tocou
-  if (Math.random() < 0.01) {
-    await env.DB.batch([
-      env.DB.prepare('DELETE FROM readings WHERE ts < ?').bind(nowTs - 400 * 86400),
-      env.DB.prepare('DELETE FROM readings_hourly WHERE hour < ?').bind(Math.floor((nowTs - 800 * 86400) / 3600)),
-      env.DB.prepare('DELETE FROM events WHERE ts < ?').bind(nowTs - 120 * 86400),
-    ])
-  }
 
   const fwMeta = await otaFor(env, st.id)
   // o aviso aos navegadores já leva o que mudou: eles atualizam sem buscar a lista de novo
@@ -262,13 +256,28 @@ async function ingest(req: Request, env: Env, ctx: ExecutionContext) {
   return signedJson(auth, {
     ts: nowTs,
     fmt: 2, // aceita o envio em colunas (o firmware 0.5+ passa a usá-lo depois de ver isto)
-    stored: items.length,
+    stored: stamps.length,
+    ...(dups ? { duplicates: dups } : {}),
     config: sendCfg ? cfg : null,
     // só oferece atualização quando a versão publicada é DIFERENTE da instalada (não "mais nova")
     ota: fwMeta && fw !== fwMeta.version ? fwMeta : null,
     ...(cmdOut ? { cmd: cmdOut } : {}),
     ...(auth.signed ? { nonce } : {}),
   })
+}
+
+/** Quanto tempo cada coisa fica guardada. As horas resumidas duram o dobro das leituras: o histórico longo continua. */
+export const RETENTION = { readingsDays: 400, hourlyDays: 800, eventsDays: 120, auditDays: 400 }
+
+async function prune(env: Env) {
+  const now = Math.floor(Date.now() / 1000)
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM readings WHERE ts < ?').bind(now - RETENTION.readingsDays * 86400),
+    env.DB.prepare('DELETE FROM readings_hourly WHERE hour < ?').bind(Math.floor((now - RETENTION.hourlyDays * 86400) / 3600)),
+    env.DB.prepare('DELETE FROM events WHERE ts < ?').bind(now - RETENTION.eventsDays * 86400),
+    env.DB.prepare('DELETE FROM audit WHERE ts < ?').bind(now - RETENTION.auditDays * 86400),
+    env.DB.prepare('DELETE FROM claims WHERE expires_at < ?').bind(now),
+  ])
 }
 
 async function firmwareDownload(req: Request, env: Env) {
@@ -407,14 +416,19 @@ async function createStation(env: Env, actor: Actor, raw: Uint8Array) {
   return json({ id, ...m, config: cfg, key }, 201)
 }
 
-async function updateStation(env: Env, id: string, raw: Uint8Array) {
+/** Campos que só o administrador muda (no assistente da placa, com o cabo): o que está montado e em que pino. */
+export const BOARD_KEYS = ['env_sensor', 'has_wind', 'has_vane', 'has_rain', 'pin_sda', 'pin_scl', 'pin_wind', 'pin_rain', 'pin_vbat', 'pin_i2c_pwr'] as const
+
+async function updateStation(env: Env, id: string, raw: Uint8Array, isAdmin: boolean) {
   const body = parseJson(raw)
   if (!body) return json({ error: 'JSON inválido' }, 400)
   const cur = await env.DB.prepare(`SELECT ${COLS} FROM stations WHERE id = ?`).bind(id).first<StationRow>()
   if (!cur) return json({ error: 'estação não encontrada' }, 404)
   const m = meta(body, cur)
   const old = parseConfig(cur.config)
-  const cfg = { ...cleanConfig((body.config as Record<string, unknown>) ?? body, old), version: old.version + 1 }
+  const input = { ...((body.config as Record<string, unknown>) ?? body) }
+  if (!isAdmin) for (const k of BOARD_KEYS) delete input[k]
+  const cfg = { ...cleanConfig(input, old), version: old.version + 1 }
   const bad = pinProblem(cfg)
   if (bad) return json({ error: bad }, 422)
   await env.DB.prepare('UPDATE stations SET name=?, city=?, lat=?, lon=?, alt=?, config=? WHERE id=?').bind(m.name, m.city, m.lat, m.lon, m.alt, JSON.stringify(cfg), id).run()
@@ -646,7 +660,7 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
     const row = await env.DB.prepare('SELECT owner_email FROM stations WHERE id = ?').bind(id).first<{ owner_email: string | null }>()
     if (!row) return json({ error: 'estação não encontrada' }, 404)
     if (!canManage(actor, row.owner_email)) return forbidden()
-    if (!sub && m === 'PUT') return audited(env, actor, 'estacao.alterada', id, await updateStation(env, id, raw))
+    if (!sub && m === 'PUT') return audited(env, actor, 'estacao.alterada', id, await updateStation(env, id, raw, adminOnly))
     // remover, trocar a chave, parear e firmware: só administrador (o dono altera os ajustes, não o dispositivo)
     if (!adminOnly) return forbidden()
     if (!sub && m === 'DELETE') return audited(env, actor, 'estacao.removida', id, await deleteStation(env, id))
@@ -683,8 +697,11 @@ export default {
   },
 
   /** A cada 5 minutos: avisa de estações que pararam de enviar e completa o resumo por hora. */
-  async scheduled(_event: ScheduledEvent, env: Env, ctx: ExecutionContext) {
+  async scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext) {
     ctx.waitUntil(evaluateOffline(env))
     ctx.waitUntil(backfillHourly(env).catch((e) => console.warn('resumo por hora', e)))
+    // retenção, uma vez por dia (03:00 de Brasília): antes rodava por sorteio dentro de 1% dos envios
+    const t = new Date(event.scheduledTime)
+    if (t.getUTCHours() === 6 && t.getUTCMinutes() < 5) ctx.waitUntil(prune(env).catch((e) => console.warn('retenção', e)))
   },
 }
