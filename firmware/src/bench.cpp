@@ -8,6 +8,7 @@
 #include "config.h"
 #include "console.h"
 #include "events.h"
+#include "led.h"
 #include "log.h"
 #include "net.h"
 #include "power.h"
@@ -237,20 +238,18 @@ static void addRoutes() {
   });
 }
 
-bool benchRun(uint8_t minutes, bool apOnly) {
+bool benchRun(uint8_t minutes) {
   if (minutes == 0) return false;
-  staOk = !apOnly && WiFi.status() == WL_CONNECTED;
+  // prioridade ao Wi-Fi que a estação já conhece: conectada, a página abre nele. Só sem Wi-Fi ela cria a própria rede (aberta, sem
+  // senha, até 3 aparelhos), que não depende de roteador nem de internet.
+  staOk = WiFi.status() == WL_CONNECTED;
   setCpuFrequencyMhz(160);
-
-  // rede própria: não depende de roteador nem de internet, e continua valendo se o Wi-Fi da casa falhou
   WiFi.persistent(false);
-  WiFi.mode(staOk ? WIFI_AP_STA : WIFI_AP);
+  if (!staOk) WiFi.mode(WIFI_AP);
   uint8_t mac[6];
   WiFi.macAddress(mac);
   snprintf(apSsid, sizeof(apSsid), "EstacaoCalib-%02X%02X", mac[4], mac[5]);
-  char pass[16];
-  snprintf(pass, sizeof(pass), "meteo%02X%02X", mac[4], mac[5]);
-  apOk = WiFi.softAP(apSsid, pass, 1, 0, 3);  // no máximo 3 aparelhos; com o Wi-Fi da casa ligado o canal é o dele
+  apOk = !staOk && WiFi.softAP(apSsid, nullptr, 1, 0, 3);
   if (!apOk && !staOk) {
     LOG("modo calibracao: nao consegui abrir a rede da estacao\n");
     WiFi.mode(WIFI_OFF);
@@ -261,9 +260,10 @@ bool benchRun(uint8_t minutes, bool apOnly) {
   char host[24];
   snprintf(host, sizeof(host), "estacao-%02x%02x", mac[4], mac[5]);
   const bool mdns = staOk && MDNS.begin(host);
-  if (apOk) LOG("Modo calibracao por %u min: rede %s (senha %s), http://%s\n", minutes, apSsid, pass, WiFi.softAPIP().toString().c_str());
+  if (apOk) LOG("Modo calibracao por %u min: rede aberta %s, http://%s\n", minutes, apSsid, WiFi.softAPIP().toString().c_str());
   if (staOk) LOG("Modo calibracao: http://%s.local ou http://%s\n", host, WiFi.localIP().toString().c_str());
 
+  ledMode(LED_BENCH);  // pisca rápido enquanto a página está no ar
   vaneOk = vaneStart();
   rainAttach();
   rainBase = rtcRainTips;
@@ -340,6 +340,7 @@ bool benchRun(uint8_t minutes, bool apOnly) {
   if (cfg.hasWind) detachInterrupt(digitalPinToInterrupt(PIN_WIND));
   WiFi.mode(staOk ? WIFI_STA : WIFI_OFF);
   apOk = false;
+  ledMode(LED_OFF);
   // quem encerrou pelo BOOT pode ainda estar com ele apertado: sem esperar soltar, o envio seguinte leria isso como "abrir o portal"
   if (!strcmp(endWhy, "BOOT")) {
     const uint32_t t = millis();

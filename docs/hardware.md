@@ -53,7 +53,7 @@ Padrão do projeto (o site muda qualquer um deles na página da estação, em o 
 | Chuva | **GPIO3** | OUT do DRV5032 do pluviômetro. Acorda do deep sleep. |
 | Bateria | **GPIO0** (ADC) | Meio do divisor 1 MΩ + 1 MΩ, com 100 nF para o GND |
 | Alimentação I²C (opcional) | não usado; sugerido **GPIO10** | VCC do AS5600, do BME280 e do MS5611, no lugar do 3V3. Veja abaixo. |
-| Portal | GPIO9 (BOOT) | Botão da placa. Nos primeiros 6 s depois de ligar ou de um RESET: toque rápido abre o modo calibração e teste (rede própria da estação); segurado por 2 s abre o portal Wi-Fi. Não segure BOOT durante o reset: isso coloca o ESP32-C3 no modo de gravação. |
+| Portal | GPIO9 (BOOT) | Botão da placa. Nos primeiros 6 s depois de ligar ou de um RESET: toque rápido pede o modo calibração e teste (no Wi-Fi conhecido; sem ele, na rede aberta EstacaoCalib-XXXX); segurado por 2 s abre o portal Wi-Fi. LED (GPIO8, o da SuperMini): pisca devagar no portal, rápido na calibração. Não segure BOOT durante o reset: isso coloca o ESP32-C3 no modo de gravação. |
 
 Por que esses pinos: só GPIO0 a GPIO5 acordam o ESP32-C3 do deep sleep, GPIO0 a GPIO4 são ADC1 (a leitura da bateria precisa de um deles), e GPIO2, GPIO8 e GPIO9 são pinos de boot. Os módulos I²C já trazem pull-up de 10 kΩ.
 

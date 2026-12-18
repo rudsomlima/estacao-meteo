@@ -10,6 +10,7 @@
 #include "blackbox.h"
 #include "config.h"
 #include "events.h"
+#include "led.h"
 #include "log.h"
 #include "sensors.h"
 #include "uptime.h"
@@ -155,7 +156,9 @@ bool runPortal() {
   WiFi.macAddress(mac);
   char ap[32];
   snprintf(ap, sizeof(ap), "EstacaoMeteo-%02X%02X", mac[4], mac[5]);
+  ledMode(LED_PORTAL);  // pisca devagar enquanto o portal está aberto
   const bool ok = wm.startConfigPortal(ap);
+  ledMode(LED_OFF);
   if (ok) {
     wifiSsid = WiFi.SSID(); wifiPass = WiFi.psk();
     serverUrl = pServer.getValue(); deviceKey = pKey.getValue(); stationId = pId.getValue();

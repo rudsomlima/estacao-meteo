@@ -6,7 +6,7 @@ Cada estação precisa de quatro ajustes. Faça nesta ordem.
 
 O AS5600 mede o ângulo direto, então **não há calibração de campo**: falta só dizer onde fica o norte.
 
-**Sem cabo:** abra o **modo calibração e teste** ([como abrir e acessar](firmware.md#modo-calibração-e-teste-sem-cabo-serial)): aperte RESET e dê um toque no botão BOOT nos primeiros 6 s, conecte o celular na rede `EstacaoCalib-XXXX` (senha `meteoXXXX`) e abra `http://192.168.4.1`. Também abre ao ligar (`bench_min` maior que 0) ou pelo site, em *Diagnóstico*.
+**Sem cabo:** abra o **modo calibração e teste** ([como abrir e acessar](firmware.md#modo-calibração-e-teste-sem-cabo-serial)): aperte RESET e dê um toque no botão BOOT nos primeiros 6 s (o LED pisca rápido quando a página abre). Ela abre no Wi-Fi que a estação já conhece (o site mostra o link); sem Wi-Fi, conecte o celular na rede aberta `EstacaoCalib-XXXX` e abra `http://192.168.4.1`. Também abre ao ligar (`bench_min` maior que 0) ou pelo site, em *Diagnóstico*.
 
 1. Confira se o campo *Ímã da biruta* mostra "ima ok".
 2. Aponte a biruta para o **norte geográfico** e toque em *Mostrar o ângulo do norte*.

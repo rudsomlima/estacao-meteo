@@ -18,11 +18,11 @@
 
   Primeiro uso: sem rede salva a estação abre o ponto de acesso "EstacaoMeteo-XXXX" (portal cativo).
   Botão BOOT, nos primeiros 6 s depois de ligar ou de apertar RESET (NÃO o segure ao ligar: com GPIO9 em nível baixo no reset
-  o ESP32-C3 entra em modo de gravação e o firmware nem roda): um toque abre o modo calibração e teste pela rede própria da
-  estação (EstacaoCalib-XXXX); segurado por 1,5 s abre o portal Wi-Fi. Pelo cabo, o site manda {"cmd":"portal"}.
+  o ESP32-C3 entra em modo de gravação e o firmware nem roda): um toque pede o modo calibração e teste (três piscadas do
+  LED confirmam); segurado por 1,5 s abre o portal Wi-Fi. O LED pisca devagar no portal e rápido na calibração (led.cpp). Pelo cabo, o site manda {"cmd":"portal"}.
   Modo calibração e teste (bench.cpp): página local com as leituras ao vivo, o ângulo do norte da biruta e a varredura I²C.
-  Abre por quatro caminhos: BOOT (acima), ao ligar por `bench_min` minutos (depois do primeiro envio), pedido do site
-  (comando "bench" na resposta do envio) e, se o Wi-Fi falhar, pela rede própria da estação.
+  Abre por três caminhos: BOOT (acima), ao ligar por `bench_min` minutos e pedido do site (comando "bench" na resposta do envio).
+  A página sempre abre primeiro no Wi-Fi que a estação já conhece; se ele não conecta, ela cria a rede aberta EstacaoCalib-XXXX.
 
   USB: o mesmo firmware serve para a bancada e para o campo. Sem computador do outro lado do cabo (bateria, painel solar,
   carregador) a porta USB nunca é aberta e o ciclo é o de baixo consumo. Com um computador plugado, ao ligar a placa
@@ -39,6 +39,7 @@
 #include "console.h"
 #include "cycle.h"
 #include "events.h"
+#include "led.h"
 #include "log.h"
 #include "power.h"
 #include "sensors.h"
@@ -79,7 +80,7 @@ void setup() {
   Wire.setClock(400000);  // os três sensores aceitam o modo rápido: menos tempo acordada
   if (coldBoot) {
     // BOOT é o GPIO9: segurá-lo ao ligar coloca o ESP32-C3 em modo de gravação. Por isso o botão se usa DEPOIS que a placa
-    // liga, numa janela de 6 s: um toque abre o modo calibração (rede própria da estação); segurado por 1,5 s abre o portal Wi-Fi.
+    // liga, numa janela de 6 s: um toque pede o modo calibração (sendIfDue o abre depois do primeiro envio); segurado por 1,5 s abre o portal Wi-Fi.
     const uint32_t tb = millis();
     while (millis() - tb < BOOT_WINDOW_MS && !bootPortal && !bootBench) {
       if (digitalRead(PIN_BOOT) == LOW) {
@@ -89,22 +90,13 @@ void setup() {
           while (digitalRead(PIN_BOOT) == LOW && millis() - t1 < BOOT_HOLD_PORTAL_MS) delay(10);
           if (digitalRead(PIN_BOOT) == LOW) bootPortal = true;
           else bootBench = true;
+          ledAck();  // três piscadas: a placa viu o botão (o modo em si começa depois da conexão ao Wi-Fi)
         }
       }
       delay(20);
     }
     rtcRainTips = 0;
     rtcCount = 0;
-    if (bootBench) {
-      // pela rede da própria estação: funciona sem roteador e sem Wi-Fi salvo, e antes de qualquer envio
-      const uint8_t mins = max<uint8_t>(cfg.benchMin, BENCH_MANUAL_MIN);
-      if (benchAllowed()) {
-        pushEvent(EV_BENCH, mins, 1);  // b = 1: só pela rede da estação (sem o endereço na rede da casa)
-        if (benchRun(mins, true)) bootPortal = true;  // pediu o portal pela página: o envio a seguir o abre
-      } else {
-        pushEvent(EV_BENCH, 0, 1, "bateria");  // o site fica sabendo que o pedido foi recusado
-      }
-    }
     if (usbPlugged()) {  // sem computador do outro lado do cabo não se espera nada
       usbOpen();
       bbPrint();  // o que aconteceu nas vezes anteriores, inclusive na tomada

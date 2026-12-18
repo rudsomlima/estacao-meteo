@@ -14,6 +14,14 @@ constexpr uint8_t DEF_PIN_I2C_PWR = SCH_DEF_pin_i2c_pwr;  // 255 = não usado (V
 constexpr int PIN_BOOT = 9;   // botão BOOT, nos 6 s depois de ligar: toque = modo calibração, segurar = portal Wi-Fi
 constexpr uint32_t BOOT_WINDOW_MS = 6000;       // janela depois de ligar em que o BOOT é lido (NÃO segurá-lo ao ligar: modo de gravação)
 constexpr uint32_t BOOT_HOLD_PORTAL_MS = 1500;  // apertado por mais que isto = portal; menos = modo calibração
+// LED da placa, que pisca no portal (devagar) e no modo calibração (rápido). GPIO8 é o LED da SuperMini (aceso em nível baixo) e já fica
+// fora dos pinos dos sensores. Outra placa: defina no platformio.ini, por exemplo build_flags = -DPIN_LED=10 -DLED_ACTIVE_LOW=0
+#ifndef PIN_LED
+#define PIN_LED 8
+#endif
+#ifndef LED_ACTIVE_LOW
+#define LED_ACTIVE_LOW 1
+#endif
 
 constexpr float VBAT_DIV = 2.0f;        // relação do divisor (2 resistores iguais = 2,0)
 
@@ -38,7 +46,7 @@ constexpr uint32_t PORTAL_TIMEOUT_S = 180;
 // ---------------- versão ----------------
 // Mude a cada firmware que publicar pelo site: a estação só atualiza quando a versão publicada é DIFERENTE desta.
 #ifndef FW_VERSION
-#define FW_VERSION "0.6.6"
+#define FW_VERSION "0.6.7"
 #endif
 
 // ---------------- limites ----------------

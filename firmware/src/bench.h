@@ -12,11 +12,12 @@ bool benchAllowed();
  * estado da rede. Dura `minutes` minutos (a página estende de 10 em 10, até 60 no total) ou até o botão "Terminar" da página,
  * um toque no BOOT ou a bateria chegar ao nível crítico. A estação segue a rotina normal depois.
  *
- * Duas portas de acesso, que podem valer ao mesmo tempo:
- *  - pela rede Wi-Fi da casa (http://estacao-xxxx.local ou o IP), se a estação já está conectada e `apOnly` é falso;
- *  - pela rede da própria estação, "EstacaoCalib-XXXX" (senha "meteo" + os 4 caracteres do nome), em http://192.168.4.1.
- *    Ela não depende de roteador nem de internet, por isso é o caminho do botão BOOT e de quando o Wi-Fi falha.
+ * Dois caminhos, nesta ordem de prioridade:
+ *  1. Wi-Fi da casa: se a estação está conectada (chame depois do envio), a página abre nele (http://estacao-xxxx.local ou o IP).
+ *  2. Sem Wi-Fi conectado, a estação cria a rede aberta (sem senha) "EstacaoCalib-XXXX" e a página abre em http://192.168.4.1.
+ *     Não depende de roteador nem de internet.
+ * O LED da placa pisca rápido enquanto o modo está aberto.
  *
  * Devolve true se a pessoa pediu o portal de configuração Wi-Fi pela página (o chamador o abre).
  */
-bool benchRun(uint8_t minutes, bool apOnly = false);
+bool benchRun(uint8_t minutes);

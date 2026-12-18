@@ -149,7 +149,7 @@ export default function StationSettings({ readings, station, source, tab: tabPro
         <p className={`mb-4 rounded-xl border px-3 py-2 text-sm ${benchOpen ? 'border-cyan' : 'border-line text-ink-3'}`}>
           {benchOpen ? 'Modo calibração aberto: ' : 'Modo calibração (fechado; abre pelo botão BOOT, ao ligar a placa ou por pedido em Diagnóstico): '}
           <a className="text-cyan underline" href={`http://${String(bench.ip)}`} target="_blank" rel="noreferrer">abrir http://{String(bench.ip)}</a>
-          <span className="block text-xs text-ink-3">Funciona num aparelho na mesma rede Wi-Fi da estação. Sem roteador: conecte na rede EstacaoCalib-XXXX da placa (senha meteoXXXX, com o mesmo final do nome) e abra http://192.168.4.1.</span>
+          <span className="block text-xs text-ink-3">Funciona num aparelho na mesma rede Wi-Fi da estação. Se a estação não conectar ao Wi-Fi, ela cria a rede aberta EstacaoCalib-XXXX (sem senha): conecte nela e abra http://192.168.4.1. O LED da placa pisca rápido enquanto o modo está aberto.</span>
         </p>
       )}
 

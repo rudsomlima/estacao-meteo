@@ -20,6 +20,10 @@ static bool portalDue(uint8_t fails) { return fails == 3 || fails == 9 || fails 
 void sendIfDue(bool urgent) {
   const bool missing = wifiSsid.isEmpty() || serverUrl.isEmpty() || (deviceKey.isEmpty() && claimCode.isEmpty()) || (signedMode() && stationId.isEmpty());
   const bool forcePortal = coldBoot && (bootPortal || digitalRead(PIN_BOOT) == LOW);
+  // modo calibração: o toque no BOOT o pede na hora (10 min); `bench_min` o abre ao ligar. Os dois depois do primeiro envio, que
+  // vai pelo Wi-Fi conhecido: assim a página abre nele e o site recebe o endereço. Sem Wi-Fi, abre pela rede própria da estação.
+  const bool benchWanted = coldBoot && (bootBench || cfg.benchMin > 0);
+  const uint8_t benchMinutes = bootBench ? max<uint8_t>(cfg.benchMin, BENCH_MANUAL_MIN) : cfg.benchMin;
   // sem leitura de sensor não há o que juntar: o sinal de vida (bateria e Wi-Fi) sai a cada `idle_every` ciclos
   const bool due = usbSendNow || urgent || coldBoot || rtcCount >= cfg.sendEvery || rtcCount >= MAX_BATCH || rtcSkipped >= max<uint8_t>(1, cfg.idleEvery);
   const bool wasCold = coldBoot;
@@ -30,6 +34,7 @@ void sendIfDue(bool urgent) {
   // Com o cabo num computador, o site configura a placa pela USB: o portal Wi-Fi (180 s sem atender a USB) só atrapalharia.
   // Sem o cabo ele abre normalmente; com o cabo, apertar BOOT nos primeiros 6 s depois de ligar também o abre.
   if (missing && !forcePortal && usbPlugged()) {
+    if (bootBench && benchAllowed()) { pushEvent(EV_BENCH, benchMinutes, 1); benchRun(benchMinutes); }  // sem Wi-Fi salvo: rede própria
     LOG("sem configuracao: configure pelo site (USB). O portal abre sem o cabo, ou apertando BOOT nos primeiros 6 s depois de ligar\n");
     return;
   }
@@ -39,9 +44,10 @@ void sendIfDue(bool urgent) {
   const bool portalAfterFails = !missing && !forcePortal && portalDue(rtcFails) && !usbPlugged();
   if (portalAfterFails) LOG("%u falhas seguidas de Wi-Fi: abrindo o portal EstacaoMeteo para escolher outra rede\n", (unsigned)rtcFails);
   const bool viaPortal = missing || forcePortal || portalAfterFails;
-  // modo calibração ao ligar: só depois do primeiro envio, para a estação aparecer no site logo ao ser ligada. Se o BOOT já o
-  // abriu neste boot, não repete.
-  const bool bench = wasCold && cfg.benchMin > 0 && !bootBench && (viaPortal || digitalRead(PIN_BOOT) == HIGH);
+  // `bench_min` ao ligar não abre se o BOOT está apertado (quem aperta quer o portal); o toque no BOOT sempre abre
+  const bool benchWish = wasCold && benchWanted && (bootBench || viaPortal || digitalRead(PIN_BOOT) == HIGH);
+  const bool bench = benchWish && benchAllowed();
+  if (benchWish && !bench) pushEvent(EV_BENCH, 0, 0, "bateria");  // recusado para proteger a bateria; o site vê
   bbStage(BB_WIFI);
   const bool connected = viaPortal ? runPortal() : wifiConnect(cfg.wifiTimeoutS * 1000UL);
   if (!connected) {
@@ -49,9 +55,9 @@ void sendIfDue(bool urgent) {
     LOG("sem Wi-Fi (%u falhas seguidas), %u leituras aguardam\n", rtcFails, rtcCount);
     netOff();
     // sem Wi-Fi é quando mais se precisa do diagnóstico: o modo calibração abre pela rede da própria estação
-    if (bench && !viaPortal && benchAllowed()) {
-      pushEvent(EV_BENCH, cfg.benchMin, 1);
-      if (benchRun(cfg.benchMin, true)) { runPortal(); netOff(); }
+    if (bench && (!viaPortal || bootBench)) {
+      pushEvent(EV_BENCH, benchMinutes, 1);  // b = 1: só pela rede da estação
+      if (benchRun(benchMinutes)) { runPortal(); netOff(); }
     }
     return;
   }
@@ -65,7 +71,7 @@ void sendIfDue(bool urgent) {
   }
 
   // o endereço vai neste envio, antes de abrir a página: o site mostra o link enquanto ela está no ar
-  if (bench) pushEvent(EV_BENCH, cfg.benchMin, 0, WiFi.localIP().toString().c_str());
+  if (bench) pushEvent(EV_BENCH, benchMinutes, 0, WiFi.localIP().toString().c_str());
   const float vbat = rtcCount ? rtcBuf[rtcCount - 1].vbat : 0;
   const PostResult r = postBatch(rtcBuf, rtcCount);
   bool benchCmd = false;  // o administrador pediu o modo calibração pelo site
@@ -86,7 +92,7 @@ void sendIfDue(bool urgent) {
     rtcFails = min<uint8_t>(rtcFails + 1, 250);  // as leituras e os eventos ficam guardados e vão no próximo envio
   }
   // ainda conectada: aproveita para calibrar sem cabo
-  uint8_t benchMins = bench ? cfg.benchMin : 0;
+  uint8_t benchMins = bench ? benchMinutes : 0;
   if (benchCmd) {
     LOG("modo calibracao pedido pelo administrador\n");
     if (benchAllowed()) {

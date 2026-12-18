@@ -197,16 +197,17 @@ Com a placa desta estação ligada ao computador e reconhecida pelo site (painel
 
 Uma página local com as leituras ao vivo (vento, rajada, direção e ângulo bruto, pulsos do anemômetro, chuva, temperatura, umidade, pressão, bateria), o estado do ímã da biruta, a **varredura I²C** (quais chips respondem em 0x36, 0x76 e 0x77), o botão para **achar e salvar o norte**, o estado da rede, a memória livre e a versão do firmware e da configuração. Serve para calibrar e para diagnosticar sem monitor serial.
 
-**Como abrir** (qualquer um dos quatro):
+**Como abrir** (qualquer um dos três):
 
-| Caminho | Como | Rede |
-|---|---|---|
-| Botão **BOOT** | Ligue a placa ou aperte RESET e, nos primeiros 6 s, dê **um toque rápido** no BOOT. Não segure ao ligar (modo de gravação). | Só a rede da estação. Não precisa de Wi-Fi salvo nem de roteador. |
-| Pelo site | *Configurações → Diagnóstico → Abrir o modo calibração e teste* (administrador). A estação recebe o pedido no **próximo envio**, que pode levar até `interval_min × send_every` minutos; o painel mostra pedido, entregue e aberto, e o link da página. Para entrar já, use o BOOT. | Rede da casa e rede da estação. |
-| Ao ligar | `bench_min` maior que 0: depois da primeira leitura enviada, a página abre por esse tempo. | Rede da casa e rede da estação (só a da estação, se o Wi-Fi falhou). |
-| Wi-Fi com falha | Se a placa não conecta ao ligar e `bench_min` é maior que 0, a página abre pela rede da estação. | Rede da estação. |
+| Caminho | Como |
+|---|---|
+| Botão **BOOT** | Ligue a placa ou aperte RESET e, nos primeiros 6 s, dê **um toque rápido** no BOOT (três piscadas do LED confirmam). Não segure ao ligar (modo de gravação). A página abre depois que a placa conecta ao Wi-Fi e envia a primeira leitura. |
+| Pelo site | *Configurações → Diagnóstico → Abrir o modo calibração e teste* (administrador). A estação recebe o pedido no **próximo envio**, que pode levar até `interval_min × send_every` minutos; o painel mostra pedido, entregue e aberto, e o link da página. Para entrar já, use o BOOT. |
+| Ao ligar | `bench_min` maior que 0: depois da primeira leitura enviada, a página abre por esse tempo. |
 
-**Como acessar.** Pela rede da casa: `http://estacao-xxxx.local` ou o IP (o site mostra o link). Pela rede da própria estação: conecte o celular em **`EstacaoCalib-XXXX`** (senha **`meteoXXXX`**, com o mesmo final `XXXX` do nome da rede, que são os 4 últimos dígitos do MAC) e a página abre sozinha, ou vá a `http://192.168.4.1`. Essa rede não tem internet e aceita até 3 aparelhos. A senha só evita conexões por engano: a página não tem login, então não deixe o modo aberto sem necessidade.
+**Como acessar (o Wi-Fi conhecido tem prioridade).** A estação primeiro conecta à rede Wi-Fi que já tem salva e a página abre nela: `http://estacao-xxxx.local` ou o IP (o site mostra o link). **Só se não conseguir conectar** ela cria a própria rede, **`EstacaoCalib-XXXX`, aberta e sem senha** (até 3 aparelhos): conecte o celular nela e a página abre sozinha, ou vá a `http://192.168.4.1`. Essa rede não tem internet. Como não há senha nem login, não deixe o modo aberto sem necessidade.
+
+**LED.** Com o LED da placa (GPIO8, o da SuperMini; outra placa: `-DPIN_LED=` e `-DLED_ACTIVE_LOW=` no `platformio.ini`), o estado é visível sem tela: **pisca devagar (1 s)** com o portal Wi-Fi aberto, **pisca rápido** no modo calibração e teste, **três piscadas** quando a placa vê o toque no BOOT, e **apagado** no resto do tempo.
 
 **Duração e fim.** Dura 10 min quando pedido pelo BOOT ou pelo site (ou `bench_min`, se for maior). A página tem *Mais 10 minutos* (máximo 60 no total) e *Terminar*; um toque no **BOOT** da placa também encerra. Acaba sozinho se a bateria chega ao nível crítico (e é recusado, com um evento no site, se já estiver nele). Depois a estação segue a rotina normal. O modo gasta bateria (rádio ligado): em campo, use-o só enquanto precisa.
 
