@@ -1,6 +1,7 @@
 #pragma once
 #include <ArduinoJson.h>
 #include "config.h"
+#include "logic.h"
 
 // ---------------- configuração padrão (o site sobrescreve) ----------------
 struct Settings {
@@ -13,6 +14,9 @@ struct Settings {
   float    kWind         = SCH_DEF_k_wind;   // m/s por (volta/s)
   float    windOffset    = SCH_DEF_wind_offset;  // m/s somados quando o rotor gira (vento de partida): v = a + k·f
   float    dirOffset     = SCH_DEF_dir_offset;
+  float    tempOffset    = SCH_DEF_temp_offset;   // °C somados à temperatura medida (calibração contra uma referência)
+  float    humOffset     = SCH_DEF_hum_offset;    // pontos de umidade relativa somados (o resultado fica entre 0 e 100 %)
+  float    presOffset    = SCH_DEF_pres_offset;   // hPa somados à pressão do nível da estação
   float    slowBelowV    = SCH_DEF_slow_below_v;
   float    criticalV     = SCH_DEF_critical_v;   // abaixo disso a estação só hiberna (depende da química da bateria)
   float    chargeAboveV  = SCH_DEF_charge_above_v;    // 0 = desligado; acima disso considera que está carregando e usa o intervalo curto
@@ -41,19 +45,7 @@ extern Settings cfg;
 #define PIN_VBAT (cfg.pinVbat)
 #define PIN_I2C_PWR (cfg.pinI2cPwr)
 
-/** Pinos aceitáveis no ESP32-C3: o da chuva precisa acordar do deep sleep (0-5) e o da bateria ser ADC1 (0-4). Sem repetir pino. */
-constexpr int PIN_NONE = 255;
-inline bool pinsValid(int sda, int scl, int wind, int rain, int vbat, int pwr) {
-  const int p[6] = {sda, scl, wind, rain, vbat, pwr};
-  for (int i = 0; i < 6; i++) {
-    if (i >= 4 && p[i] == PIN_NONE) continue;  // bateria e alimentação I²C são opcionais
-    bool ok = false;
-    for (uint8_t u : SCH_USABLE_PINS) if (u == p[i]) ok = true;
-    if (!ok) return false;
-    for (int j = i + 1; j < 6; j++) if (p[i] == p[j]) return false;
-  }
-  return rain <= SCH_PIN_RAIN_MAX && (vbat == PIN_NONE || vbat <= SCH_PIN_VBAT_MAX);
-}
+// pinsValid e PIN_NONE: logic.h (regras puras, com testes)
 
 extern Settings cfg;
 extern String wifiSsid, wifiPass, serverUrl, deviceKey, stationId;

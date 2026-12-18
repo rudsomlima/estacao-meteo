@@ -2,6 +2,7 @@
 
 #include "blackbox.h"
 #include "config.h"
+#include "guard.h"
 #include "cycle.h"
 #include "log.h"
 #include "power.h"
@@ -56,6 +57,7 @@ static bool measureAndStore(float vbat, uint16_t windSeconds) {
 static uint32_t cycleBase = 0;
 
 void windowCycle() {
+  guardArm(guardBudgetS());
   const uint32_t t0 = cycleBase;
   const float vbat = batteryVolts();
   updateLevel(vbat);
@@ -81,6 +83,7 @@ void continuousCycle() {
   if (vbat >= NO_BATTERY_V && rtcLevel == 2) { sleepFor(3600, false); return; }
 
   const uint32_t interval = min<uint32_t>(nextInterval(), MAX_WIND_SECONDS);
+  guardArm(interval + guardBudgetS());  // o vento é contado pelo intervalo inteiro antes do envio
   const bool urgent = measureAndStore(vbat, (uint16_t)interval);  // o vento é medido pelo intervalo inteiro
   sendIfDue(urgent);
 }

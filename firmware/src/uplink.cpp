@@ -81,6 +81,7 @@ void sendIfDue(bool urgent) {
     rtcFails = 0;
     clearEvents();
     bbDelivered();
+    otaConfirm();  // versão nova em prova: este envio a confirma
     if (r.modeChanged) { netOff(); LOG("modo de vento mudou: reiniciando\n"); ESP.restart(); }
     otaMaybeUpdate(r.ota, vbat);  // reinicia sozinha se atualizar
     // configuração nova aplicada: confirma agora, na mesma conexão (um envio sem leituras), em vez de esperar o próximo lote
@@ -89,6 +90,7 @@ void sendIfDue(bool urgent) {
     benchCmd = r.cmd == "bench";
   } else {
     bbSendFail();
+    otaNoteSendFail();
     rtcFails = min<uint8_t>(rtcFails + 1, 250);  // as leituras e os eventos ficam guardados e vão no próximo envio
   }
   // ainda conectada: aproveita para calibrar sem cabo

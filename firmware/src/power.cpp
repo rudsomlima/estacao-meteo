@@ -67,26 +67,6 @@ void sleepFor(uint32_t seconds, bool rainWake) {
  * Sem a folga, uma tensão parada na fronteira faria a estação trocar de estado a cada ciclo.
  * "Carregando" (painel solar dando carga) vale acima de `chargeAboveV`, com a mesma folga para sair.
  */
-void updateLevel(float vbat) {
-  const float h = 0.05f;
-  // sem bateria ligada (placa na USB ou o pino flutuando) a leitura oscila em torno de 1 V: não é bateria fraca, e tratar assim pararia os envios
-  if (vbat < NO_BATTERY_V) { rtcLevel = 0; rtcCharging = false; return; }
-  if (rtcLevel == 2) { if (vbat > cfg.criticalV + h) rtcLevel = 1; }
-  else if (vbat < cfg.criticalV) rtcLevel = 2;
-  if (rtcLevel == 1) { if (vbat > cfg.slowBelowV + h) rtcLevel = 0; }
-  else if (rtcLevel == 0 && vbat < cfg.slowBelowV) rtcLevel = 1;
+void updateLevel(float vbat) { batteryStep(rtcLevel, rtcCharging, vbat, cfg.slowBelowV, cfg.criticalV, cfg.chargeAboveV); }
 
-  if (cfg.chargeAboveV > 0) {
-    if (rtcCharging) { if (vbat < cfg.chargeAboveV - h) rtcCharging = false; }
-    else if (vbat >= cfg.chargeAboveV) rtcCharging = true;
-  } else {
-    rtcCharging = false;
-  }
-}
-
-uint32_t nextInterval() {
-  const uint32_t base = (uint32_t)cfg.intervalMin * 60;
-  if (rtcCharging) return min<uint32_t>(base, (uint32_t)cfg.chargeIntervalMin * 60);  // sobra energia: mede mais
-  if (rtcLevel >= 1) return base * max<uint8_t>(1, cfg.slowFactor);
-  return base;
-}
+uint32_t nextInterval() { return intervalFor(cfg.intervalMin, rtcLevel, rtcCharging, cfg.chargeIntervalMin, cfg.slowFactor); }

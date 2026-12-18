@@ -1,8 +1,7 @@
 #pragma once
+#include "logic.h"  // NO_BATTERY_V
 #include <Arduino.h>
 
-/** Abaixo disto não há célula ligada (pino flutuando ou só a USB). */
-constexpr float NO_BATTERY_V = 2.0f;
 
 /** Espera até o próximo ciclo: deep sleep em campo (não volta), acordada com computador plugado. */
 void sleepFor(uint32_t seconds, bool rainWake);

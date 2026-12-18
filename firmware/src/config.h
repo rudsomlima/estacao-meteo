@@ -46,7 +46,7 @@ constexpr uint32_t PORTAL_TIMEOUT_S = 180;
 // ---------------- versão ----------------
 // Mude a cada firmware que publicar pelo site: a estação só atualiza quando a versão publicada é DIFERENTE desta.
 #ifndef FW_VERSION
-#define FW_VERSION "0.6.8"
+#define FW_VERSION "0.7.0"
 #endif
 
 // ---------------- limites ----------------

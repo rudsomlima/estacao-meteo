@@ -1,5 +1,6 @@
 #include "settings.h"
 #include <Preferences.h>
+#include <type_traits>
 
 Settings cfg;
 String wifiSsid, wifiPass, serverUrl, deviceKey, stationId, claimCode;
@@ -15,7 +16,8 @@ static Preferences prefs;
   X(benchMin, "bench") X(slowFactor, "slowf") X(sendEvery, "sendn") X(continuousWind, "cont") X(urgentGustKmh, "urg") X(envSensor, "env") \
   X(hasWind, "hwind") X(hasVane, "hvane") X(hasRain, "hrain") X(rainBoth, "rboth") \
   X(pinSda, "psda") X(pinScl, "pscl") X(pinWind, "pwind") X(pinRain, "prain") X(pinVbat, "pvbat") X(pinI2cPwr, "pipwr") X(wifiTxSave, "txs") X(idleEvery, "idle")
-#define CFG_F(X)   X(mmPerTip, "mmtip") X(kWind, "kwind") X(windOffset, "woff") X(dirOffset, "north") X(slowBelowV, "slowv") X(criticalV, "critv") X(chargeAboveV, "chgv")
+#define CFG_F(X)   X(mmPerTip, "mmtip") X(kWind, "kwind") X(windOffset, "woff") X(dirOffset, "north") X(slowBelowV, "slowv") X(criticalV, "critv") X(chargeAboveV, "chgv") \
+  X(tempOffset, "toff") X(humOffset, "hoff") X(presOffset, "poff")
 
 /** A estrutura do firmware 0.4.x, para ler o bloco antigo uma vez e passar para campo a campo. */
 struct SettingsV1 {
@@ -87,7 +89,9 @@ void saveNetwork() {
 bool applyRemoteConfig(JsonObjectConst c) {
   const uint8_t oldMode = cfg.continuousWind;
   // limites iguais aos do servidor e do site (schema_gen.h)
-#define APPLY(json, m, lo, hi) cfg.m = (decltype(cfg.m))constrain((float)(c[json] | (float)cfg.m), lo, hi);
+  // campos inteiros são arredondados (9,9999 vira 10, não 9), como no servidor
+#define APPLY(json, m, lo, hi) { const float v = constrain((float)(c[json] | (float)cfg.m), lo, hi); \
+    cfg.m = std::is_integral<decltype(cfg.m)>::value ? (decltype(cfg.m))lroundf(v) : (decltype(cfg.m))v; }
   SCHEMA_FIELDS(APPLY)
 #undef APPLY
   // pinos: só aceita um conjunto válido; qualquer mudança reinicia a placa para religar interrupções e I2C nos pinos novos

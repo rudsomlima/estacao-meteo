@@ -39,7 +39,9 @@
 #include "console.h"
 #include "cycle.h"
 #include "events.h"
+#include "guard.h"
 #include "led.h"
+#include "ota.h"
 #include "log.h"
 #include "power.h"
 #include "sensors.h"
@@ -56,6 +58,7 @@ void setup() {
   pinMode(PIN_BOOT, INPUT_PULLUP);
   const esp_sleep_wakeup_cause_t cause = esp_sleep_get_wakeup_cause();
   loadAll();
+  guardArm(guardBudgetS());  // vigia da acordada: se algo travar daqui em diante, a placa dorme e tenta de novo (guard.h)
 
   if (cause == ESP_SLEEP_WAKEUP_GPIO) {  // basculada do pluviômetro acordou o deep sleep
     rainWoke();
@@ -70,6 +73,8 @@ void setup() {
   else rainCheck();  // basculada que tenha ocorrido entre o despertar e aqui
   rtcBootCount++;
   const esp_reset_reason_t reason = esp_reset_reason();
+  otaBootCheck();  // versão nova em prova que vem falhando: volta à anterior (ota.h)
+  if (guardFiredBefore()) pushEvent(EV_BOOT, (int32_t)reason, (int32_t)rtcBootCount, "vigia");  // a acordada anterior travou
   if (reason != ESP_RST_DEEPSLEEP) {  // acordar do sono é rotina; os outros motivos (queda de tensão, watchdog...) interessam
     pushEvent(EV_BOOT, (int32_t)reason, (int32_t)rtcBootCount, coldBoot ? "power-on" : "timer");
     bbBegin((uint8_t)reason);

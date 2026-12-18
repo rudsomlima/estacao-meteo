@@ -62,9 +62,7 @@ static float instantHz(int64_t now) {
 }
 
 /** m/s a partir de voltas por segundo: v = a + k·f (com o rotor parado, 0). */
-static float speedOf(float hz) {
-  return hz > 0 ? cfg.windOffset + cfg.kWind / WIND_PULSES_PER_REV * hz : 0;
-}
+static float speedOf(float hz) { return windSpeed(hz, cfg.kWind, cfg.windOffset, WIND_PULSES_PER_REV); }
 constexpr int64_t RAIN_DEBOUNCE_US = 80000;
 static volatile int64_t lastRainUs = -RAIN_DEBOUNCE_US;
 

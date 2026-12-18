@@ -15,6 +15,7 @@
 #include "sensors.h"
 #include "settings.h"
 #include "state.h"
+#include "guard.h"
 #include "usblink.h"
 #include "wind.h"
 
@@ -246,6 +247,8 @@ static void addRoutes() {
 
 bool benchRun(uint8_t minutes) {
   if (minutes == 0) return false;
+  guardArm(60 * 60 + 300);  // a página pode estender o modo até 60 min; o vigia só cobre um travamento
+  GuardResume resume;
   // prioridade ao Wi-Fi que a estação já conhece: conectada, a página abre nele. Só sem Wi-Fi ela cria a própria rede (aberta, sem
   // senha, até 3 aparelhos), que não depende de roteador nem de internet.
   staOk = WiFi.status() == WL_CONNECTED;

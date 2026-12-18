@@ -11,6 +11,7 @@
 #include "blackbox.h"
 #include "config.h"
 #include "events.h"
+#include "guard.h"
 #include "led.h"
 #include "log.h"
 #include "sensors.h"
@@ -175,6 +176,8 @@ void ensureTimeSynced() {
 }
 
 bool runPortal() {
+  guardArm(PORTAL_TIMEOUT_S + 60);  // o portal tem prazo próprio; o vigia só cobre um travamento dele
+  GuardResume resume;
   WiFiManager wm;
   char benchBuf[6];
   snprintf(benchBuf, sizeof(benchBuf), "%u", cfg.benchMin);

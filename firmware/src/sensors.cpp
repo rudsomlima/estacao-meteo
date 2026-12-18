@@ -119,6 +119,11 @@ Env readEnv(uint8_t samples) {
     }
     default: break;  // 0: sem sensor, só o sinal de vida
   }
+  if (e.ok) {  // calibração contra uma referência (Configurações > Calibração)
+    e.t += cfg.tempOffset;
+    if (!isnan(e.h)) e.h = constrain(e.h + cfg.humOffset, 0.0f, 100.0f);
+    if (!isnan(e.p)) e.p += cfg.presOffset;
+  }
   return e;
 }
 
