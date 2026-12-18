@@ -47,7 +47,7 @@ function sensorsOf(c: StationConfig, r: Reading) {
 
 const PORTAL = [
   ['1', 'Ligue a estação', 'Sem rede salva ela abre sozinha o ponto de acesso EstacaoMeteo-XXXX.'],
-  ['2', 'Já tem rede salva?', 'Ligue a placa e, nos primeiros 6 segundos, aperte o botão BOOT por meio segundo. Não segure o BOOT ao ligar: a placa entraria em modo de gravação.'],
+  ['2', 'Já tem rede salva?', 'Ligue a placa (ou aperte RESET) e, nos primeiros 6 segundos, SEGURE o botão BOOT por 2 segundos. Um toque rápido abre o modo calibração, não o portal. Não segure o BOOT ao ligar: a placa entraria em modo de gravação.'],
   ['3', 'Conecte pelo celular', 'A página de configuração abre sozinha (ou acesse 192.168.4.1). Escolha a rede, a senha e preencha o código de pareamento.'],
   ['4', 'Com a placa no computador', 'Mais fácil: no painel do administrador, em Site e placas, grave e configure a placa pela USB, sem portal.'],
 ]
@@ -147,9 +147,9 @@ export default function StationSettings({ readings, station, source, tab: tabPro
 
       {bench && (
         <p className={`mb-4 rounded-xl border px-3 py-2 text-sm ${benchOpen ? 'border-cyan' : 'border-line text-ink-3'}`}>
-          {benchOpen ? 'Modo bancada aberto: ' : 'Modo bancada (fechado; abre ao ligar a placa): '}
+          {benchOpen ? 'Modo calibração aberto: ' : 'Modo calibração (fechado; abre pelo botão BOOT, ao ligar a placa ou por pedido em Diagnóstico): '}
           <a className="text-cyan underline" href={`http://${String(bench.ip)}`} target="_blank" rel="noreferrer">abrir http://{String(bench.ip)}</a>
-          <span className="block text-xs text-ink-3">Funciona num aparelho na mesma rede Wi-Fi da estação.</span>
+          <span className="block text-xs text-ink-3">Funciona num aparelho na mesma rede Wi-Fi da estação. Sem roteador: conecte na rede EstacaoCalib-XXXX da placa (senha meteoXXXX, com o mesmo final do nome) e abra http://192.168.4.1.</span>
         </p>
       )}
 
@@ -208,7 +208,7 @@ export default function StationSettings({ readings, station, source, tab: tabPro
       {tab === 'diagnostico' && (
         <div className="grid gap-4 lg:grid-cols-2">
           <Panel id="eventos" title="Reinícios e eventos" hint={`${events.length} registros`}>
-            <p className="mb-3 text-xs text-ink-3">Reinícios fora do sono de rotina, atualizações e o modo bancada. Quedas de tensão repetidas costumam apontar para a bateria ou o regulador.</p>
+            <p className="mb-3 text-xs text-ink-3">Reinícios fora do sono de rotina, atualizações e o modo calibração. Quedas de tensão repetidas costumam apontar para a bateria ou o regulador.</p>
             <DiagnosticsPanel station={station} readings={readings} events={events} />
           </Panel>
           <Panel id="firmware" title="Firmware pelo ar" hint={station.fw_version ? `instalado ${station.fw_version}` : undefined}>
@@ -219,7 +219,7 @@ export default function StationSettings({ readings, station, source, tab: tabPro
 
       {tab === 'instalacao' && (
         <div className="grid gap-4">
-          <Panel id="cfg-instalacao" title="Nome, local e modo bancada" hint={`versão ${station.config.version}`}>
+          <Panel id="cfg-instalacao" title="Nome, local e modo calibração" hint={`versão ${station.config.version}`}>
             <ConfigSection section="instalacao" station={draft} source={source} onChange={setDraft} />
           </Panel>
           <Panel id="primeiro-acesso" title={<span className="flex items-center gap-2"><BatteryCharging className="h-5 w-5 text-cyan" aria-hidden /> Primeiro acesso e portal Wi-Fi</span>}>

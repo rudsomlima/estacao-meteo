@@ -230,12 +230,16 @@ async function setOwner(env: Env, actor: Actor, id: string, raw: Uint8Array) {
 }
 
 // ---------------- comandos para a estação ----------------
-/** Pede que a estação reinicie. Ela recebe no próximo envio; a confirmação é o reinício dela, que chega no envio seguinte. */
-async function restartStation(env: Env, actor: Actor, id: string) {
+/** Comandos que a estação aceita na resposta do envio. A confirmação de cada um é um fato que ela conta no envio seguinte:
+ * `restart` pelo evento `boot`, `bench` pelo evento `bench` (que traz o endereço da página). */
+const STATION_COMMANDS = { restart: 'estacao.reiniciar', bench: 'estacao.calibracao' } as const
+
+/** Pede um comando à estação. Ela recebe no próximo envio (no campo `cmd` da resposta); um pedido novo substitui o anterior. */
+async function queueCommand(env: Env, actor: Actor, id: string, name: keyof typeof STATION_COMMANDS) {
   const now = Math.floor(Date.now() / 1000)
-  const r = await env.DB.prepare("UPDATE stations SET cmd = 'restart', cmd_at = ?, cmd_sent = NULL, cmd_done = NULL WHERE id = ?").bind(now, id).run()
+  const r = await env.DB.prepare('UPDATE stations SET cmd = ?, cmd_at = ?, cmd_sent = NULL, cmd_done = NULL WHERE id = ?').bind(name, now, id).run()
   if (!r.meta.changes) return json({ error: 'estação não encontrada' }, 404)
-  await audit(env, actor, 'estacao.reiniciar', id)
+  await audit(env, actor, STATION_COMMANDS[name], id)
   await notifyLive(env, id)
   return json({ ok: true, requested_at: now })
 }
@@ -307,9 +311,10 @@ export async function adminRoute(req: Request, env: Env, actor: Actor, raw: Uint
     if (m === 'PUT') return updateUser(env, actor, email, raw)
     if (m === 'DELETE') return deleteUser(env, actor, email)
   }
-  const cmd = p.match(/^\/stations\/([a-z0-9-]+)\/(restart|command|events|data)$/)
+  const cmd = p.match(/^\/stations\/([a-z0-9-]+)\/(restart|bench|command|events|data)$/)
   if (cmd) {
-    if (cmd[2] === 'restart' && m === 'POST') return restartStation(env, actor, cmd[1])
+    if (cmd[2] === 'restart' && m === 'POST') return queueCommand(env, actor, cmd[1], 'restart')
+    if (cmd[2] === 'bench' && m === 'POST') return queueCommand(env, actor, cmd[1], 'bench')
     if (cmd[2] === 'command' && m === 'DELETE') return cancelCommand(env, actor, cmd[1])
     if (cmd[2] === 'events' && m === 'DELETE') return clearEvents(env, actor, cmd[1])
     if (cmd[2] === 'data' && m === 'DELETE') return clearStationData(env, actor, cmd[1])

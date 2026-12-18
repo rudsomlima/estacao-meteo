@@ -8,7 +8,7 @@ Testes de bancada antes de subir no mastro, falhas comuns e manutenção.
 
 ## Testes de bancada
 
-Use o **modo bancada** (página local que a estação abre ao ligar; veja [calibracao.md](calibracao.md)).
+Use o **modo calibração e teste** (página local que a estação abre pelo botão BOOT, ao ligar ou por pedido do site; veja [calibracao.md](calibracao.md)).
 
 | # | Teste | Esperado |
 |---|---|---|

@@ -39,14 +39,20 @@ void sendIfDue(bool urgent) {
   const bool portalAfterFails = !missing && !forcePortal && portalDue(rtcFails) && !usbPlugged();
   if (portalAfterFails) LOG("%u falhas seguidas de Wi-Fi: abrindo o portal EstacaoMeteo para escolher outra rede\n", (unsigned)rtcFails);
   const bool viaPortal = missing || forcePortal || portalAfterFails;
-  // modo bancada: só depois do primeiro envio, para a estação aparecer no site logo ao ser ligada
-  const bool bench = wasCold && cfg.benchMin > 0 && (viaPortal || digitalRead(PIN_BOOT) == HIGH);
+  // modo calibração ao ligar: só depois do primeiro envio, para a estação aparecer no site logo ao ser ligada. Se o BOOT já o
+  // abriu neste boot, não repete.
+  const bool bench = wasCold && cfg.benchMin > 0 && !bootBench && (viaPortal || digitalRead(PIN_BOOT) == HIGH);
   bbStage(BB_WIFI);
   const bool connected = viaPortal ? runPortal() : wifiConnect(cfg.wifiTimeoutS * 1000UL);
   if (!connected) {
     rtcFails = min<uint8_t>(rtcFails + 1, 250);
     LOG("sem Wi-Fi (%u falhas seguidas), %u leituras aguardam\n", rtcFails, rtcCount);
     netOff();
+    // sem Wi-Fi é quando mais se precisa do diagnóstico: o modo calibração abre pela rede da própria estação
+    if (bench && !viaPortal && benchAllowed()) {
+      pushEvent(EV_BENCH, cfg.benchMin, 1);
+      if (benchRun(cfg.benchMin, true)) { runPortal(); netOff(); }
+    }
     return;
   }
   bbStage(BB_CONNECTED);
@@ -62,6 +68,7 @@ void sendIfDue(bool urgent) {
   if (bench) pushEvent(EV_BENCH, cfg.benchMin, 0, WiFi.localIP().toString().c_str());
   const float vbat = rtcCount ? rtcBuf[rtcCount - 1].vbat : 0;
   const PostResult r = postBatch(rtcBuf, rtcCount);
+  bool benchCmd = false;  // o administrador pediu o modo calibração pelo site
   if (r.ok) {
     rtcCount = 0;
     rtcSkipped = 0;
@@ -73,10 +80,28 @@ void sendIfDue(bool urgent) {
     // configuração nova aplicada: confirma agora, na mesma conexão (um envio sem leituras), em vez de esperar o próximo lote
     if (r.cfgApplied && r.cmd != "restart") { LOG("configuracao nova aplicada: confirmando ao servidor\n"); postBatch(rtcBuf, 0); }
     if (r.cmd == "restart") { LOG("reinicio pedido pelo administrador\n"); netOff(); delay(200); ESP.restart(); }  // o reinício que chega no envio seguinte confirma o comando
+    benchCmd = r.cmd == "bench";
   } else {
     bbSendFail();
     rtcFails = min<uint8_t>(rtcFails + 1, 250);  // as leituras e os eventos ficam guardados e vão no próximo envio
   }
-  if (bench) benchRun(cfg.benchMin);  // ainda conectada: aproveita para calibrar sem cabo
+  // ainda conectada: aproveita para calibrar sem cabo
+  uint8_t benchMins = bench ? cfg.benchMin : 0;
+  if (benchCmd) {
+    LOG("modo calibracao pedido pelo administrador\n");
+    if (benchAllowed()) {
+      benchMins = max<uint8_t>(cfg.benchMin, BENCH_MANUAL_MIN);
+      pushEvent(EV_BENCH, benchMins, 0, WiFi.localIP().toString().c_str());
+    } else {
+      benchMins = 0;
+      pushEvent(EV_BENCH, 0, 0, "bateria");  // recusado para proteger a bateria; o site vê e dá o pedido por encerrado
+    }
+    // avisa já, antes de abrir a página: o site mostra o endereço e confirma o pedido enquanto ela está no ar
+    if (postBatch(rtcBuf, 0).ok) clearEvents();
+  }
+  if (benchMins && benchRun(benchMins)) {  // pediu o portal pela página
+    netOff();
+    runPortal();
+  }
   netOff();
 }

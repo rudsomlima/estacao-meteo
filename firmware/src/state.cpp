@@ -11,3 +11,4 @@ RTC_DATA_ATTR bool rtcCharging = false;
 
 bool coldBoot = false;
 bool bootPortal = false;
+bool bootBench = false;

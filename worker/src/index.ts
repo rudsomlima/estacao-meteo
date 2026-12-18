@@ -186,6 +186,7 @@ async function ingest(req: Request, env: Env, ctx: ExecutionContext) {
   // eventos do firmware (reinício, falha de atualização...)
   const evIns = env.DB.prepare('INSERT INTO events (station_id, ts, kind, data) VALUES (?,?,?,?)')
   let lastBootTs = 0 // o reinício mais recente informado nesta remessa (confirma um comando de reinício)
+  let lastBenchTs = 0 // o modo calibração mais recente (confirma o comando bench, aberto ou recusado por bateria fraca)
   for (const e of Array.isArray(body.events) ? body.events.slice(0, 16) : []) {
     const ev = (e ?? {}) as Record<string, unknown>
     if (typeof ev.kind !== 'string' || !EVENT_KINDS.includes(ev.kind)) continue
@@ -195,6 +196,7 @@ async function ingest(req: Request, env: Env, ctx: ExecutionContext) {
     if (text.length > 400) continue
     writes.push(evIns.bind(st.id, nowTs - age, ev.kind, text))
     if (ev.kind === 'boot') lastBootTs = Math.max(lastBootTs, nowTs - age)
+    if (ev.kind === 'bench') lastBenchTs = Math.max(lastBenchTs, nowTs - age)
   }
 
   // ajuste do norte feito na página do modo bancada: vira configuração da estação (versão nova, devolvida nesta resposta)
@@ -220,10 +222,12 @@ async function ingest(req: Request, env: Env, ctx: ExecutionContext) {
   if (sendCfg) {
     writes.push(env.DB.prepare('UPDATE stations SET cfg_sent_at = CASE WHEN cfg_sent = ? THEN cfg_sent_at ELSE ? END, cfg_sent = ? WHERE id = ?').bind(cfg.version, nowTs, cfg.version, st.id))
   }
-  // comando pendente: entrega na resposta; vira "confirmado" quando a estação volta com um reinício posterior à entrega
+  // comando pendente: entrega na resposta; vira "confirmado" quando a estação volta com o fato posterior à entrega
+  // (um reinício, ou o aviso de que abriu o modo calibração)
   let cmdOut: string | null = null
   if (st.cmd && !st.cmd_done) {
-    if (st.cmd_sent && lastBootTs >= st.cmd_sent - 5) writes.push(env.DB.prepare('UPDATE stations SET cmd_done = ? WHERE id = ?').bind(nowTs, st.id))
+    const confirmedAt = st.cmd === 'bench' ? lastBenchTs : lastBootTs
+    if (st.cmd_sent && confirmedAt >= st.cmd_sent - 5) writes.push(env.DB.prepare('UPDATE stations SET cmd_done = ? WHERE id = ?').bind(nowTs, st.id))
     else { cmdOut = st.cmd; writes.push(env.DB.prepare('UPDATE stations SET cmd_sent = ? WHERE id = ?').bind(nowTs, st.id)) }
   }
   // a leitura mais recente fica na própria estação: a lista de estações não precisa varrer as leituras

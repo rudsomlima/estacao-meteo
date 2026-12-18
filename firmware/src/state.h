@@ -15,4 +15,5 @@ extern uint8_t rtcLevel;           // 0 normal, 1 economia, 2 crítico
 extern bool rtcCharging;
 
 extern bool coldBoot;              // este boot veio de energia ligada (não do deep sleep)
-extern bool bootPortal;            // BOOT apertado nos primeiros segundos depois de ligar: abre o portal Wi-Fi
+extern bool bootPortal;            // BOOT segurado nos primeiros segundos depois de ligar: abre o portal Wi-Fi
+extern bool bootBench;             // BOOT tocado nos primeiros segundos depois de ligar: abre o modo calibração (rede própria da estação)

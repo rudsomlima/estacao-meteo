@@ -42,7 +42,7 @@ export const GROUPS = {
     F('dir_offset', 'Ajuste do norte da biruta', 'Graus lidos quando a biruta aponta para o norte (o modo bancada mostra o valor).', 0, 359, 1, '°'),
   ],
   bancada: [
-    F('bench_min', 'Modo bancada ao ligar', 'Minutos com uma página local para ver as leituras e achar o norte da biruta sem cabo. Zero desliga.', 0, 30, 1, 'min'),
+    F('bench_min', 'Modo calibração ao ligar', 'Minutos com uma página local para ver as leituras, achar o norte da biruta e testar os sensores sem cabo. Zero desliga (o botão BOOT e o pedido pelo site continuam funcionando).', 0, 30, 1, 'min'),
   ],
 } satisfies Record<string, Field[]>
 

@@ -4,14 +4,14 @@
 
 | Sintoma | O que verificar |
 |---|---|
-| Nunca enviou leitura | Chave do dispositivo errada ou digitada com espaço. Gere outra em *Configurações → Configuração → Gerar chave nova* e refaça o portal (aperte BOOT nos primeiros 6 s depois de ligar). |
+| Nunca enviou leitura | Chave do dispositivo errada ou digitada com espaço. Gere outra em *Configurações → Configuração → Gerar chave nova* e refaça o portal (segure BOOT por 2 s nos primeiros 6 s depois de ligar). |
 | Reconfigurei uma placa e outra parou de enviar (`POST 401`) | Reconfigurar uma estação existente gera uma chave nova e invalida a anterior para todas as placas dessa estação. Atualize o vínculo das outras placas pelo aviso USB ou pelo portal com um novo código de pareamento. |
-| O portal `EstacaoMeteo-XXXX` não aparece | A estação já tem Wi-Fi salvo. Ligue a placa e, nos primeiros 6 s, aperte **BOOT** por meio segundo para forçar o portal. Segurar o BOOT *ao ligar* não funciona: o ESP32-C3 entra em modo de gravação. Com a placa no computador, use o comando USB `portal`. |
+| O portal `EstacaoMeteo-XXXX` não aparece | A estação já tem Wi-Fi salvo. Ligue a placa e, nos primeiros 6 s, **segure o BOOT** por 2 s para forçar o portal (um toque rápido abre o modo calibração). Segurar o BOOT *ao ligar* não funciona: o ESP32-C3 entra em modo de gravação. Com a placa no computador, use o comando USB `portal`. |
 | Conecta ao Wi-Fi mas não envia | Endereço do site errado (precisa de `https://` e sem barra no final) ou o Worker fora do ar. Veja o log serial: `POST 401` é chave errada, `POST 422` é campo fora da faixa, `POST -1` é falha de conexão ou de TLS. |
 | Aparece como "atrasada" | Já passou de 2,5 intervalos sem leitura. Com envio em lote, o intervalo efetivo é `intervalo × enviar a cada`. Ajuste ou aguarde o próximo envio. |
 | Aparece como "sem sinal" no mapa | Mesmo critério acima. Cheque Wi-Fi e bateria. |
 | Configuração fica **pendente** | A estação ainda não enviou depois de você salvar. Ela informa a versão que tem a cada envio; com envio em lote pode levar `intervalo × enviar a cada` minutos. |
-| Código de pareamento recusado | Vale 24 h e uma vez, e gerar outro cancela o anterior. Gere um novo e refaça o portal (aperte BOOT nos primeiros 6 s depois de ligar). Depois de 20 erros em 10 min, o servidor bloqueia novas tentativas por um tempo. |
+| Código de pareamento recusado | Vale 24 h e uma vez, e gerar outro cancela o anterior. Gere um novo e refaça o portal (segure BOOT por 2 s nos primeiros 6 s depois de ligar). Depois de 20 erros em 10 min, o servidor bloqueia novas tentativas por um tempo. |
 | Pareamento não conclui | Só funciona com endereço `https://`. Veja o log serial: `pareamento: http 403` é código errado, `http -1` é falha de conexão. |
 | `POST 401` em modo HTTP | Assinatura inválida: ID da estação ou chave errados no portal, ou o relógio do navegador/servidor muito fora (só vale para o token de administrador). Se a resposta for `nonce`, a estação tenta de novo sozinha. |
 

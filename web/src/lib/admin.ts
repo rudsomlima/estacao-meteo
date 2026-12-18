@@ -46,6 +46,7 @@ export const putLayout = (order: string[]) => call<{ ok: boolean; order: string[
 export const putScene = (scene: 'animada' | 'foto' | 'diorama') => call<{ ok: boolean; scene: string }>('PUT', '/api/admin/layout', { scene })
 
 export const restartStation = (id: string) => call<{ ok: boolean }>('POST', `/api/admin/stations/${id}/restart`, {})
+export const benchStation = (id: string) => call<{ ok: boolean }>('POST', `/api/admin/stations/${id}/bench`, {})
 export const cancelStationCommand = (id: string) => call<{ ok: boolean }>('DELETE', `/api/admin/stations/${id}/command`)
 export const clearStationEvents = (id: string) => call<{ ok: boolean; removed: number }>('DELETE', `/api/admin/stations/${id}/events`)
 export const clearStationData = (id: string) => call<{ ok: boolean; removed: number }>('DELETE', `/api/admin/stations/${id}/data`)

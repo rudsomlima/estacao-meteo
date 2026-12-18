@@ -90,7 +90,7 @@ Para gastar menos rádio, o firmware 0.5 em diante manda o lote **em colunas**: 
 
 - `cfg` é a versão da configuração que a estação tem. O servidor guarda isso: o site mostra **pendente → aplicada**.
 - `fw` é a versão do firmware instalado.
-- `events` (até 16 por envio, opcional) são registros do firmware. Tipos aceitos: `boot`, `ota_ok`, `ota_fail`, `bench`, `north` (`deg`: ajuste do norte feito no modo bancada; atualiza `dir_offset`), `info`. Os demais são ignorados.
+- `events` (até 16 por envio, opcional) são registros do firmware. Tipos aceitos: `boot`, `ota_ok`, `ota_fail`, `bench` (`minutes`, `ip`, `ap`; `minutes` 0 = pedido recusado por bateria fraca), `north` (`deg`: ajuste do norte feito no modo bancada; atualiza `dir_offset`), `info`. Os demais são ignorados.
 
 **Resposta:**
 
@@ -188,7 +188,7 @@ O administrador cadastra a estação e pode já indicar o **dono** (`owner_email
 | `POST /releases/:id/assign`, `POST /releases/unassign` | Atribui a versão a estações (`{"ids": ...}`) ou retira. |
 | `GET /rollout` | Resultado em cada estação: `ok` (já informa a versão nova), `falhou` (evento `ota_fail` depois de atribuir, com a etapa) ou `aguardando`. |
 | `GET /users`, `POST /users`, `PUT`/`DELETE /users/:email` | Usuários; `POST {"email"}` adiciona um administrador antes de ele entrar; papel e remoção (as estações ficam sem dono). |
-| `POST /stations/:id/restart`, `DELETE /stations/:id/command` | Pede que a estação reinicie (ela recebe no próximo envio, no campo `cmd` da resposta) ou cancela o pedido. A confirmação é o reinício dela: o envio seguinte traz um evento `boot` depois da entrega. O painel mostra pedido, entregue e confirmado. |
+| `POST /stations/:id/restart`, `POST /stations/:id/bench`, `DELETE /stations/:id/command` | Pede que a estação reinicie ou abra o modo calibração e teste (ela recebe no próximo envio, no campo `cmd` da resposta: `restart` ou `bench`) ou cancela o pedido. A confirmação é um fato que ela conta depois: o evento `boot` (reinício) ou o evento `bench` (aberto, com o endereço, ou recusado por bateria fraca). O painel mostra pedido, entregue e confirmado. |
 | `DELETE /stations/:id/events` | Apaga os eventos da estação (zera o diagnóstico de reinícios). |
 | `PUT /stations/:id/owner` | Transfere a estação (`{"email": ...}`; vazio = sem dono). |
 | `POST /token/rotate`, `DELETE /token` | Só pela API (sem tela no site): troca o token de administrador (mostrado uma vez) ou volta ao segredo `ADMIN_TOKEN` do Worker. |

@@ -30,7 +30,7 @@ Instale o PlatformIO com `pip install platformio` ou pela extensão do VS Code.
 3. Escolha o Wi-Fi e a senha, o **endereço do site** (`https://...workers.dev`) e a **chave do dispositivo** (mostrada ao criar a estação no site).
 4. Salve. A estação mede, envia a primeira leitura e passa a seguir a rotina.
 
-Para reabrir o portal: ligue a placa e, **nos primeiros 6 segundos**, aperte o botão **BOOT** (GPIO9) por meio segundo. **Não segure o BOOT ao ligar**: com o GPIO9 em nível baixo no reset o ESP32-C3 entra em modo de gravação e o firmware nem executa (foi o motivo de o portal "não abrir" nas versões antigas). Com o cabo num computador o portal não abre sozinho (a configuração é pelo site, pela USB); para usá-lo mesmo assim, aperte BOOT nessa janela, ou mande `{"cmd":"portal"}` pela USB.
+Para reabrir o portal: ligue a placa (ou aperte RESET) e, **nos primeiros 6 segundos**, **segure** o botão **BOOT** (GPIO9) por 2 segundos. Um toque rápido no BOOT abre o [modo calibração e teste](#modo-calibração-e-teste-sem-cabo-serial), não o portal (a página dele tem o botão *Configurar o Wi-Fi*). **Não segure o BOOT ao ligar**: com o GPIO9 em nível baixo no reset o ESP32-C3 entra em modo de gravação e o firmware nem executa (foi o motivo de o portal "não abrir" nas versões antigas). Com o cabo num computador o portal não abre sozinho (a configuração é pelo site, pela USB); para usá-lo mesmo assim, segure o BOOT nessa janela, ou mande `{"cmd":"portal"}` pela USB.
 
 ## Como funciona um ciclo
 
@@ -121,7 +121,7 @@ O ESP32 manda a versão da configuração que tem (`cfg`). Se o servidor tiver u
 | `slow_below_v` / `slow_factor` | 3,55 V / 3 | Economia com bateria baixa. |
 | `critical_v` | 3,20 V | Hibernação. |
 | `charge_above_v` / `charge_interval_min` | 0 (desligado) / 5 | Acima dessa tensão a estação entende que está **carregando** (sol no painel) e usa o intervalo curto. |
-| `bench_min` | 2 | Minutos do modo bancada ao ligar (0 desliga, máximo 30). |
+| `bench_min` | 2 | Minutos do modo calibração ao ligar (0 desliga, máximo 30). O BOOT e o pedido pelo site funcionam mesmo com 0. |
 
 A tensão da bateria usa **histerese** de 0,05 V: a estação só passa para o modo lento (ou volta) depois de cruzar o limite por essa folga, para não ficar alternando quando a leitura oscila no limite.
 
@@ -164,7 +164,7 @@ Se a placa estiver dormindo (a porta não aparece), o site avisa para apertar RE
 1. Grave a placa uma vez, por cabo, com o endereço do seu site embutido (veja *Gravar o firmware pelo navegador*; o portal deixa de pedi-lo). Envie já gravada para quem vai instalar.
 2. No site, **Adicionar estação** (ou, numa estação existente, *Configurações → Gerar código de pareamento*). O site mostra um código como `K7F-29Q` e um texto pronto para mandar a quem instala.
 3. Quem instala liga a placa, conecta o celular em `EstacaoMeteo-XXXX`, escolhe a rede do local e digita o código. Pronto.
-4. Assim que conecta ao Wi-Fi, a placa troca o código pela chave (`POST /api/claim`) e passa a enviar. Se faltar internet naquele momento, ela guarda o código e tenta de novo nos próximos ciclos. Se o código estiver errado ou vencido, ela o descarta: gere outro e refaça o portal (aperte BOOT nos primeiros 6 s depois de ligar).
+4. Assim que conecta ao Wi-Fi, a placa troca o código pela chave (`POST /api/claim`) e passa a enviar. Se faltar internet naquele momento, ela guarda o código e tenta de novo nos próximos ciclos. Se o código estiver errado ou vencido, ela o descarta: gere outro e refaça o portal (segure BOOT por 2 s nos primeiros 6 s depois de ligar).
 
 O pareamento só funciona com o endereço em `https://`, porque a chave viaja na resposta. Os campos *ID* e *chave* do portal continuam existindo como alternativa manual.
 
@@ -193,11 +193,26 @@ Além de `hello`, `scan`, `provision`, `config` e `restart`, a placa entende (um
 ### Configuração aplicada pelo cabo
 
 Com a placa desta estação ligada ao computador e reconhecida pelo site (painel *Placa USB detectada*), **salvar a configuração a aplica na hora, pelo cabo**: o site manda o comando `{"cmd":"config","config":{...}}` (a mesma configuração que o servidor entregaria no próximo envio) e a placa responde `{"ok":true,"version":N,"restarting":false}`. Sem reiniciar, ela sai da espera, mede e envia já, para o servidor registrar a versão como aplicada. Se a mudança for de pinos ou do modo do vento, a placa reinicia sozinha (`"restarting":true`). Só vale se o `id` da placa for o da estação que está sendo salva; se não houver placa no cabo, a configuração segue pelo servidor, como antes. O firmware precisa ser o 0.4.1 ou mais novo.
-## Modo bancada (sem cabo serial)
+## Modo calibração e teste (sem cabo serial)
 
-Ao ligar a estação (boot a frio) com Wi-Fi já salvo, **depois de enviar a primeira leitura**, ela abre por `bench_min` minutos uma página local, em `http://estacao-xxxx.local` ou no IP que aparece no log. A página mostra as leituras ao vivo e tem botões para **calibrar a biruta** e **mostrar o ângulo do norte**, sem monitor serial. A página não tem senha: qualquer um na sua rede enquanto ela estiver aberta pode vê-la, por isso ela é curta. O botão *Terminar* encerra antes. Depois a estação segue a rotina normal. Apertar o botão BOOT nos primeiros 6 s depois de ligar pula o modo bancada e abre o portal Wi-Fi.
+Uma página local com as leituras ao vivo (vento, rajada, direção e ângulo bruto, pulsos do anemômetro, chuva, temperatura, umidade, pressão, bateria), o estado do ímã da biruta, a **varredura I²C** (quais chips respondem em 0x36, 0x76 e 0x77), o botão para **achar e salvar o norte**, o estado da rede, a memória livre e a versão do firmware e da configuração. Serve para calibrar e para diagnosticar sem monitor serial.
 
-O modo bancada gasta bateria (Wi-Fi ligado). Em campo, ponha `bench_min` em 0.
+**Como abrir** (qualquer um dos quatro):
+
+| Caminho | Como | Rede |
+|---|---|---|
+| Botão **BOOT** | Ligue a placa ou aperte RESET e, nos primeiros 6 s, dê **um toque rápido** no BOOT. Não segure ao ligar (modo de gravação). | Só a rede da estação. Não precisa de Wi-Fi salvo nem de roteador. |
+| Pelo site | *Configurações → Diagnóstico → Abrir o modo calibração e teste* (administrador). A estação recebe o pedido no **próximo envio**, que pode levar até `interval_min × send_every` minutos; o painel mostra pedido, entregue e aberto, e o link da página. Para entrar já, use o BOOT. | Rede da casa e rede da estação. |
+| Ao ligar | `bench_min` maior que 0: depois da primeira leitura enviada, a página abre por esse tempo. | Rede da casa e rede da estação (só a da estação, se o Wi-Fi falhou). |
+| Wi-Fi com falha | Se a placa não conecta ao ligar e `bench_min` é maior que 0, a página abre pela rede da estação. | Rede da estação. |
+
+**Como acessar.** Pela rede da casa: `http://estacao-xxxx.local` ou o IP (o site mostra o link). Pela rede da própria estação: conecte o celular em **`EstacaoCalib-XXXX`** (senha **`meteoXXXX`**, com o mesmo final `XXXX` do nome da rede, que são os 4 últimos dígitos do MAC) e a página abre sozinha, ou vá a `http://192.168.4.1`. Essa rede não tem internet e aceita até 3 aparelhos. A senha só evita conexões por engano: a página não tem login, então não deixe o modo aberto sem necessidade.
+
+**Duração e fim.** Dura 10 min quando pedido pelo BOOT ou pelo site (ou `bench_min`, se for maior). A página tem *Mais 10 minutos* (máximo 60 no total) e *Terminar*; um toque no **BOOT** da placa também encerra. Acaba sozinho se a bateria chega ao nível crítico (e é recusado, com um evento no site, se já estiver nele). Depois a estação segue a rotina normal. O modo gasta bateria (rádio ligado): em campo, use-o só enquanto precisa.
+
+**Portal Wi-Fi.** O botão *Configurar o Wi-Fi (portal)* da página encerra o modo e abre o portal `EstacaoMeteo-XXXX`.
+
+**Limites.** O BOOT só é lido nos 6 s depois de ligar ou de um RESET: o GPIO9 não acorda o ESP32-C3 do deep sleep. Com a placa dormindo entre as leituras, use RESET + BOOT ou o pedido pelo site.
 
 ## Calibração pela porta serial
 
@@ -223,7 +238,7 @@ Se a direção girar ao contrário, troque `DIR_SIGN` para `-1` em [config.h](..
 | [`auth.cpp`](../firmware/src/auth.cpp) | HMAC-SHA256 (mbedtls) dos pedidos e conferência da resposta do servidor. |
 | [`ota.cpp`](../firmware/src/ota.cpp) | Atualização pelo ar com conferência de tamanho e SHA-256. |
 | [`usblink.cpp`](../firmware/src/usblink.cpp) | Conversa com o site pela USB (JSON), detecção do computador plugado. |
-| [`bench.cpp`](../firmware/src/bench.cpp) | Página local do modo bancada. |
+| [`bench.cpp`](../firmware/src/bench.cpp) | Página local do modo calibração e teste. |
 | [`events.cpp`](../firmware/src/events.cpp) | Registro de reinícios e atualizações na RTC, enviado com o lote. |
 | [`settings.cpp`](../firmware/src/settings.cpp) | Configuração e rede guardadas na flash. |
 | [`config.h`](../firmware/src/config.h) | Constantes de hardware, versão e limites. A estrutura `Settings` está em `settings.h`. |
@@ -240,7 +255,7 @@ Se a direção girar ao contrário, troque `DIR_SIGN` para `-1` em [config.h](..
 
 ## Diagnóstico
 
-Quando o motivo do reinício **não** é o acordar normal do deep sleep (queda de energia, travamento, watchdog), a estação guarda um evento `boot` com o motivo e um contador, e o manda no próximo envio. O site mostra em *Configurações → Diagnóstico*, junto com atualizações e modo bancada. Reinícios repetidos com a tensão caindo apontam para a bateria ou o regulador.
+Quando o motivo do reinício **não** é o acordar normal do deep sleep (queda de energia, travamento, watchdog), a estação guarda um evento `boot` com o motivo e um contador, e o manda no próximo envio. O site mostra em *Configurações → Diagnóstico*, junto com atualizações e modo calibração. Reinícios repetidos com a tensão caindo apontam para a bateria ou o regulador.
 
 **Caixa-preta (desde a 0.6.4).** Os eventos acima ficam na memória RTC e se perdem ao tirar a estação da tomada. Por isso a placa também anota na flash, a cada vez que liga, o motivo do reinício, até onde chegou (ligou, mediu, tentou o Wi-Fi, conectou), por quanto tempo ficou ligada e as falhas de Wi-Fi e de envio. No primeiro envio que der certo, as sessões com problema vão ao site; com a placa num computador, elas também saem no monitor serial. Depois de uma queda de tensão, o Wi-Fi começa na potência baixa.
 

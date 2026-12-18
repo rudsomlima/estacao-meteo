@@ -2,7 +2,7 @@ import { AlertTriangle, CircleCheck, Cpu, Download, ExternalLink, Power, Wrench 
 import { useMemo, useState } from 'react'
 import { useNow } from '../hooks/useNow'
 import { ago } from '../lib/derive'
-import { cancelStationCommand, clearStationData, clearStationEvents, restartStation } from '../lib/admin'
+import { benchStation, cancelStationCommand, clearStationData, clearStationEvents, restartStation } from '../lib/admin'
 import { commandStatus } from '../lib/command'
 import { useIsAdmin } from '../lib/session'
 import { ApiError } from '../lib/api'
@@ -30,7 +30,9 @@ function line(e: StationEvent) {
       : { icon: AlertTriangle, bad: true, text: `falha ao atualizar na etapa "${String(e.stage)}"`, sub: e.http ? `HTTP ${String(e.http)}` : 'firmware pelo ar' }
     case 'tls': return { icon: AlertTriangle, bad: true, text: 'HTTPS sem validar o certificado', sub: 'a estação não reconheceu a autoridade do certificado do servidor e seguiu com os envios assinados (a chave não viaja). Atualize o firmware se isso continuar.' }
     case 'north': return { icon: CircleCheck, bad: false, text: `norte da biruta ajustado para ${String(e.deg)}°`, sub: 'pelo modo bancada' }
-    case 'bench': return { icon: Wrench, bad: false, text: `modo bancada por ${String(e.minutes)} min`, sub: '' }
+    case 'bench':
+      if (Number(e.minutes) === 0) return { icon: AlertTriangle, bad: true, text: 'modo calibração recusado: bateria fraca', sub: 'a estação protege a bateria; carregue-a ou ligue o cabo e peça de novo' }
+      return { icon: Wrench, bad: false, text: `modo calibração por ${String(e.minutes)} min`, sub: Number(e.ap) === 1 ? 'só pela rede da própria estação' : '' }
     case 'info': return { icon: AlertTriangle, bad: false, text: String(e.msg ?? 'informação'), sub: 'caixa-preta: guardado na placa até conseguir enviar' }
     default: return { icon: CircleCheck, bad: false, text: String(e.kind), sub: '' }
   }
@@ -62,11 +64,13 @@ export default function DiagnosticsPanel({ station, readings, events }: { statio
           <div className="flex flex-wrap items-center gap-2">
             <button disabled={busy || (!!station.command && !station.command.done)} className="rounded-lg border border-line px-3 py-1.5 text-xs hover:bg-card-hover disabled:opacity-50"
               onClick={() => { if (window.confirm(`Reiniciar a estação ${station.name}? Ela recebe o pedido no próximo envio e reinicia.`)) void act(async () => { await restartStation(station.id); return 'Reinício pedido. A estação recebe no próximo envio e a confirmação aparece aqui.' }) }}>Reiniciar a estação</button>
+            <button disabled={busy || (!!station.command && !station.command.done)} className="rounded-lg border border-cyan/40 px-3 py-1.5 text-xs text-cyan hover:bg-cyan/10 disabled:opacity-50"
+              onClick={() => void act(async () => { await benchStation(station.id); return `Modo calibração pedido. A estação recebe no próximo envio (até cerca de ${station.config.interval_min * station.config.send_every} min) e abre a página; o endereço aparece aqui. Para entrar já, aperte BOOT na placa.` })}>Abrir o modo calibração e teste</button>
             {station.command && !station.command.done && (
               <button disabled={busy} className="rounded-lg border border-line px-3 py-1.5 text-xs hover:bg-card-hover disabled:opacity-50" onClick={() => void act(async () => { await cancelStationCommand(station.id); return 'Pedido cancelado.' })}>Cancelar o pedido</button>
             )}
             <button disabled={busy || events.length === 0} className="rounded-lg border border-line px-3 py-1.5 text-xs hover:bg-card-hover disabled:opacity-50"
-              onClick={() => { if (window.confirm('Apagar todos os eventos (reinícios, atualizações, modo bancada) desta estação? Não dá para desfazer.')) void act(async () => { const r = await clearStationEvents(station.id); return `${r.removed} evento(s) apagado(s).` }) }}>Limpar eventos</button>
+              onClick={() => { if (window.confirm('Apagar todos os eventos (reinícios, atualizações, modo calibração) desta estação? Não dá para desfazer.')) void act(async () => { const r = await clearStationEvents(station.id); return `${r.removed} evento(s) apagado(s).` }) }}>Limpar eventos</button>
             <button disabled={busy} className="rounded-lg border border-bad/40 px-3 py-1.5 text-xs text-bad hover:bg-bad/10 disabled:opacity-50"
               onClick={() => { if (window.confirm(`Apagar TODAS as leituras de ${station.name} (histórico, gráficos e resumo por hora)? A estação continua, com o mesmo nome, chave e configuração — só o histórico some. Não dá para desfazer.`)) void act(async () => { const r = await clearStationData(station.id); return `${r.removed} leitura(s) apagada(s). A página atualiza sozinha.` }) }}>Apagar todas as leituras</button>
           </div>
@@ -87,7 +91,7 @@ export default function DiagnosticsPanel({ station, readings, events }: { statio
         </p>
       )}
       {events.length === 0 ? (
-        <p className="text-sm text-ink-3">Nenhum evento ainda. Os reinícios que não são o sono de rotina, as atualizações e o modo bancada aparecem aqui.</p>
+        <p className="text-sm text-ink-3">Nenhum evento ainda. Os reinícios que não são o sono de rotina, as atualizações e o modo calibração aparecem aqui.</p>
       ) : (
         <ul className="grid divide-y divide-line">
           {events.map((e, i) => {

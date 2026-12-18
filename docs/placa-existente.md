@@ -26,7 +26,7 @@ O site oferece as duas imagens porque `firmware/tools/make_factory.py` gera `est
 
 Escolha a rede (a placa a procura), digite a senha e confirme. Gerar chave nova **invalida a anterior**: outra placa que compartilhe a chave antiga deixa de enviar. O assistente espera a primeira leitura com a rede nova.
 
-Sem o cabo, o caminho é o portal do celular: com a placa ligada, aperte BOOT nos primeiros 6 s para abrir **EstacaoMeteo-XXXX** (não segure o BOOT ao ligar: isso põe o chip em modo de gravação).
+Sem o cabo, o caminho é o portal do celular: com a placa ligada, segure BOOT por 2 s nos primeiros 6 s para abrir **EstacaoMeteo-XXXX** (não segure o BOOT ao ligar: isso põe o chip em modo de gravação).
 
 ## Sensores e pinos
 

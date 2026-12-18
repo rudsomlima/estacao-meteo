@@ -141,7 +141,7 @@ Para gerar outro código numa estação que já existe: página da estação →
 
 Use se a USB não funcionou.
 
-1. Ligue a placa **com bateria ou carregador, sem o cabo num computador** (com o cabo, ela espera a configuração pelo site). Sem Wi-Fi salvo, ela cria a rede **EstacaoMeteo-XXXX**. Se já tinha Wi-Fi salvo, **ligue a placa e, nos primeiros 6 segundos, aperte o botão BOOT** (GPIO9) por meio segundo. Não o segure ao ligar: com BOOT apertado no reset o ESP32-C3 entra em modo de gravação e não executa o firmware.
+1. Ligue a placa **com bateria ou carregador, sem o cabo num computador** (com o cabo, ela espera a configuração pelo site). Sem Wi-Fi salvo, ela cria a rede **EstacaoMeteo-XXXX**. Se já tinha Wi-Fi salvo, **ligue a placa e, nos primeiros 6 segundos, segure o botão BOOT** (GPIO9) por 2 segundos (um toque rápido abre o modo calibração, não o portal). Não o segure ao ligar: com BOOT apertado no reset o ESP32-C3 entra em modo de gravação e não executa o firmware.
 2. No celular, conecte nessa rede. Uma página de configuração abre sozinha (se não abrir, vá a `192.168.4.1`).
 3. Escolha o Wi-Fi e a senha, informe o **endereço do site** e o **código de pareamento** (ou, à mão, o **ID** e a **chave do dispositivo**).
 4. Salve. A placa mede, envia a primeira leitura e passa a seguir a rotina.
@@ -162,7 +162,7 @@ O botão **Configurações** (no topo; no celular, o ícone de engrenagem) abre 
 | **Placa e sensores** | Mostra o sensor e os pinos em uso (para mudá-los, use o assistente da placa) e a calibração (chuva por basculada, fator do anemômetro, norte da biruta). |
 | **Medição, envio e energia** | Intervalo, janelas, lote de envio, Wi-Fi, bateria e economia, com a estimativa de autonomia mudando enquanto você edita. |
 | **Diagnóstico e firmware** | Reinícios e eventos, firmware instalado e o que está publicado. |
-| **Instalação** | Nome e local, modo bancada, portal Wi-Fi, chave e código de pareamento. |
+| **Instalação** | Nome e local, modo calibração, portal Wi-Fi, chave e código de pareamento. |
 
 O que você muda em qualquer aba fica pendente numa barra no rodapé, com **Salvar configuração** e **Descartar**.
 
@@ -181,7 +181,7 @@ O que vale ajustar logo no começo:
 | **Tipo e capacidade da bateria** | Define a curva de % da bateria e a autonomia estimada. |
 | **Chuva por basculada** | Medido no seu pluviômetro. Veja [calibracao.md](calibracao.md). |
 | **Ajuste do norte** | Para a direção do vento. Veja [calibracao.md](calibracao.md). |
-| **Modo bancada** | Só em teste. Em campo, ponha 0. |
+| **Modo calibração ao ligar** | Só em teste. Em campo, ponha 0 (o BOOT e o pedido pelo site continuam funcionando). |
 
 As mudanças ficam **pendentes** até a estação enviar de novo e confirmar. Não é erro, é só esperar.
 

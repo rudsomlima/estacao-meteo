@@ -17,10 +17,12 @@
   Atualização pelo ar: quando o servidor oferece uma versão diferente, baixa, confere o SHA-256 e reinicia.
 
   Primeiro uso: sem rede salva a estação abre o ponto de acesso "EstacaoMeteo-XXXX" (portal cativo).
-  Para reabrir o portal depois, aperte o botão BOOT nos primeiros 6 s depois de ligar (NÃO o segure ao ligar: com GPIO9 em
-  nível baixo no reset o ESP32-C3 entra em modo de gravação e o firmware nem roda). Pelo cabo, o site manda {"cmd":"portal"}.
-  Modo bancada: ao ligar (depois do primeiro envio), abre uma página local por `bench_min` minutos com as leituras ao vivo
-  e o ângulo do norte da biruta, sem cabo.
+  Botão BOOT, nos primeiros 6 s depois de ligar ou de apertar RESET (NÃO o segure ao ligar: com GPIO9 em nível baixo no reset
+  o ESP32-C3 entra em modo de gravação e o firmware nem roda): um toque abre o modo calibração e teste pela rede própria da
+  estação (EstacaoCalib-XXXX); segurado por 1,5 s abre o portal Wi-Fi. Pelo cabo, o site manda {"cmd":"portal"}.
+  Modo calibração e teste (bench.cpp): página local com as leituras ao vivo, o ângulo do norte da biruta e a varredura I²C.
+  Abre por quatro caminhos: BOOT (acima), ao ligar por `bench_min` minutos (depois do primeiro envio), pedido do site
+  (comando "bench" na resposta do envio) e, se o Wi-Fi falhar, pela rede própria da estação.
 
   USB: o mesmo firmware serve para a bancada e para o campo. Sem computador do outro lado do cabo (bateria, painel solar,
   carregador) a porta USB nunca é aberta e o ciclo é o de baixo consumo. Com um computador plugado, ao ligar a placa
@@ -31,6 +33,7 @@
 #include <Wire.h>
 #include <esp_sleep.h>
 
+#include "bench.h"
 #include "blackbox.h"
 #include "config.h"
 #include "console.h"
@@ -75,18 +78,33 @@ void setup() {
   Wire.begin(PIN_SDA, PIN_SCL);
   Wire.setClock(400000);  // os três sensores aceitam o modo rápido: menos tempo acordada
   if (coldBoot) {
-    // BOOT é o GPIO9: segurá-lo ao ligar coloca o ESP32-C3 em modo de gravação. Por isso o portal se abre apertando o botão
-    // DEPOIS que a placa liga, numa janela de 6 s (meio segundo apertado basta).
+    // BOOT é o GPIO9: segurá-lo ao ligar coloca o ESP32-C3 em modo de gravação. Por isso o botão se usa DEPOIS que a placa
+    // liga, numa janela de 6 s: um toque abre o modo calibração (rede própria da estação); segurado por 1,5 s abre o portal Wi-Fi.
     const uint32_t tb = millis();
-    while (millis() - tb < 6000 && !bootPortal) {
+    while (millis() - tb < BOOT_WINDOW_MS && !bootPortal && !bootBench) {
       if (digitalRead(PIN_BOOT) == LOW) {
-        delay(400);
-        if (digitalRead(PIN_BOOT) == LOW) bootPortal = true;
+        delay(40);  // repique
+        if (digitalRead(PIN_BOOT) == LOW) {
+          const uint32_t t1 = millis();
+          while (digitalRead(PIN_BOOT) == LOW && millis() - t1 < BOOT_HOLD_PORTAL_MS) delay(10);
+          if (digitalRead(PIN_BOOT) == LOW) bootPortal = true;
+          else bootBench = true;
+        }
       }
       delay(20);
     }
     rtcRainTips = 0;
     rtcCount = 0;
+    if (bootBench) {
+      // pela rede da própria estação: funciona sem roteador e sem Wi-Fi salvo, e antes de qualquer envio
+      const uint8_t mins = max<uint8_t>(cfg.benchMin, BENCH_MANUAL_MIN);
+      if (benchAllowed()) {
+        pushEvent(EV_BENCH, mins, 1);  // b = 1: só pela rede da estação (sem o endereço na rede da casa)
+        if (benchRun(mins, true)) bootPortal = true;  // pediu o portal pela página: o envio a seguir o abre
+      } else {
+        pushEvent(EV_BENCH, 0, 1, "bateria");  // o site fica sabendo que o pedido foi recusado
+      }
+    }
     if (usbPlugged()) {  // sem computador do outro lado do cabo não se espera nada
       usbOpen();
       bbPrint();  // o que aconteceu nas vezes anteriores, inclusive na tomada
