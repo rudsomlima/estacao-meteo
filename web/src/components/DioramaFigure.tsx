@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { beaufort, compass16, dayStats, dewPoint, feelsLike } from '../lib/derive'
 import type { Reading, Station } from '../types'
-import { buildLive } from './StationFigure'
+import { buildLive } from './live'
 import './dio.css'
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))

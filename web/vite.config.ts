@@ -7,8 +7,8 @@ import { defineConfig, type Plugin } from 'vite'
 /** Número de commits + hash curto, para saber qual build está no ar (mostrado no menu da conta). */
 function gitVersion(): string {
   try {
-    const n = execSync('git rev-list --count HEAD', { cwd: __dirname }).toString().trim()
-    const hash = execSync('git rev-parse --short HEAD', { cwd: __dirname }).toString().trim()
+    const n = execSync('git rev-list --count HEAD', { cwd: import.meta.dirname }).toString().trim()
+    const hash = execSync('git rev-parse --short HEAD', { cwd: import.meta.dirname }).toString().trim()
     return `${n}-${hash}`
   } catch {
     return 'dev'

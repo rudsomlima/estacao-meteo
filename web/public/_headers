@@ -1,0 +1,8 @@
+# Cabeçalhos do site (Cloudflare Workers Assets). A API (/api/*) responde pelo Worker e define os dela em worker/src/shared.ts.
+# frame-ancestors: ninguém embute o site num iframe (evita clickjacking no painel do administrador).
+# Permissions-Policy: o site usa a localização (centralizar o mapa) e a porta serial (assistente da placa); o resto fica desligado.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+  Permissions-Policy: geolocation=(self), serial=(self), camera=(), microphone=(), usb=(), payment=()

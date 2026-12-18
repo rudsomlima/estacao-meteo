@@ -6,7 +6,7 @@ import { go } from '../hooks/useRoute'
 import { store, type StationEdit } from '../lib/api'
 import { batteryPct, CHEMS, hasBattery } from '../lib/battery'
 import { batteryColor, windColor } from '../lib/colors'
-import { ago, compass16, isOnline, kmh } from '../lib/derive'
+import { ago, compass16, isOnline, kmh, seaLevelPressure } from '../lib/derive'
 import { toggleFavorite, usePrefs } from '../lib/prefs'
 import { useFmt } from '../lib/units'
 import type { Source, Station } from '../types'
@@ -206,7 +206,7 @@ export default function MapPage({ stations, source, onCreate, onSave, onRemove }
           <table className="w-full min-w-[820px] border-collapse text-sm">
             <thead>
               <tr className="text-left text-[11px] uppercase tracking-[0.1em] text-ink-3">
-                {['', 'Estação', 'Temperatura', 'Pressão', 'Vento', 'Chuva 24 h', 'Bateria', 'Visto'].map((h) => <th key={h} className="border-b border-line px-4 py-3 font-semibold">{h}</th>)}
+                {['', 'Estação', 'Temperatura', 'Pressão (mar)', 'Vento', 'Chuva 24 h', 'Bateria', 'Visto'].map((h) => <th key={h} className="border-b border-line px-4 py-3 font-semibold">{h}</th>)}
               </tr>
             </thead>
             <tbody>
@@ -225,7 +225,7 @@ export default function MapPage({ stations, source, onCreate, onSave, onRemove }
                     </td>
                     <td className="px-4 py-3"><b className="font-sans font-semibold">{s.name}</b><div className="text-xs text-ink-3">{s.city}</div></td>
                     <td className="px-4 py-3">{l ? f.temp(l.temp) : '—'}</td>
-                    <td className="px-4 py-3">{l && Number.isFinite(l.pres) ? f.pres(l.pres) : '—'}</td>
+                    <td className="px-4 py-3">{l && Number.isFinite(l.pres) ? f.pres(seaLevelPressure(l.pres, s.alt, l.temp)) : '—'}</td>
                     <td className="px-4 py-3">{l && Number.isFinite(l.wind) ? <span style={{ color: windColor(kmh(l.wind)) }}>{f.wind(l.wind)} {compass16(l.dir)}</span> : l && Number.isFinite(l.dir) ? `${compass16(l.dir)} ${Math.round(l.dir)}°` : '—'}</td>
                     <td className="px-4 py-3">{s.day ? f.rain(s.day.rain) : '—'}</td>
                     <td className="px-4 py-3">

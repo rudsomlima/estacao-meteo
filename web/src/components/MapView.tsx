@@ -1,12 +1,12 @@
 import * as maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { Layers } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useLayoutEffect } from 'react'
 import { batteryColor, rainColor, tempColor, windColor } from '../lib/colors'
 import { batteryPct } from '../lib/battery'
 import { store } from '../lib/api'
 import { NO_BATTERY_V } from '../lib/battery'
-import { ago, compass16, hasFreshReading, isOnline, isSeen, kmh, wifiColor } from '../lib/derive'
+import { ago, compass16, hasFreshReading, isOnline, isSeen, kmh, seaLevelPressure, wifiColor } from '../lib/derive'
 import { getPrefs, setPrefs, usePrefs, type MapLayer, type Prefs } from '../lib/prefs'
 import { makeFmt } from '../lib/units'
 import type { Station } from '../types'
@@ -35,7 +35,7 @@ const ATTRIBUTION = import.meta.env.VITE_MAP_ATTRIBUTION || '© OpenStreetMap co
 type Basemap = Prefs['basemap']
 
 /** Mapas de fundo oferecidos. O escuro é o padrão do site (tiles claros escurecidos por filtro). */
-export const BASEMAPS: { id: Basemap; label: string; tiles: string; maxzoom: number; attribution: string; dim: boolean }[] = [
+const BASEMAPS: { id: Basemap; label: string; tiles: string; maxzoom: number; attribution: string; dim: boolean }[] = [
   { id: 'dark', label: 'Escuro', tiles: TILES, maxzoom: 19, attribution: ATTRIBUTION, dim: !TILES_ARE_DARK },
   { id: 'streets', label: 'Ruas', tiles: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', maxzoom: 19, attribution: '© OpenStreetMap contributors', dim: false },
   { id: 'satellite', label: 'Satélite', tiles: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', maxzoom: 18, attribution: 'Imagens © Esri, Maxar, Earthstar Geographics', dim: false },
@@ -78,7 +78,7 @@ function pin(s: Station, layers: Layer[]) {
       if (layers.includes('wind') && Number.isFinite(l.wind)) add(`${f.wind(l.wind)} ${compass16(l.dir)}`, windColor(kmh(l.wind)), l.dir)
       else if (layers.includes('wind') && Number.isFinite(l.dir)) add(`${compass16(l.dir)} ${Math.round(l.dir)}°`, windColor(0), l.dir)
       if (layers.includes('temp') && Number.isFinite(l.temp)) add(f.tempShort(l.temp), tempColor(l.temp))
-      if (layers.includes('pres') && Number.isFinite(l.pres)) add(f.pres(l.pres), '#a78bfa')
+      if (layers.includes('pres') && Number.isFinite(l.pres)) add(f.pres(seaLevelPressure(l.pres, s.alt, l.temp)), '#a78bfa') // nível do mar: comparável entre altitudes
       if (layers.includes('rain')) { const mm = s.day?.rain ?? 0; add(f.rain(mm), rainColor(mm)) }
     } else if (sensors) lines.push({ text: 'sem sensor', color: '#94a3b8' }) // conectou, mas não mediu nada
     if (layers.includes('battery') && vbat != null) {
@@ -118,7 +118,7 @@ export default function MapView({ stations, selectedId, layers, pickMode, onSele
   const [menu, setMenu] = useState(false)
   const [tick, setTick] = useState(0) // o "há N s" dos pinos anda de segundo em segundo
   const prefs = usePrefs()
-  live.current = { stations, layers, pickMode, onSelect, onPick }
+  useLayoutEffect(() => { live.current = { stations, layers, pickMode, onSelect, onPick } }) // os ouvintes do mapa leem o mais novo
 
   // ---- mapa
   useEffect(() => {

@@ -14,6 +14,7 @@ const RESET: Record<number, string> = {
   12: 'reset JTAG', 13: 'reset eFuse', 14: 'oscilação na alimentação', 15: 'CPU travou',
 }
 const ABNORMAL = new Set([4, 5, 6, 7, 9, 14, 15])
+const QC_NAME: Record<string, string> = { temp: 'temperatura', hum: 'umidade', pres: 'pressão', wind: 'vento', gust: 'rajada', dir: 'direção', rain: 'chuva', vbat: 'bateria', rssi: 'sinal Wi-Fi' }
 
 const when = (ts: number) => new Date(ts * 1000).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
 
@@ -21,18 +22,33 @@ function line(e: StationEvent) {
   switch (e.kind) {
     case 'boot': {
       const r = Number(e.reason)
+      if (e.wake === 'vigia') return { icon: AlertTriangle, bad: true, text: 'a acordada anterior travou e o vigia pôs a placa para dormir', sub: 'Wi-Fi, HTTPS ou um sensor não respondeu a tempo; as leituras ficaram guardadas e seguiram no envio seguinte' }
       const bad = ABNORMAL.has(r)
       return { icon: bad ? AlertTriangle : Power, bad, text: RESET[r] ?? `motivo ${r}`, sub: `reinício nº ${e.count ?? '?'}` }
     }
     case 'ota_ok': return { icon: Download, bad: false, text: `atualizada para a versão ${String(e.version)}`, sub: 'firmware pelo ar' }
     case 'ota_fail': return e.stage === 'bateria'
       ? { icon: AlertTriangle, bad: false, text: 'atualização adiada: bateria baixa', sub: 'a estação tenta de novo quando a bateria subir' }
+      : e.stage === 'rollback'
+      ? { icon: AlertTriangle, bad: true, text: 'a versão nova falhou na prova e a estação voltou à anterior', sub: 'reiniciou por falha ou não conseguiu enviar depois de atualizar; a versão fica recusada até você publicar outra' }
+      : e.stage === 'recusada'
+      ? { icon: AlertTriangle, bad: true, text: 'versão oferecida recusada', sub: 'a estação já voltou desta versão uma vez; publique e atribua uma versão corrigida' }
       : { icon: AlertTriangle, bad: true, text: `falha ao atualizar na etapa "${String(e.stage)}"`, sub: e.http ? `HTTP ${String(e.http)}` : 'firmware pelo ar' }
     case 'tls': return { icon: AlertTriangle, bad: true, text: 'HTTPS sem validar o certificado', sub: 'a estação não reconheceu a autoridade do certificado do servidor e seguiu com os envios assinados (a chave não viaja). Atualize o firmware se isso continuar.' }
     case 'north': return { icon: CircleCheck, bad: false, text: `norte da biruta ajustado para ${String(e.deg)}°`, sub: 'pelo modo bancada' }
     case 'bench':
       if (Number(e.minutes) === 0) return { icon: AlertTriangle, bad: true, text: 'modo calibração recusado: bateria fraca', sub: 'a estação protege a bateria; carregue-a ou ligue o cabo e peça de novo' }
       return { icon: Wrench, bad: false, text: `modo calibração por ${String(e.minutes)} min`, sub: Number(e.ap) === 1 ? 'só pela rede da própria estação' : '' }
+    case 'qc': {
+      const list = Array.isArray(e.discarded) ? (e.discarded as { k: string; got: unknown }[]) : []
+      const fields = [...new Set(list.map((d) => QC_NAME[d.k] ?? d.k))].join(', ')
+      const old = Number(e.stale) || 0
+      return {
+        icon: AlertTriangle, bad: true,
+        text: fields ? `medida fora da faixa física descartada: ${fields}` : `${old} leitura(s) com mais de 7 dias descartada(s)`,
+        sub: list.length ? `recebido: ${list.slice(0, 4).map((d) => `${QC_NAME[d.k] ?? d.k} = ${JSON.stringify(d.got)}`).join('; ')}. O resto da leitura foi guardado. Repetindo, confira o sensor e a fiação.` : 'o carimbo seria um chute; a estação ficou muito tempo sem enviar',
+      }
+    }
     case 'info': return { icon: AlertTriangle, bad: false, text: String(e.msg ?? 'informação'), sub: 'caixa-preta: guardado na placa até conseguir enviar' }
     default: return { icon: CircleCheck, bad: false, text: String(e.kind), sub: '' }
   }

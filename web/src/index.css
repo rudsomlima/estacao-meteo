@@ -8,7 +8,7 @@
   --color-line-hover: #2b353a;
   --color-ink: #f4f6f7;
   --color-ink-2: #9ca9b0;
-  --color-ink-3: #76838b;
+  --color-ink-3: #7d8a92;  /* 4,9:1 sobre os cartões em hover (WCAG AA pede 4,5) */
   --color-blue: #2563eb;
   --color-sky: #60a5fa;
   --color-cyan: #38bdf8;

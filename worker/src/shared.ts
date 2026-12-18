@@ -55,7 +55,7 @@ export const NO_BATTERY_V = 2
 export const EVENT_KINDS = ['boot', 'ota_fail', 'ota_ok', 'bench', 'tls', 'north', 'info']
 
 export const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
-  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...headers } })
+  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...headers } })
 
 /** Curvas de bateria: shared/board-schema.json (as mesmas do site) */
 export { batteryPct }

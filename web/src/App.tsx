@@ -36,7 +36,7 @@ function Footer({ children }: { children: ReactNode }) {
     <footer className="border-t border-line px-4 py-8 text-center text-xs text-ink-3">
       <p>{children}</p>
       <p className="mt-2">
-        <a href={REPO_URL} target="_blank" rel="noreferrer" className="font-semibold text-blue hover:underline">Projeto no GitHub</a>
+        <a href={REPO_URL} target="_blank" rel="noreferrer" className="font-semibold text-sky hover:underline">Projeto no GitHub</a>
         {' '}· monte a sua: firmware, site, peças 3D e manuais
       </p>
     </footer>

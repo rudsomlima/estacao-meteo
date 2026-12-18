@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import photo from '../assets/cenario-estacao.jpg'
 import type { Reading, Station } from '../types'
-import { buildLive, CO } from './StationFigure'
+import { buildLive, CO } from './live'
 import './figure.css'
 
 const W = 1000, H = 667

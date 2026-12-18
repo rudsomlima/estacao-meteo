@@ -106,7 +106,7 @@ export interface DailyRow {
 
 export interface StationEvent {
   ts: number
-  kind: 'boot' | 'ota_fail' | 'ota_ok' | 'bench' | 'tls' | 'north' | 'info'
+  kind: 'boot' | 'ota_fail' | 'ota_ok' | 'bench' | 'tls' | 'north' | 'info' | 'qc'
   [k: string]: unknown
 }
 

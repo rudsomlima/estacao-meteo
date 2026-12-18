@@ -1,4 +1,4 @@
-import { dewPoint, trend, type DayStats } from './derive'
+import { dewPoint, pressureTendency, trend, type DayStats } from './derive'
 import type { Reading, StationConfig } from '../types'
 
 /**
@@ -18,11 +18,13 @@ export function currentCondition(
   const parts: string[] = []
 
   if (hasPres) {
-    const dPres = trend(readings, (r) => r.pres, 3)
-    parts.push(
-      dPres < -1.5 ? 'Pressão caindo rápido: chuva ou piora do tempo provável nas próximas horas.'
-      : dPres < -0.6 ? 'Pressão em queda leve: o tempo tende a mudar.'
-      : dPres > 1 ? 'Pressão subindo: o tempo tende a firmar.'
+    const t = pressureTendency(trend(readings, (r) => r.pres, 3))
+    if (t) parts.push(
+      t.level <= -3 ? 'Pressão caindo rápido: piora do tempo provável nas próximas horas, com chance de vento forte.'
+      : t.level === -2 ? 'Pressão caindo: chuva ou mudança do tempo provável.'
+      : t.level === -1 ? 'Pressão caindo devagar: o tempo tende a mudar.'
+      : t.level >= 2 ? 'Pressão subindo: o tempo tende a firmar.'
+      : t.level === 1 ? 'Pressão subindo devagar.'
       : 'Pressão estável.',
     )
   }

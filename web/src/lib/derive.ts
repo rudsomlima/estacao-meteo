@@ -7,6 +7,9 @@ export const compass16 = (deg: number) => (Number.isFinite(deg) ? DIRS[Math.roun
 
 export const kmh = (ms: number) => ms * 3.6
 
+/** Abaixo disto é calmaria: a biruta para em qualquer posição e a estação não informa direção (o mesmo do firmware). */
+export const CALM_MS = 0.5
+
 const BEAUFORT = [0.3, 1.6, 3.4, 5.5, 8, 10.8, 13.9, 17.2, 20.8, 24.5, 28.5, 32.7]
 const BEAUFORT_NAME = [
   'Calmaria', 'Aragem', 'Brisa leve', 'Brisa fraca', 'Brisa moderada', 'Brisa forte',
@@ -32,13 +35,41 @@ export function feelsLike(t: number, rh: number, windMs: number) {
   return t + 0.33 * e - 0.7 * (Number.isFinite(windMs) ? windMs : 0) - 4
 }
 
+/**
+ * Pressão reduzida ao nível do mar (hPa): fórmula hipsométrica com a temperatura da estação e o gradiente padrão de
+ * 0,0065 K/m. É a pressão que se compara entre estações em altitudes diferentes (a 900 m a pressão da estação fica ~100 hPa
+ * abaixo da do litoral). Sem temperatura, usa 15 °C (atmosfera padrão).
+ */
+export function seaLevelPressure(p: number, altM: number, tC: number) {
+  if (!Number.isFinite(p)) return NaN
+  if (!Number.isFinite(altM) || altM === 0) return p
+  const t = Number.isFinite(tC) ? tC : 15
+  return p * Math.pow(1 - (0.0065 * altM) / (t + 0.0065 * altM + 273.15), -5.257)
+}
+
+/**
+ * Variação de uma medida nas últimas `hours` horas (a tendência barométrica da OMM usa 3 h). Precisa de uma leitura de
+ * referência a até 30 min do início da janela: sem ela devolve NaN, em vez de comparar com o que houver.
+ */
 export function trend(readings: Reading[], pick: (r: Reading) => number, hours = 3) {
-  if (readings.length < 2) return 0
-  const last = readings[readings.length - 1]
+  const valid = readings.filter((r) => Number.isFinite(pick(r)))
+  if (valid.length < 2) return NaN
+  const last = valid[valid.length - 1]
   const target = last.ts - hours * 3600
-  let ref = readings[0]
-  for (const r of readings) if (r.ts <= target) ref = r
-  return pick(last) - pick(ref)
+  let ref: Reading | null = null
+  for (const r of valid) if (r.ts <= target + 1800 && (!ref || Math.abs(r.ts - target) < Math.abs(ref.ts - target))) ref = r
+  return ref && ref !== last ? pick(last) - pick(ref) : NaN
+}
+
+/** Características da tendência barométrica em 3 h (faixas do Met Office, usadas nos boletins sinóticos). */
+export function pressureTendency(d3h: number): { word: string; level: -3 | -2 | -1 | 0 | 1 | 2 | 3 } | null {
+  if (!Number.isFinite(d3h)) return null
+  const a = Math.abs(d3h)
+  const s = d3h < 0 ? -1 : 1
+  if (a < 0.5) return { word: 'estável', level: 0 }
+  if (a < 1.6) return { word: s < 0 ? 'caindo devagar' : 'subindo devagar', level: (s * 1) as -1 | 1 }
+  if (a < 3.6) return { word: s < 0 ? 'caindo' : 'subindo', level: (s * 2) as -2 | 2 }
+  return { word: s < 0 ? 'caindo rápido' : 'subindo rápido', level: (s * 3) as -3 | 3 }
 }
 
 export interface DayStats {
@@ -70,7 +101,7 @@ export function dayStats(readings: Reading[]): DayStats {
 export function windRose(readings: Reading[]) {
   const bins = Array.from({ length: 16 }, () => ({ n: 0, sum: 0 }))
   for (const r of readings) {
-    if (!Number.isFinite(r.wind) || r.wind < 0.3 || !Number.isFinite(r.dir)) continue
+    if (!Number.isFinite(r.wind) || r.wind < CALM_MS || !Number.isFinite(r.dir)) continue
     const i = Math.round((((r.dir % 360) + 360) % 360) / 22.5) % 16
     bins[i].n++
     bins[i].sum += r.wind

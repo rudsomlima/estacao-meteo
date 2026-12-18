@@ -2,7 +2,7 @@ import { Battery, Droplets, Gauge, MapPin, Thermometer, Waves, Wind } from 'luci
 import { motion } from 'motion/react'
 import { useMemo } from 'react'
 import { batteryPct, CHEMS } from '../lib/battery'
-import { beaufort, compass16, dayStats, dewPoint, feelsLike, trend } from '../lib/derive'
+import { beaufort, compass16, dayStats, dewPoint, feelsLike, pressureTendency, seaLevelPressure, trend } from '../lib/derive'
 import { currentCondition } from '../lib/outlook'
 import { useScene } from '../lib/scene'
 import { useFmt } from '../lib/units'
@@ -39,6 +39,8 @@ export default function Hero({ readings, station }: { readings: Reading[]; stati
   const feels = feelsLike(now.temp, now.hum, now.wind)
   const pct = batteryPct(now.vbat, config.battery_chem)
   const dPres = useMemo(() => trend(readings, (r) => r.pres, 3), [readings])
+  const tend = pressureTendency(dPres)
+  const slp = seaLevelPressure(now.pres, station.alt, now.temp)
   const outlook = useMemo(() => currentCondition(now, readings, day, config), [now, readings, day, config])
 
   return (
@@ -71,7 +73,10 @@ export default function Hero({ readings, station }: { readings: Reading[]; stati
       <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-8">
         <Tile icon={Thermometer} label="Mín / Máx" value={`${f.tempShort(day.tMin)} / ${f.tempShort(day.tMax)}`} sub={Number.isFinite(feels) ? `sensação ${f.tempShort(feels)}` : undefined} />
         <Tile icon={Droplets} label="Umidade" value={Number.isFinite(now.hum) ? `${now.hum.toFixed(0)}%` : '—'} sub={Number.isFinite(now.hum) ? `orvalho ${f.tempShort(dew)}` : 'sensor sem umidade'} />
-        <Tile icon={Gauge} label="Pressão" value={Number.isFinite(now.pres) ? f.pres(now.pres) : '—'} sub={Number.isFinite(now.pres) ? `${dPres >= 0 ? '↑' : '↓'} ${Math.abs(f.presNum(dPres)).toFixed(f.presUnit === 'inHg' ? 2 : 1)} em 3 h` : 'sensor sem pressão'} />
+        <Tile icon={Gauge} label="Pressão (mar)" value={Number.isFinite(slp) ? f.pres(slp) : '—'}
+          sub={Number.isFinite(now.pres)
+            ? `${tend ? `${dPres >= 0 ? '↑' : '↓'} ${Math.abs(f.presNum(dPres)).toFixed(f.presUnit === 'inHg' ? 2 : 1)} em 3 h, ${tend.word} · ` : ''}na estação ${f.pres(now.pres)}`
+            : 'sensor sem pressão'} />
         {hasWind && <Tile icon={Wind} label="Rajada" value={f.wind(now.gust)} sub={`máx hoje ${f.windV(day.gustMax)}`} />}
         {hasWind && <Tile icon={Waves} label="Beaufort" value={`${bf.n}`} sub={bf.name} />}
         {hasRain && <Tile icon={Droplets} label="Chuva hoje" value={f.rain(day.rainDay)} sub={`${f.rain(day.rainHour)} na última hora`} />}
