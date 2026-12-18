@@ -14,12 +14,14 @@ Estação meteorológica **de baixo consumo com ESP32-C3**, feita para rodar a b
 ## O que tem
 
 - **Mapa com várias estações.** Partículas de vento interpoladas entre as estações, pinos com resumo e camadas que se combinam (vento, temperatura, pressão, chuva 24 h, bateria, sinal Wi-Fi, última vez visto), painel de detalhes e tabela da rede.
-- **Página da estação** com uma figura animada do equipamento: cada medidor se move com o dado dele (copos, veleta, chuva, painel solar, envio do datalogger) e tem a legenda com o valor ao vivo. Funciona no celular.
+- **Página da estação** com uma figura animada do equipamento: cada medidor se move com o dado dele (copos, biruta, chuva, painel solar, envio do datalogger) e tem a legenda com o valor ao vivo. Funciona no celular.
 - **Gráficos** de 6 h, 24 h e 7 dias, rosa dos ventos e tendências.
 - **Energia e telemetria:** tensão, sinal do Wi-Fi, ciclo de sono e **autonomia estimada** que se atualiza enquanto você mexe na configuração.
 - **Configuração remota:** a estação baixa a configuração a cada envio. Bateria definida por estação (Li-ion, LiFePO4, LiPo ou 2× AA, com capacidade).
 - **Sensor de ambiente e pinos pelo site:** BME280, MS5611 (GY-63), os dois, ou nenhum, e os GPIOs de SDA, SCL, vento, chuva e bateria, com as regras do ESP32-C3 conferidas no site, no servidor e no firmware.
 - **Estado da configuração:** o site mostra se a estação já aplicou a versão salva (pendente → aplicada).
+- **Dados conferidos:** pressão reduzida ao nível do mar com tendência de 3 h, leitura fora da faixa física descartada pelo servidor (evento `qc`), reenvio sem duplicar e calibração por offset de temperatura, umidade e pressão.
+- **Placa que se recupera sozinha:** um vigia põe a placa para dormir se a acordada travar, e uma atualização OTA que falha volta sozinha para a versão anterior.
 - **Diagnóstico:** reinícios fora do sono de rotina, atualizações de firmware e modo bancada aparecem no site.
 - **Alertas no Telegram:** estação sem dados, bateria baixa, rajada forte e chuva, com mensagens editáveis. Avisa uma vez quando o estado muda, não a cada leitura. Cada usuário pode ligar o **seu** bot para as estações dele.
 - **Análises:** compare até 3 estações e veja o resumo mensal com calendário por temperatura.
@@ -144,7 +146,7 @@ docs/                    Documentação, figuras (telas e diagramas) e as ferram
 
 ## Contribuir
 
-Medições de bancada, correções de documentação e relatos de montagem ajudam muito. Veja [CONTRIBUTING.md](CONTRIBUTING.md).
+Medições de bancada, correções de documentação e relatos de montagem ajudam muito. Veja [CONTRIBUTING.md](CONTRIBUTING.md), o [histórico de mudanças](CHANGELOG.md) e como [avisar de uma falha de segurança](SECURITY.md).
 
 ## Licença e créditos
 

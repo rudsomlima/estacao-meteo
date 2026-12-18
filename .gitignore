@@ -23,3 +23,5 @@ web/public/__lan
 # projeto anterior e testes: ficam só no computador
 adaptacao_sensores_v2/antigos/
 __pycache__/
+.vitest/
+worker/smoke.out

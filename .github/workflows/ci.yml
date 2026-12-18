@@ -5,35 +5,46 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   web-e-api:
     name: Site e API
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
           cache-dependency-path: |
             web/package-lock.json
             worker/package-lock.json
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
-          python-version: "3.12"
+          python-version: "3.13"
       - name: Esquema de configuração em dia
         run: python tools/gen_schema.py --check
-      - name: Compilar o site
+      - name: Contrato entre firmware, API e site
+        run: python tools/check_contract.py
+      - name: Compilar e testar o site
         run: |
           cd web
           npm ci
           npm run build
-      - name: Checar tipos da API
+          npm test
+      - name: Checar tipos e testar a API
         run: |
           cd worker
           npm ci
-          npx tsc --noEmit
-      - name: Testes da API (Worker local + D1 local)
+          npm run check
+          npm test
+      - name: Smoke da API (Worker local + D1 local)
         run: |
           cd worker
           cp .dev.vars.example .dev.vars
@@ -50,29 +61,40 @@ jobs:
     name: Firmware
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
-          python-version: "3.12"
+          python-version: "3.13"
       - uses: actions/cache@v4
         with:
           path: ~/.platformio
           key: pio-${{ hashFiles('firmware/platformio.ini') }}
       - name: Instalar o PlatformIO
         run: pip install platformio
-      - name: Compilar o firmware
+      - name: Testes das regras puras (no computador)
+        run: |
+          cd firmware
+          pio test -e native
+      - name: Compilar e gerar as imagens
         run: |
           cd firmware
           pio run
+          python tools/make_factory.py
+      - name: Guardar as imagens do firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware-esp32c3
+          path: web/public/firmware/
+          retention-days: 30
 
   docs:
     name: Diagramas e links da documentação
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
-          python-version: "3.12"
+          python-version: "3.13"
       - name: Diagramas em dia
         run: |
           python docs/tools/make_diagrams.py

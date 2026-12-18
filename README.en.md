@@ -17,6 +17,8 @@ A **low-power ESP32-C3 weather station** designed for battery and solar operatio
 - **Remote configuration:** the station pulls its settings on every upload. Battery chemistry and capacity are set per station (Li-ion, LiFePO4, LiPo, 2×AA).
 - **Environment sensor and pins from the site:** BME280, MS5611 (GY-63), both, or none, and the GPIOs for SDA, SCL, wind, rain and battery, validated against the ESP32-C3 rules on the site, the server and the firmware.
 - **Config status:** the site shows whether the station has applied the saved version (pending → applied).
+- **Checked data:** sea-level pressure with a 3 h tendency, out-of-range readings dropped by the server (`qc` event), resends not duplicated, and temperature, humidity and pressure offsets.
+- **Self-recovery:** a watchdog puts the board to sleep if a wake cycle hangs, and a failed OTA update rolls back to the previous version.
 - **Diagnostics:** unexpected reboots, firmware updates and bench-mode sessions show up on the site.
 - **Telegram alerts:** station offline, low battery, strong gust and rain, with editable messages. One alert per state change, not per reading.
 - **Analysis:** compare up to 3 stations and browse a monthly summary with a temperature calendar.
