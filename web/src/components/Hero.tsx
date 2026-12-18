@@ -1,6 +1,5 @@
 import { Battery, Droplets, Gauge, MapPin, Thermometer, Waves, Wind } from 'lucide-react'
-import { motion } from 'motion/react'
-import { useMemo } from 'react'
+import { useMemo, type CSSProperties } from 'react'
 import { batteryPct, CHEMS } from '../lib/battery'
 import { dayOffsetMinutes } from '../lib/daily'
 import { usePrefs } from '../lib/prefs'
@@ -48,7 +47,7 @@ export default function Hero({ readings, station }: { readings: Reading[]; stati
 
   return (
     <section id="agora" className="mx-auto max-w-6xl px-4 pb-16 pt-24 sm:px-6">
-      <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: 'easeOut' }}>
+      <div className="rise">
         <p className="num flex items-center gap-1.5 text-xs text-ink-2">
           <MapPin className="h-3.5 w-3.5" aria-hidden />
           {station.city ? `${station.city} · ` : ''}{station.lat.toFixed(4)}, {station.lon.toFixed(4)} · {station.alt.toFixed(0)} m
@@ -67,11 +66,11 @@ export default function Hero({ readings, station }: { readings: Reading[]; stati
             {outlook}
           </p>
         </div>
-      </motion.div>
+      </div>
 
-      <motion.div className="mt-8" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.1, ease: 'easeOut' }}>
+      <div className="rise mt-8" style={{ '--rise-delay': '0.1s' } as CSSProperties}>
         {scene === 'foto' ? <PhotoFigure station={station} readings={readings} /> : scene === 'diorama' ? <DioramaFigure station={station} readings={readings} /> : <StationFigure station={station} readings={readings} />}
-      </motion.div>
+      </div>
 
       <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-8">
         <Tile icon={Thermometer} label="Mín / Máx" value={`${f.tempShort(day.tMin)} / ${f.tempShort(day.tMax)}`} sub={Number.isFinite(feels) ? `sensação ${f.tempShort(feels)}` : undefined} />

@@ -50,7 +50,13 @@ html.lenis, html.lenis body { height: auto; }
 input[type="range"] { accent-color: var(--color-cyan); }
 :focus-visible { outline: 2px solid var(--color-cyan); outline-offset: 2px; }
 
+/* entrada suave (sobe e aparece). Sem biblioteca: CSS puro; o Reveal liga .rise quando o bloco entra na tela */
+@keyframes rise { from { opacity: 0; transform: translateY(var(--rise-y, 20px)); } }
+.rise { animation: rise 0.65s ease-out both; animation-delay: var(--rise-delay, 0s); }
+.rise-wait { opacity: 0; }
+
 @media (prefers-reduced-motion: reduce) {
+  .rise-wait { opacity: 1; }
   * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 

@@ -1,5 +1,4 @@
 import { GripVertical } from 'lucide-react'
-import { motion } from 'motion/react'
 import { useEffect, useMemo, useState } from 'react'
 import { putLayout } from '../lib/admin'
 import { fetchLayout, fetchReadingsRange } from '../lib/api'
@@ -181,7 +180,7 @@ export default function Trends({ readings, stationId, config }: { readings: Read
               onClick={() => { setDay(null); setHours(r.h) }}
               className={`num relative z-10 rounded-lg px-4 py-1.5 text-sm transition-colors ${!day && hours === r.h ? 'text-ink' : 'text-ink-3 hover:text-ink-2'}`}
             >
-              {!day && hours === r.h && <motion.span layoutId="range" className="absolute inset-0 -z-10 rounded-lg bg-card-hover ring-1 ring-line-hover" transition={{ type: 'spring', duration: 0.4 }} />}
+              {!day && hours === r.h && <span className="absolute inset-0 -z-10 rounded-lg bg-card-hover ring-1 ring-line-hover" />}
               {r.label}
             </button>
           ))}

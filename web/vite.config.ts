@@ -46,6 +46,11 @@ export default defineConfig({
     // `npm run dev` na pasta worker/ sobe a API em 8787
     proxy: { '/api': { target: `http://127.0.0.1:${process.env.API_PORT ?? 8787}`, changeOrigin: false, ws: true } }, // ws: o tempo real (WebSocket em /api/live)
   },
-  build: { chunkSizeWarningLimit: 1200 },
+  build: {
+    // o MapLibre (~800 kB) fica num arquivo próprio: muda só quando a biblioteca muda, então o navegador o mantém em cache entre
+    // versões do site, e o resto do mapa fica pequeno
+    chunkSizeWarningLimit: 1100, // o do MapLibre tem ~1 MB (286 kB comprimido) e só baixa quando o mapa abre
+    rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'maplibre', test: /node_modules[\\/]maplibre-gl/ }] } } },
+  },
   define: { __APP_VERSION__: JSON.stringify(gitVersion()) },
 })

@@ -1,17 +1,22 @@
-import { motion } from 'motion/react'
-import type { ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 
+/** Bloco que sobe e aparece quando entra na tela (uma vez). Só CSS e IntersectionObserver; respeita o movimento reduzido. */
 export default function Reveal({ children, delay = 0, className = '' }: { children: ReactNode; delay?: number; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [shown, setShown] = useState(() => typeof IntersectionObserver === 'undefined')
+  useEffect(() => {
+    const el = ref.current
+    if (!el || shown) return
+    const io = new IntersectionObserver((es) => {
+      if (es.some((e) => e.isIntersecting)) { setShown(true); io.disconnect() }
+    }, { rootMargin: '0px 0px -8% 0px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [shown])
   return (
-    <motion.div
-      className={className}
-      initial={{ opacity: 0, y: 22 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '0px 0px -8% 0px' }}
-      transition={{ duration: 0.6, delay, ease: 'easeOut' }}
-    >
+    <div ref={ref} className={`${shown ? 'rise' : 'rise-wait'} ${className}`} style={{ '--rise-delay': `${delay}s` } as CSSProperties}>
       {children}
-    </motion.div>
+    </div>
   )
 }
 
