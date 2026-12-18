@@ -2,6 +2,18 @@
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). As versões do firmware seguem o [SemVer](https://semver.org/lang/pt-BR/).
 
+## Site (2026-12-18, segunda rodada)
+
+### Novo
+
+- Preferência **Início do dia**: meia-noite ou 12 UTC, como o INMET soma a chuva diária.
+
+### Mudou
+
+- O arquivo principal do site caiu de 176 kB para 133 kB comprimido, e o MapLibre ficou em arquivo próprio.
+- As animações de entrada passam a ser CSS e respeitam o movimento reduzido.
+- O lint fica sem avisos, e o CI falha com qualquer aviso novo.
+
 ## Firmware 0.7.0, API e site (2026-12-18)
 
 ### Novo

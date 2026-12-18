@@ -50,11 +50,16 @@ Deploy, migrações no D1 remoto, push e merge. Testes em hardware ficam listado
 | 7. Manuais | este branch | API, firmware, calibração, arquitetura, pendências e instruções de contribuição em dia com o código. |
 | 8. Organização e CI | este branch | CI com Node 24, testes e artefato do firmware; Dependabot; `SECURITY.md` e `CHANGELOG.md`; `.gitignore` revisado. |
 
+### Segunda rodada (pendências da primeira)
+
+| Item | Commit | O que mudou |
+|---|---|---|
+| Chuva diária do INMET | `906c54e` | Preferência **Início do dia**: meia-noite (padrão) ou 12 UTC. Vale para a chuva, a mínima e a máxima do dia, o calendário e o resumo do mês (`tz=720` na API). |
+| Peso do site | `c9a8af4` | O MapLibre fica num arquivo próprio, guardado em cache entre versões. As animações passam a ser CSS, sem a biblioteca `motion`. O arquivo principal caiu de 176 kB para 133 kB comprimido. |
+| Avisos de lint | `941084f` | De 28 para 0: relógio compartilhado (`useNow` com passo), estado derivado na renderização e hooks e constantes em módulos próprios. O CI passa a falhar com qualquer aviso. |
+
 ### Fica para depois
 
-- Avisos de lint restantes (28, de estilo React: `set-state-in-effect`, `Date.now` na renderização, exportações mistas).
-- Core Arduino 3.x: exige revisar OTA, Wi-Fi e sono; a flash do aplicativo já está em ~89 %, então convém revisar a tabela de partições junto.
-- Chuva diária pela convenção do INMET (12 UTC a 12 UTC): hoje o dia é o civil, desde a meia-noite no fuso do navegador (`dayStats` em `web/src/lib/derive.ts`).
-- Pedaço do mapa com ~1 MB: carregar o MapLibre sob demanda.
+- Core Arduino 3.x e tabela de partições maior: ver a nota em [firmware.md](firmware.md#limites-conhecidos). Mudar a tabela só vale para placas gravadas do zero pela USB, porque as já instaladas mantêm a tabela antiga nas atualizações do aplicativo.
 - Testes em hardware: listados em [pendencias-de-teste.md](pendencias-de-teste.md).
 - Nenhuma migração de D1 foi necessária; nada foi publicado.

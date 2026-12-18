@@ -300,6 +300,6 @@ Se o endereço do site no portal começar com `http://`, a estação não manda 
 ## Limites conhecidos
 
 - **Validação em hardware parcial.** O que foi e o que não foi testado na placa está em [pendencias-de-teste.md](pendencias-de-teste.md); o light sleep com wake por GPIO, o deep sleep em campo e as funções da 0.7.0 ainda não.
-- **Espaço para OTA.** O aplicativo ocupa ~89 % da partição de 1,25 MB. Para crescer bem mais, uma placa nova precisaria de outra tabela de partições (gravação completa em `0x0`; não dá para mudar pelo ar).
+- **Espaço para OTA.** O aplicativo ocupa ~89 % da partição de 1,25 MB. Para crescer bem mais, uma placa nova precisaria de outra tabela de partições (gravação completa em `0x0`; não dá para mudar pelo ar). Por isso o firmware segue no core Arduino 2.x (`espressif32@6.9.0`). O core 3.x (ESP-IDF 5) gera um aplicativo maior, que não cabe nessa partição; adotá-lo exige uma tabela nova (por exemplo `min_spiffs.csv`, com 1,875 MB por aplicativo) e regravar cada placa instalada pela USB com a imagem completa. Essa gravação apaga Wi-Fi, chave e calibração, e a estação precisa ser configurada de novo.
 - O wake por GPIO no light sleep é por **nível**, então cada pulso acorda duas vezes (descida e subida). Em ventos muito fortes o consumo sobe.
 - O relógio não tem hora real: as leituras vão com a idade em segundos e o servidor carimba. Se a estação perder energia, as leituras guardadas na RTC se perdem.
