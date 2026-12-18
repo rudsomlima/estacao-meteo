@@ -10,6 +10,9 @@ constexpr auto SCH_DEF_mm_per_tip = 0.2f;
 constexpr auto SCH_DEF_k_wind = 0.42f;
 constexpr auto SCH_DEF_wind_offset = 0.0f;
 constexpr auto SCH_DEF_dir_offset = 0.0f;
+constexpr auto SCH_DEF_temp_offset = 0.0f;
+constexpr auto SCH_DEF_hum_offset = 0.0f;
+constexpr auto SCH_DEF_pres_offset = 0.0f;
 constexpr auto SCH_DEF_slow_below_v = 3.55f;
 constexpr auto SCH_DEF_slow_factor = 3;
 constexpr auto SCH_DEF_critical_v = 3.2f;
@@ -44,6 +47,9 @@ constexpr auto SCH_DEF_pin_i2c_pwr = 255;
   X("k_wind", kWind, 0.05f, 3.0f) \
   X("wind_offset", windOffset, 0.0f, 2.0f) \
   X("dir_offset", dirOffset, 0.0f, 359.99f) \
+  X("temp_offset", tempOffset, -10.0f, 10.0f) \
+  X("hum_offset", humOffset, -20.0f, 20.0f) \
+  X("pres_offset", presOffset, -20.0f, 20.0f) \
   X("slow_below_v", slowBelowV, 0.0f, 4.2f) \
   X("slow_factor", slowFactor, 1.0f, 12.0f) \
   X("critical_v", criticalV, 0.0f, 4.0f) \

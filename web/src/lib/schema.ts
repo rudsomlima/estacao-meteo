@@ -10,6 +10,9 @@ export const LIMITS: Record<string, [number, number]> = {
   k_wind: [0.05, 3],
   wind_offset: [0, 2],
   dir_offset: [0, 359.99],
+  temp_offset: [-10, 10],
+  hum_offset: [-20, 20],
+  pres_offset: [-20, 20],
   slow_below_v: [0, 4.2],
   slow_factor: [1, 12],
   critical_v: [0, 4.0],
@@ -45,6 +48,9 @@ export const SCHEMA_DEFAULTS = {
   k_wind: 0.42,
   wind_offset: 0,
   dir_offset: 0,
+  temp_offset: 0,
+  hum_offset: 0,
+  pres_offset: 0,
   slow_below_v: 3.55,
   slow_factor: 3,
   critical_v: 3.2,
@@ -76,3 +82,35 @@ export const PIN_MAX: Record<string, number> = {
   pin_vbat: 4,
 }
 export const BATTERY_CHEMS = ['li', 'lfp', 'lipo', 'aa']
+/** Tensão em repouso (V) -> carga (%), por química. */
+export const BATTERY_CURVES: Record<string, [number, number][]> = {
+  li: [[3.0, 0], [3.3, 5], [3.5, 15], [3.6, 28], [3.7, 45], [3.8, 60], [3.9, 72], [4.0, 85], [4.1, 94], [4.2, 100]],
+  lfp: [[2.8, 0], [3.0, 5], [3.2, 20], [3.25, 40], [3.3, 70], [3.35, 90], [3.45, 97], [3.6, 100]],
+  lipo: [[3.3, 0], [3.5, 15], [3.6, 28], [3.7, 45], [3.8, 60], [3.9, 72], [4.0, 85], [4.1, 94], [4.2, 100]],
+  aa: [[2.0, 0], [2.2, 10], [2.4, 25], [2.6, 45], [2.8, 65], [3.0, 85], [3.2, 100]],
+}
+/** Faixa física aceita por medida, nas unidades do envio. */
+export const READING_RANGES: Record<string, [number, number]> = {
+  temp: [-60, 90],
+  hum: [0, 100],
+  pres: [300, 1100],
+  wind: [0, 120],
+  gust: [0, 150],
+  dir: [0, 360],
+  rain: [0, 200],
+  vbat: [0, 5],
+  rssi: [-120, 0],
+}
+
+/** Carga (%) pela tensão em repouso, interpolando a curva da química (Li-ion se a química for desconhecida). */
+export function batteryPct(v: number, chem: string): number {
+  const c = BATTERY_CURVES[chem] ?? BATTERY_CURVES.li
+  if (!(v > c[0][0])) return 0
+  for (let i = 1; i < c.length; i++) {
+    if (v <= c[i][0]) {
+      const [v0, p0] = c[i - 1], [v1, p1] = c[i]
+      return Math.round(p0 + ((v - v0) / (v1 - v0)) * (p1 - p0))
+    }
+  }
+  return 100
+}

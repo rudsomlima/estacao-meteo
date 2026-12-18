@@ -27,6 +27,9 @@ export interface StationConfig {
   k_wind: number
   wind_offset?: number // m/s somados quando o rotor gira (vento de partida): v = a + k·f
   dir_offset: number
+  temp_offset?: number // °C somados à temperatura medida (calibração)
+  hum_offset?: number // pontos de umidade somados
+  pres_offset?: number // hPa somados à pressão da estação
   slow_below_v: number
   slow_factor: number
   critical_v: number

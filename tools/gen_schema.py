@@ -32,6 +32,27 @@ def ts():
     L += [f"  {f['key']}: {f['pinMax']}," for f in F if f.get("pinMax") is not None]
     L.append("}")
     L.append(f"export const BATTERY_CHEMS = {json.dumps(S['battery_chems'])}")
+    L.append("/** Tensão em repouso (V) -> carga (%), por química. */")
+    L.append("export const BATTERY_CURVES: Record<string, [number, number][]> = {")
+    L += [f"  {k}: {json.dumps(v)}," for k, v in S["battery_curves"].items() if k != "_"]
+    L.append("}")
+    L.append("/** Faixa física aceita por medida, nas unidades do envio. */")
+    L.append("export const READING_RANGES: Record<string, [number, number]> = {")
+    L += [f"  {k}: {json.dumps(v)}," for k, v in S["readings"].items() if k != "_"]
+    L.append("}")
+    L.append("")
+    L.append("/** Carga (%) pela tensão em repouso, interpolando a curva da química (Li-ion se a química for desconhecida). */")
+    L.append("export function batteryPct(v: number, chem: string): number {")
+    L.append("  const c = BATTERY_CURVES[chem] ?? BATTERY_CURVES.li")
+    L.append("  if (!(v > c[0][0])) return 0")
+    L.append("  for (let i = 1; i < c.length; i++) {")
+    L.append("    if (v <= c[i][0]) {")
+    L.append("      const [v0, p0] = c[i - 1], [v1, p1] = c[i]")
+    L.append("      return Math.round(p0 + ((v - v0) / (v1 - v0)) * (p1 - p0))")
+    L.append("    }")
+    L.append("  }")
+    L.append("  return 100")
+    L.append("}")
     return "\n".join(L).replace('"', "'") + "\n"
 
 

@@ -10,6 +10,9 @@
     {"key": "k_wind",              "fw": "kWind",             "def": 0.42, "min": 0.05, "max": 3},
     {"key": "wind_offset",         "fw": "windOffset",        "def": 0,    "min": 0,    "max": 2},
     {"key": "dir_offset",          "fw": "dirOffset",         "def": 0,    "min": 0,    "max": 359.99},
+    {"key": "temp_offset",         "fw": "tempOffset",        "def": 0,    "min": -10,  "max": 10},
+    {"key": "hum_offset",          "fw": "humOffset",         "def": 0,    "min": -20,  "max": 20},
+    {"key": "pres_offset",         "fw": "presOffset",        "def": 0,    "min": -20,  "max": 20},
     {"key": "slow_below_v",        "fw": "slowBelowV",        "def": 3.55, "min": 0,    "max": 4.2},
     {"key": "slow_factor",         "fw": "slowFactor",        "def": 3,    "min": 1,    "max": 12,     "int": true},
     {"key": "critical_v",          "fw": "criticalV",         "def": 3.2,  "min": 0,    "max": 4.0},
@@ -38,5 +41,17 @@
     "usable": [0, 1, 2, 3, 4, 5, 6, 7, 10, 20, 21],
     "_": "8 e 9 são de boot, 11 a 17 da flash, 18 e 19 da USB. pin_i2c_pwr = 255 quer dizer não usado (VCC dos módulos no 3V3); pin_vbat = 255, sem bateria (só USB). pinMax: chuva só 0-5 (acorda do deep sleep) e bateria só 0-4 (ADC1)."
   },
-  "battery_chems": ["li", "lfp", "lipo", "aa"]
+  "battery_chems": ["li", "lfp", "lipo", "aa"],
+  "battery_curves": {
+    "_": "Tensão em repouso (V) -> carga (%), por química. O site e a API usam a mesma curva.",
+    "li":   [[3.0, 0], [3.3, 5], [3.5, 15], [3.6, 28], [3.7, 45], [3.8, 60], [3.9, 72], [4.0, 85], [4.1, 94], [4.2, 100]],
+    "lfp":  [[2.8, 0], [3.0, 5], [3.2, 20], [3.25, 40], [3.3, 70], [3.35, 90], [3.45, 97], [3.6, 100]],
+    "lipo": [[3.3, 0], [3.5, 15], [3.6, 28], [3.7, 45], [3.8, 60], [3.9, 72], [4.0, 85], [4.1, 94], [4.2, 100]],
+    "aa":   [[2.0, 0], [2.2, 10], [2.4, 25], [2.6, 45], [2.8, 65], [3.0, 85], [3.2, 100]]
+  },
+  "readings": {
+    "_": "Faixa física aceita por medida (unidades do envio: °C, %, hPa, m/s, graus, mm, V, dBm). Fora dela, a medida é descartada pelo servidor.",
+    "temp": [-60, 90], "hum": [0, 100], "pres": [300, 1100], "wind": [0, 120], "gust": [0, 150],
+    "dir": [0, 360], "rain": [0, 200], "vbat": [0, 5], "rssi": [-120, 0]
+  }
 }

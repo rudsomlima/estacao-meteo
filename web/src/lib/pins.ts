@@ -33,6 +33,8 @@ export const pinValue = (c: StationConfig, k: PinKey) => c[k] ?? PIN_DEFAULTS[k]
 /** Mesmas regras do servidor e do firmware. Devolve o problema ou null. */
 export function pinProblem(c: StationConfig): string | null {
   const used = PINS.map((p) => ({ ...p, v: pinValue(c, p.key) })).filter((p) => !(p.optional && p.v === PIN_NONE))
+  const bad = used.find((p) => !USABLE_PINS.includes(p.v))
+  if (bad) return `GPIO${bad.v} não pode ser usado em "${bad.label}": 8 e 9 são de boot, 11 a 17 da flash e 18 e 19 da USB.`
   for (let i = 0; i < used.length; i++) {
     for (let j = i + 1; j < used.length; j++) {
       if (used[i].v === used[j].v) return `GPIO${used[i].v} está em "${used[i].label}" e em "${used[j].label}": cada função precisa de um pino só dela.`
