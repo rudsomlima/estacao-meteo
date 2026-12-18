@@ -193,6 +193,12 @@ Além de `hello`, `scan`, `provision`, `config` e `restart`, a placa entende (um
 ### Configuração aplicada pelo cabo
 
 Com a placa desta estação ligada ao computador e reconhecida pelo site (painel *Placa USB detectada*), **salvar a configuração a aplica na hora, pelo cabo**: o site manda o comando `{"cmd":"config","config":{...}}` (a mesma configuração que o servidor entregaria no próximo envio) e a placa responde `{"ok":true,"version":N,"restarting":false}`. Sem reiniciar, ela sai da espera, mede e envia já, para o servidor registrar a versão como aplicada. Se a mudança for de pinos ou do modo do vento, a placa reinicia sozinha (`"restarting":true`). Só vale se o `id` da placa for o da estação que está sendo salva; se não houver placa no cabo, a configuração segue pelo servidor, como antes. O firmware precisa ser o 0.4.1 ou mais novo.
+## Conexão Wi-Fi (desde a 0.6.8)
+
+A conexão tem três caminhos, do mais rápido ao mais lento: **rápida** (canal, BSSID e IP guardados na memória RTC entre os ciclos de sono; ~0,5 s), **direta** (canal e BSSID do último ponto de acesso guardados na **flash**, usada depois de religar, reiniciar ou atualizar; ~3 s por causa do DHCP) e **varredura de canais** (quando os anteriores falham, com duas tentativas curtas). Só depois entram a potência máxima e a reduzida (8,5 dBm), que algumas placas C3 compactas exigem. A largura de banda é fixa em 20 MHz e, havendo vários roteadores com o mesmo nome, vale o de sinal mais forte.
+
+*Por quê:* na bancada, com a rede da casa em 2,4 e 5 GHz com o mesmo nome (*band steering*) e o 2,4 GHz lotado, a conexão a frio por varredura falhava 1 vez em 4 e outras demoravam 11 a 13 s. Com canal e BSSID guardados, 12 de 12 conexões a frio funcionaram, quase sempre em 3 a 5 s. Se mesmo assim a placa não conectar, veja o motivo em *Configurações → Diagnóstico* (`motivo 39` = o roteador não respondeu a tempo; `202` = senha recusada; `201` = rede não encontrada).
+
 ## Modo calibração e teste (sem cabo serial)
 
 Uma página local com as leituras ao vivo (vento, rajada, direção e ângulo bruto, pulsos do anemômetro, chuva, temperatura, umidade, pressão, bateria), o estado do ímã da biruta, a **varredura I²C** (quais chips respondem em 0x36, 0x76 e 0x77), o botão para **achar e salvar o norte**, o estado da rede, a memória livre e a versão do firmware e da configuração. Serve para calibrar e para diagnosticar sem monitor serial.

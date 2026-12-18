@@ -6,6 +6,7 @@
 #include <Preferences.h>
 #include <sys/time.h>
 #include <esp_system.h>
+#include <esp_wifi.h>
 #include "auth.h"
 #include "blackbox.h"
 #include "config.h"
@@ -53,6 +54,36 @@ static wifi_power_t pickTxPower() {
   return WIFI_POWER_19_5dBm;
 }
 
+/**
+ * Último ponto de acesso que conectou, guardado na FLASH (a memória RTC se perde ao religar e ao reiniciar). Num boot a frio a
+ * conexão vai direto a ele, sem a varredura de canais. Medido na bancada, a varredura é onde a conexão a frio falhava (1 em 4 não
+ * conectava, outras levavam 11 a 13 s): a rede da casa existe em 2,4 e 5 GHz com o mesmo nome (band steering), e o roteador
+ * demora ou ignora a primeira sondagem de quem só fala 2,4 GHz. Com canal e BSSID a conexão leva ~0,5 s.
+ */
+struct KnownAp { char ssid[33]; uint8_t bssid[6]; uint8_t channel; };
+
+static bool loadKnownAp(KnownAp &k) {
+  Preferences p;
+  p.begin("meteo", true);
+  const bool ok = p.getBytesLength("ap") == sizeof(k) && p.getBytes("ap", &k, sizeof(k)) == sizeof(k);
+  p.end();
+  if (!ok) return false;
+  k.ssid[sizeof(k.ssid) - 1] = 0;
+  return k.channel > 0 && wifiSsid == k.ssid;  // outra rede salva no portal: o guardado não vale
+}
+
+static void saveKnownAp(const uint8_t *bssid, uint8_t channel) {
+  KnownAp k{}, old{};
+  strlcpy(k.ssid, wifiSsid.c_str(), sizeof(k.ssid));
+  memcpy(k.bssid, bssid, 6);
+  k.channel = channel;
+  Preferences p;
+  p.begin("meteo", false);
+  const bool same = p.getBytesLength("ap") == sizeof(old) && p.getBytes("ap", &old, sizeof(old)) == sizeof(old) && !memcmp(&old, &k, sizeof(k));
+  if (!same) p.putBytes("ap", &k, sizeof(k));  // só grava se mudou: poupa a flash
+  p.end();
+}
+
 bool wifiConnect(uint32_t timeoutMs) {
   static bool watching = false;
   if (!watching) {
@@ -62,32 +93,46 @@ bool wifiConnect(uint32_t timeoutMs) {
   lastWifiReason = 0;
   WiFi.persistent(false);
   WiFi.mode(WIFI_STA);
+  esp_wifi_set_bandwidth(WIFI_IF_STA, WIFI_BW_HT20);  // 20 MHz: mais estável no 2,4 GHz lotado, e o roteador também usa isso com quem só tem 2,4
+  WiFi.setScanMethod(WIFI_ALL_CHANNEL_SCAN);          // com vários roteadores da mesma rede, escolhe o de sinal mais forte, não o primeiro que responde
+  WiFi.setSortMethod(WIFI_CONNECT_AP_BY_SIGNAL);
   const wifi_power_t tx = pickTxPower();
   WiFi.setTxPower(tx);
   if (rtcTxHold > 0) rtcTxHold--;
   LOG("wifi: potencia %d (x0,25 dBm)\n", (int)WiFi.getTxPower());
   const bool fast = rtcChannel > 0 && rtcIp != 0;
+  KnownAp known{};
+  const bool direct = !fast && loadKnownAp(known);  // boot a frio: canal e BSSID da flash, IP por DHCP
+  // varredura completa, com a segunda tentativa logo em seguida: o silêncio do roteador na primeira costuma passar na segunda
+  auto scanAttempt = [&](uint32_t ms) {
+    WiFi.disconnect();
+    WiFi.config(IPAddress((uint32_t)0), IPAddress((uint32_t)0), IPAddress((uint32_t)0));
+    WiFi.begin(wifiSsid.c_str(), wifiPass.c_str());
+    return waitConnected(ms);
+  };
+  bool ok;
   if (fast) {
     // pula a varredura de canais e o DHCP: poupa ~1,5 s de rádio ligado
     WiFi.config(IPAddress(rtcIp), IPAddress(rtcGw), IPAddress(rtcMask), IPAddress(rtcDns));
     WiFi.begin(wifiSsid.c_str(), wifiPass.c_str(), rtcChannel, rtcBssid);
+    ok = waitConnected(4000);
+  } else if (direct) {
+    WiFi.begin(wifiSsid.c_str(), wifiPass.c_str(), known.channel, known.bssid);
+    ok = waitConnected(timeoutMs * 8 / 10);  // o DHCP deste roteador leva ~2,5 s: cortar antes derrubava conexões boas
+    if (!ok) LOG("wifi: conexao direta ao ultimo ponto de acesso falhou, varrendo canais\n");
   } else {
     WiFi.begin(wifiSsid.c_str(), wifiPass.c_str());
+    ok = waitConnected(timeoutMs * 6 / 10);
   }
-  bool ok = waitConnected(fast ? 4000 : timeoutMs);
-  if (!ok && fast) {  // roteador mudou de canal ou de IP: refaz do zero
+  if (!ok) {  // roteador mudou de canal ou de IP, ou ficou calado: refaz do zero (duas tentativas curtas)
     rtcChannel = 0; rtcIp = 0;
-    WiFi.disconnect();
-    WiFi.config(IPAddress((uint32_t)0), IPAddress((uint32_t)0), IPAddress((uint32_t)0));
-    WiFi.begin(wifiSsid.c_str(), wifiPass.c_str());
-    ok = waitConnected(timeoutMs);
+    ok = scanAttempt(timeoutMs * 6 / 10);
+    if (!ok) ok = scanAttempt(timeoutMs * 6 / 10);
   }
   if (!ok && tx != WIFI_POWER_19_5dBm && esp_reset_reason() != ESP_RST_BROWNOUT) {  // a potência reduzida não bastou: volta à máxima e só tenta reduzir depois de alguns envios
     rtcTxHold = 6;
-    WiFi.disconnect();
     WiFi.setTxPower(WIFI_POWER_19_5dBm);
-    WiFi.begin(wifiSsid.c_str(), wifiPass.c_str());
-    ok = waitConnected(timeoutMs);
+    ok = scanAttempt(timeoutMs);
     LOG("wifi: potencia reduzida falhou, tentando na maxima: %s\n", ok ? "ok" : "falhou");
   }
   if (!ok) {  // última tentativa com o rádio reiniciado e potência baixa: há placas C3 compactas que só conectam assim
@@ -96,6 +141,7 @@ bool wifiConnect(uint32_t timeoutMs) {
     WiFi.mode(WIFI_OFF);
     delay(200);
     WiFi.mode(WIFI_STA);
+    esp_wifi_set_bandwidth(WIFI_IF_STA, WIFI_BW_HT20);
     WiFi.config(IPAddress((uint32_t)0), IPAddress((uint32_t)0), IPAddress((uint32_t)0));
     WiFi.setTxPower(WIFI_POWER_8_5dBm);
     WiFi.begin(wifiSsid.c_str(), wifiPass.c_str());
@@ -110,6 +156,7 @@ bool wifiConnect(uint32_t timeoutMs) {
     rtcChannel = WiFi.channel();
     rtcIp = (uint32_t)WiFi.localIP(); rtcGw = (uint32_t)WiFi.gatewayIP();
     rtcMask = (uint32_t)WiFi.subnetMask(); rtcDns = (uint32_t)WiFi.dnsIP();
+    saveKnownAp(rtcBssid, (uint8_t)rtcChannel);
   }
   return ok;
 }

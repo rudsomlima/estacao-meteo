@@ -32,7 +32,7 @@ button.s{background:#1d2529}button.d{background:#7f1d1d}#m{margin:10px 0;min-hei
 </style>
 <h1>Calibração e teste</h1><small id="t">conectando...</small><div id="n"></div>
 <div class="g">
-<div class="c"><span>Vento</span><b id="w">-</b></div><div class="c"><span>Rajada (10 s)</span><b id="g">-</b></div>
+<div class="c"><span>Vento</span><b id="w">-</b></div><div class="c"><span>Rajada (máx. 1 s em 10 s)</span><b id="g">-</b></div>
 <div class="c"><span>Direção</span><b id="d">-</b><span id="R"></span></div><div class="c"><span>Pulsos do anemômetro</span><b id="p">-</b></div>
 <div class="c"><span>Chuva (basculadas)</span><b id="r">-</b></div><div class="c"><span>Bateria</span><b id="V">-</b><span id="B"></span></div>
 <div class="c"><span>Temperatura</span><b id="T">-</b></div><div class="c"><span>Umidade</span><b id="H">-</b></div>
@@ -73,7 +73,8 @@ async function rain0(){await post('/api/rain/zero');$('m').textContent='Contagem
 async function more(){$('m').textContent=(await post('/api/extend')).msg}
 async function portal(){if(!confirm('Encerrar o modo calibração e abrir o portal Wi-Fi da estação?'))return;live=false;$('m').textContent=(await post('/api/portal')).msg}
 async function fin(){live=false;await post('/api/end');$('m').textContent='Encerrado. A estação segue a rotina.'}
-setInterval(L,1000);L();
+const PERIOD=200;/* a tela pede os valores a cada 200 ms; o próximo pedido só sai depois da resposta, então nunca se acumulam */
+async function tick(){await L();setTimeout(tick,PERIOD)}tick();
 </script></html>)HTML";
 
 static WebServer server(80);
@@ -94,8 +95,13 @@ constexpr uint32_t BENCH_STEP_MS = 10UL * 60000UL;
 static float liveWind = 0, liveGust = 0, liveDir = 0, liveRaw = 0, liveTemp = 0, liveHum = 0, livePres = 0, liveV = 0;
 static bool liveDirOk = false, liveEnvOk = false;
 static double ex = 0, ey = 0;  // média móvel dos vetores unitários da biruta
-static uint32_t secBuckets[10] = {0};
-static uint8_t secIdx = 0;
+// pulsos do anemômetro em baldes de 200 ms, os últimos 10 s: o vento é a média dos últimos 3 s e a rajada a maior janela de 1 s
+constexpr uint32_t BUCKET_MS = 200;
+constexpr int BUCKETS = 50;          // 10 s
+constexpr int BUCKETS_WIND = 15;     // 3 s
+constexpr int BUCKETS_GUST = 5;      // 1 s
+static uint32_t buckets[BUCKETS] = {0};
+static uint8_t bucketIdx = 0;
 
 static void IRAM_ATTR isrBenchWind() {
   const int64_t now = esp_timer_get_time();
@@ -245,7 +251,13 @@ bool benchRun(uint8_t minutes) {
   staOk = WiFi.status() == WL_CONNECTED;
   setCpuFrequencyMhz(160);
   WiFi.persistent(false);
-  if (!staOk) WiFi.mode(WIFI_AP);
+  if (staOk) {
+    // a página precisa de resposta rápida: sem o sono do modem, que perde pacotes. A potência fica a do envio: esta placa só conecta
+    // de forma confiável em potência reduzida
+    WiFi.setSleep(false);
+  } else {
+    WiFi.mode(WIFI_AP);
+  }
   uint8_t mac[6];
   WiFi.macAddress(mac);
   snprintf(apSsid, sizeof(apSsid), "EstacaoCalib-%02X%02X", mac[4], mac[5]);
@@ -275,15 +287,15 @@ bool benchRun(uint8_t minutes) {
   ex = ey = 0;
   liveDirOk = liveEnvOk = false;
   liveWind = liveGust = 0;
-  memset(secBuckets, 0, sizeof(secBuckets));
-  secIdx = 0;
+  memset(buckets, 0, sizeof(buckets));
+  bucketIdx = 0;
   startMs = millis();
   durMs = (uint32_t)minutes * 60000UL;
 
   addRoutes();
   server.begin();
 
-  uint32_t lastSec = millis(), lastSlow = 0, lastWind = 0;
+  uint32_t lastBucket = millis(), lastSlow = 0, lastWind = 0;
   // o botão BOOT só encerra depois de visto solto: quem acabou de apertá-lo para abrir este modo ainda pode estar com o dedo nele
   bool bootArmed = digitalRead(PIN_BOOT) == HIGH;
   while (!endNow && leftMs() > 0) {
@@ -307,18 +319,23 @@ bool benchRun(uint8_t minutes) {
     }
 
     const uint32_t now = millis();
-    if (now - lastSec >= 1000) {  // um balde por segundo: velocidade (média de 3 s) e rajada (maior de 10 s)
-      lastSec = now;
+    if (now - lastBucket >= BUCKET_MS) {  // um balde a cada 200 ms: a tela de vento e rajada se renova nesse ritmo
+      lastBucket += BUCKET_MS;
+      if (now - lastBucket >= BUCKET_MS) lastBucket = now;  // o laço atrasou (ex.: leitura do norte, 3 s): não recupera aos trancos
       const uint32_t total = benchWind;
-      secBuckets[secIdx] = total - lastWind;
+      buckets[bucketIdx] = total - lastWind;
       lastWind = total;
-      secIdx = (secIdx + 1) % 10;
+      bucketIdx = (bucketIdx + 1) % BUCKETS;  // bucketIdx passa a apontar para o balde mais antigo
       uint32_t three = 0, best = 0;
-      for (int i = 1; i <= 3; i++) three += secBuckets[(secIdx + 10 - i) % 10];
-      for (int i = 0; i < 10; i++) best = max(best, secBuckets[i]);
+      for (int i = 1; i <= BUCKETS_WIND; i++) three += buckets[(bucketIdx + BUCKETS - i) % BUCKETS];
+      for (int s = 0; s + BUCKETS_GUST <= BUCKETS; s++) {  // janelas de 1 s, da mais antiga à mais nova (sem cruzar a emenda do anel)
+        uint32_t w = 0;
+        for (int k = 0; k < BUCKETS_GUST; k++) w += buckets[(bucketIdx + s + k) % BUCKETS];
+        best = max(best, w);
+      }
       auto v = [](float hz) { return hz > 0 ? cfg.windOffset + cfg.kWind / WIND_PULSES_PER_REV * hz : 0.0f; };
-      liveWind = v(three / 3.0f);
-      liveGust = v(best);
+      liveWind = v(three * 1000.0f / (BUCKETS_WIND * BUCKET_MS));
+      liveGust = v(best * 1000.0f / (BUCKETS_GUST * BUCKET_MS));
     }
     if (now - lastSlow >= 2000) {
       lastSlow = now;
@@ -346,6 +363,6 @@ bool benchRun(uint8_t minutes) {
     const uint32_t t = millis();
     while (digitalRead(PIN_BOOT) == LOW && millis() - t < 3000) delay(20);
   }
-  LOG("Modo calibracao encerrado (%s).\n", endWhy);
+  LOG("Modo calibracao encerrado (%s) apos %lu s.\n", endWhy, (unsigned long)((millis() - startMs) / 1000));
   return wantPortal;
 }

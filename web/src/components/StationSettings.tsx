@@ -1,4 +1,4 @@
-import { BatteryCharging, CircleCheck, CircleDashed, Wifi } from 'lucide-react'
+import { BatteryCharging, CircleCheck, CircleDashed, Wifi, Wrench } from 'lucide-react'
 import { go } from '../hooks/useRoute'
 import { useMemo, useState } from 'react'
 import { useEvents, useFirmware, type SaveResult } from '../hooks/useNetwork'
@@ -51,6 +51,23 @@ const PORTAL = [
   ['3', 'Conecte pelo celular', 'A página de configuração abre sozinha (ou acesse 192.168.4.1). Escolha a rede, a senha e preencha o código de pareamento.'],
   ['4', 'Com a placa no computador', 'Mais fácil: no painel do administrador, em Site e placas, grave e configure a placa pela USB, sem portal.'],
 ]
+
+/** Passo a passo do modo calibração e teste (a página local que a estação abre). Detalhes em docs/firmware.md. */
+const CALIBRATION = [
+  ['Abra o modo', 'Pelo site: em Diagnóstico, botão "Abrir o modo calibração e teste" (a placa recebe no próximo envio). Na placa: aperte RESET e, em até 6 segundos, dê um toque rápido no BOOT (três piscadas do LED confirmam). Não segure o BOOT ao ligar: a placa entraria em modo de gravação.'],
+  ['Espere o LED', 'A placa conecta ao Wi-Fi e envia a primeira leitura (até cerca de 1 minuto; no modo contínuo ela fecha a medição antes). Quando o LED passar a piscar rápido, o modo está aberto.'],
+  ['Acesse a página', 'Pelo Wi-Fi da casa: o link aparece no aviso no topo desta tela (http://estacao-xxxx.local ou o IP). Se a placa não conectar ao Wi-Fi, ela cria a rede aberta EstacaoCalib-XXXX, sem senha: conecte o celular nela e a página abre sozinha (ou http://192.168.4.1).'],
+  ['Confira os sensores', 'Ímã da biruta deve dizer "ímã ok", com ganho perto de 64. A varredura I²C deve achar 0x36 (AS5600) e 0x76 ou 0x77 (ambiente). Gire o anemômetro: os pulsos sobem 1 por volta. Incline o pluviômetro à mão: as basculadas contam. A bateria e o sinal aparecem na página.'],
+  ['Ajuste o norte', 'Aponte a biruta para o norte geográfico, toque em "Mostrar o ângulo do norte" e depois em "Usar como norte". O valor fica salvo na placa e aqui no site (Ajuste do norte).'],
+  ['Termine', 'Toque em "Terminar", ou no BOOT da placa. Sem fazer nada ele fecha em 10 minutos ("Mais 10 minutos" estende, até 60 no total) e fecha sozinho se a bateria chegar ao nível crítico. A estação volta à rotina.'],
+] as const
+
+const LED = [
+  ['Piscadas lentas (1 s)', 'portal Wi-Fi aberto (EstacaoMeteo-XXXX)'],
+  ['Piscadas rápidas', 'modo calibração e teste aberto'],
+  ['Três piscadas', 'a placa viu o toque no BOOT'],
+  ['Apagado', 'rotina normal'],
+] as const
 
 interface Props {
   readings: Reading[]
@@ -207,6 +224,22 @@ export default function StationSettings({ readings, station, source, tab: tabPro
 
       {tab === 'diagnostico' && (
         <div className="grid gap-4 lg:grid-cols-2">
+          <div className="lg:col-span-2">
+            <Panel id="calibracao" title={<span className="flex items-center gap-2"><Wrench className="h-5 w-5 text-cyan" aria-hidden /> Modo calibração e teste: passo a passo</span>} hint="página local da estação, sem cabo">
+              <ol className="grid gap-3 sm:grid-cols-2">
+                {CALIBRATION.map(([t, d], i) => (
+                  <li key={t} className="flex gap-3">
+                    <span className="num grid h-6 w-6 shrink-0 place-items-center rounded-full border border-line-hover text-xs text-cyan">{i + 1}</span>
+                    <span><b className="block text-sm">{t}</b><span className="text-xs text-ink-2">{d}</span></span>
+                  </li>
+                ))}
+              </ol>
+              <dl className="mt-4 grid gap-x-6 gap-y-1 border-t border-line pt-3 text-xs sm:grid-cols-2">
+                {LED.map(([k, v]) => (<div key={k} className="flex gap-2"><dt className="shrink-0 font-medium text-ink-2">LED {k.toLowerCase()}:</dt><dd className="text-ink-3">{v}</dd></div>))}
+              </dl>
+              <p className="mt-3 text-xs text-ink-3">Enquanto o modo está aberto a estação só mostra os valores ao vivo: a rotina de medição fica em pausa e nada disso vira leitura no histórico (só o norte aplicado é salvo). A página atualiza a cada 200 ms (5 vezes por segundo); vento (média de 3 s) e rajada (maior janela de 1 s nos últimos 10 s) são recalculados a cada 200 ms, a direção em tempo real, e ambiente e bateria a cada 2 s.</p>
+            </Panel>
+          </div>
           <Panel id="eventos" title="Reinícios e eventos" hint={`${events.length} registros`}>
             <p className="mb-3 text-xs text-ink-3">Reinícios fora do sono de rotina, atualizações e o modo calibração. Quedas de tensão repetidas costumam apontar para a bateria ou o regulador.</p>
             <DiagnosticsPanel station={station} readings={readings} events={events} />
