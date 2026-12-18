@@ -113,9 +113,9 @@ O ESP32 manda a versão da configuração que tem (`cfg`). Se o servidor tiver u
 | `wifi_tx_save` | 0 | 1 = reduz sozinha a potência de transmissão do Wi-Fi quando o sinal é bom (veja abaixo). |
 | `continuous_wind` | 0 | 1 = modo contínuo. |
 | `wifi_timeout_s` | 10 | Tempo máximo para conectar. |
-| `mm_per_tip` | 0,2 | Chuva por basculada (0,64 no pluviômetro do projeto). |
-| `rain_both_edges` | 0 | 1 = conta as duas mudanças do sinal (pluviômetro do projeto). |
-| `k_wind` | 0,42 | m/s por volta/s do anemômetro (1,4 com os copos do projeto). |
+| `mm_per_tip` | 0,64 | Chuva por basculada do pluviômetro do projeto (funil de 109 cm², 7 mL por basculada). |
+| `rain_both_edges` | 1 | Conta as duas mudanças do sinal (pluviômetro do projeto, em que o ímã para sobre o sensor). 0 para sensor de um pulso por basculada. |
+| `k_wind` | 1,4 | m/s por volta/s do anemômetro, estimado para os copos Ø50 do projeto. Calibre. |
 | `wind_offset` | 0 | Vento de partida, somado quando o rotor gira: v = `wind_offset` + `k_wind` × voltas/s. |
 | `dir_offset` | 0 | Graus lidos com a biruta apontando para o norte. |
 | `slow_below_v` / `slow_factor` | 3,55 V / 3 | Economia com bateria baixa. |

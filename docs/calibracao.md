@@ -19,7 +19,7 @@ O AS5600 mede o ângulo direto, então **não há calibração de campo**: falta
 
 A velocidade é `vento de partida + k_wind × (voltas por segundo)`, e o rotor dá 1 pulso por volta. Com o rotor parado, a velocidade é 0. O firmware mede o **tempo entre os pulsos**, então mesmo a brisa e a rajada saem sem degraus.
 
-O `k_wind` padrão (0,42) era de um rotor muito menor. Com os copos Ø50 do projeto (centro a 83 mm), **comece com 1,4** e o vento de partida em 0. São estimativas. **Calibre.**
+O `k_wind` padrão (1,4) é uma estimativa para os copos Ø50 do projeto (centro a 83 mm), com o vento de partida em 0. Estações criadas antes do firmware 0.7.0 podem ter o valor antigo, 0,42, de um rotor muito menor: confira em Configurações. **Calibre.**
 
 **Com um anemômetro de referência:**
 
@@ -34,7 +34,7 @@ Se aparecer velocidade com o vento calmo, há pulso falso: confira a distância 
 
 ## 3. Chuva por basculada
 
-No pluviômetro do projeto (*Rain Gauge*), ligue **Contar as duas viradas do pluviômetro** e comece com **0,64 mm** (funil de 109 cm², 7 mL por basculada). Para acertar o ponto de virada, ponha 7 mL com uma seringa em cada lado e ajuste o parafuso de calibração até a báscula virar. Depois confira pelo volume:
+No pluviômetro do projeto (*Rain Gauge*) os padrões já são **Contar as duas viradas do pluviômetro** ligado e **0,64 mm** (estações criadas antes de 0.7.0 tinham 0,2 mm e a opção desligada: confira) (funil de 109 cm², 7 mL por basculada). Para acertar o ponto de virada, ponha 7 mL com uma seringa em cada lado e ajuste o parafuso de calibração até a báscula virar. Depois confira pelo volume:
 
 1. Despeje devagar um volume conhecido de água no funil (por exemplo, 100 mL) e conte as basculadas até esvaziar.
 2. `mm por basculada = (volume em mL ÷ área do funil em cm²) × 10 ÷ basculadas`.
