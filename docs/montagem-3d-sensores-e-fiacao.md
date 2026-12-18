@@ -72,7 +72,7 @@ O projeto usa o **braço curto do autor** (centro do copo a 83 mm do eixo), com 
 | Esforço na haste a 120 km/h | cerca de 10 MPa (o PETG aguenta cerca de 50); a ponta dobra cerca de 3 mm |
 | Massa de cada copo com haste | cerca de 5,5 g |
 
-**Por que Ø50:** o rotor parte quando o vento vence o atrito do rolamento, e a força nos copos cresce com a área deles. O copo maior parte com brisa mais fraca sem mudar o raio, e portanto sem mudar o limite de cima. Com a parede de 0,84 mm ele pesa cerca de 5,5 g com a haste, e acompanha a rajada cerca de 50 % mais rápido que o copo original de Ø40. Mais importante que o copo é o **rolamento sem graxa** ([montagem](montagem-3d-passo-a-passo.md#anemômetro)).
+**Por que Ø50:** o rotor parte quando o vento vence o atrito do rolamento, e a força nos copos cresce com a área deles. O copo maior parte com brisa mais fraca sem mudar o raio, e portanto sem mudar o limite de cima. Com a parede de 0,84 mm ele pesa cerca de 5,2 g com a haste, e acompanha a rajada cerca de 50 % mais rápido que o copo original de Ø40. Mais importante que o copo é o **rolamento sem graxa** ([montagem](montagem-3d-passo-a-passo.md#anemômetro)).
 
 **Rajadas acima do limite:** com o DRV5032FA o vento acima de cerca de 50 km/h (34 km/h na pior unidade) aparece **menor** que o real. Para medir rajadas fortes com o braço curto há duas saídas, sem mudar as peças além do berço do sensor:
 

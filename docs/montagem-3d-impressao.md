@@ -41,7 +41,7 @@ Partida: o perfil do sistema indicado em *Process*; mude só o que está na tabe
 | **1. Gabarito 608** | 00 | 0.20mm Standard | Wall loops **4**; Sparse infill **25 % gyroid**; Top/Bottom shell layers **5 / 4**; Elephant foot compensation **0,15 mm**. São as mesmas da placa 2, para o teste valer. |
 | **2. Estrutura** | 01 (ou 01b), 03, 04 × 2, 05, 06. A **placa 2b** é a mesma com o **01c** (copo base fino) | 0.20mm Standard | Igual à placa 1. No 01c a saia tem 0,84 mm: o fatiador faz ali só 2 linhas sozinho, e o fundo continua com 4. No **05 rotor**, com botão direito → *Add settings*: Wall loops **3** e Sparse infill **10 %** (ele gira: mais leve é melhor). Support: **off**. |
 | **3. Flecha e lastro** | 02 | 0.20mm Standard | Wall loops **3**; Sparse infill **10 % gyroid**; Top/Bottom shell layers **4 / 3**. No **lastro**, *Add settings* → Sparse infill **100 %**. |
-| **4. Copos** | 07 (os 3 copos) | **0.16mm Optimal** | Wall loops **2** (a parede tem 0,84 mm, duas linhas de 0,42); Sparse infill **50 % gyroid** (só a haste e o encaixe têm miolo); Top/Bottom shell layers **4 / 3**; Detect thin wall **on**; Slow down for overhangs **on**; Seam position **Back**; Brim **Outer only, 4 mm** (a boca não tem aba: no copo, só um anel de 0,84 mm toca a mesa; tire o brim depois). Os 3 copos juntos, para saírem com o mesmo peso. |
+| **4. Copos** | 07 (os 3 copos) | **0.16mm Optimal** | Wall loops **2** (a parede tem 0,84 mm, duas linhas de 0,42); Sparse infill **50 % gyroid** (só a haste e o encaixe têm miolo); Top/Bottom shell layers **4 / 3**; Detect thin wall **on**; Slow down for overhangs **on**; Seam position **Back**; Support **off** (o copo não precisa);  Brim **Outer only, 4 mm** (a boca não tem aba: no copo, só um anel de 0,84 mm toca a mesa; tire o brim depois). Os 3 copos juntos, para saírem com o mesmo peso. |
 | **5. Suportes dos sensores** | 08 × 2, 09 × 2 | **0.12mm Fine** | Wall loops **3**; Sparse infill **100 %**; Support **off**. Vão 2 de cada: as peças são pequenas e fáceis de perder. |
 
 Para o **pluviômetro**, imprima as peças pelo arquivo do autor (já vem configurado para Bambu Lab), com a **pausa na camada 18** da báscula descrita abaixo.
@@ -58,11 +58,11 @@ O rotor parte quando o vento vence o atrito do rolamento (força ∝ área do co
 
 | | Original Ø40 | Ø50 ampliado | **Ø50 de parede fina, haste fina (atual)** |
 |---|---|---|---|
-| Massa por copo com haste | 5,8 g | 9,6 g | **5,5 g** |
-| Inércia por copo (g·mm²) | 29 600 | 55 900 | **31 700** |
+| Massa por copo com haste | 5,8 g | 9,6 g | **5,2 g** |
+| Inércia por copo (g·mm²), estimada | 29 600 | 55 900 | **30 000** |
 | Área ÷ inércia (resposta à rajada) | 1,00 | 0,83 | **cerca de 1,5** |
 
-- **Copo ogival:** hemisfério junto à boca e cone de 55° na ponta, que imprime sem suporte. Parede de 0,84 mm e boca lisa, sem aba.
+- **Copo ogival sem suporte:** arco de círculo junto à boca (parede vertical, como num copo hemisférico, que é o que pega o vento) e cone de 42° até um topo plano de Ø6 mm. Nenhuma parede passa de 42° da vertical, então cada camada se apoia na de baixo e não sobram fios soltos. Parede de 0,84 mm **medida na horizontal** (o fatiador faz só 2 linhas, sem fresta para preencher) e boca lisa, sem aba. O copo ficou 3,5 mm mais fundo (34 mm), o que não muda a boca nem a área exposta ao vento.
 - **Haste em D**, de 2,2 × 6 mm: os 2,2 mm são o que bate no ar ao girar, menos arrasto parasita. Com o vento a 120 km/h trabalha a cerca de 10 MPa (o PETG aguenta cerca de 50).
 - **Copo 4 mm acima da haste:** o conjunto ficou baixo, e assim os copos passam **5 mm** acima de uma base plana encostada na tampa.
 - Um copo menor seria mais leve, mas partiria com mais vento: a massa e a força caem juntas, e o atrito do rolamento fica.

@@ -96,7 +96,7 @@ Cilindro fixo.
 
 ### Peça 07
 
-Copos Ø50 ogivais de parede fina (0,84 mm, boca lisa) com haste em D de 2,2 × 6 mm; centro do copo a 83 mm do eixo e 4 mm acima da haste.
+Copos Ø50 ogivais de parede fina (0,84 mm, boca lisa, parede a no máximo 42° da vertical: imprimem sem suporte) com haste em D de 2,2 × 6 mm; centro do copo a 83 mm do eixo e 4 mm acima da haste.
 
 ![Copos](img/montagem/peca-07.png)
 

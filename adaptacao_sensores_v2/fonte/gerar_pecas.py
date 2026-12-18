@@ -170,8 +170,10 @@ def cilindro_fixo():
 # no rotor em x = 38..45; o eixo do rotor cai em x = +58. O copo e a haste sao desenhados aqui (so o encaixe e do autor).
 COPO_X = -25.0
 COPO_D = 50.0          # boca do copo: o torque de partida cresce com a area; a massa, com area x parede
-COPO_T = 0.84          # parede = 2 linhas de 0,42 (bico 0,4): casca leve, sem preenchimento
-COPO_ALFA = 55.0       # perto da boca e hemisferio; a partir de 55 graus da vertical vira cone (imprime sem suporte)
+COPO_T = 0.84          # parede medida na horizontal = 2 linhas de 0,42 (bico 0,4): o fatiador faz so 2 perimetros, sem miolo nem preenchimento de fresta
+COPO_ALFA = 42.0       # inclinacao maxima da parede em relacao a vertical: ate ~45 graus cada camada se apoia na de baixo (sem suporte, sem fios soltos)
+COPO_TOPO_R = 3.0      # raio do topo plano; o teto interno tem ~6 mm de ponte, que o fatiador faz sozinho
+COPO_TETO = 0.8        # espessura do topo (5 camadas de 0,16)
 COPO_SOBE = 4.0        # copo deslocado para longe da tampa: com o cilindro apoiado numa base plana, sobram 5 mm
 HASTE_Y = 2.2          # espessura na vertical (em uso): e a area que a haste "bate" no ar ao girar
 HASTE_Z = 6.0          # largura no sentido do giro; a borda de ataque e arredondada (perfil em D)
@@ -179,20 +181,25 @@ X_ENCAIXE = 36.0
 
 
 def _copo_perfis():
-    """(externo, interno) da casca: listas (raio, z) da boca (z = 0) ate a ponta."""
-    a = np.radians(COPO_ALFA)
-    def lado(R):
-        th = np.linspace(0, a, 24)
-        pts = [(R * np.cos(t), R * np.sin(t)) for t in th]
-        return pts + [(0.05, (R - 0.05 * np.sin(a)) / np.sin(a))]   # cone tangente a esfera ate (quase) o eixo
-    return lado(COPO_D / 2), lado(COPO_D / 2 - COPO_T)
+    """(externo, interno) da casca: listas (raio, z) da boca (z = 0) ate o topo.
+    Externo: arco de circulo (vertical na boca) ate COPO_ALFA, cone tangente a ele e topo plano.
+    Interno: o externo deslocado COPO_T para dentro, na horizontal (parede de 2 linhas em toda a altura)."""
+    R, a = COPO_D / 2, np.radians(COPO_ALFA)
+    arco = [(R * np.cos(t), R * np.sin(t)) for t in np.linspace(0, a, 28)]
+    r0, z0 = arco[-1]
+    z_topo = z0 + (r0 - COPO_TOPO_R) / np.tan(a)                  # o cone sobe 1/tan(a) por mm de raio
+    ext = arco + [(COPO_TOPO_R, z_topo), (0.05, z_topo)]
+    z_teto = z_topo - COPO_TETO
+    dentro = [(r - COPO_T, z) for r, z in ext[:-2] if z < z_teto]
+    r_teto = COPO_TOPO_R + (z_topo - z_teto) * np.tan(a) - COPO_T  # raio interno onde o cone cruza o teto
+    return ext, dentro + [(r_teto, z_teto), (0.05, z_teto)]
 
 
 def copo_casca():
-    """copo ogival de parede fina, boca na mesa (z = 0), centrado na origem."""
+    """copo de parede fina, boca na mesa (z = 0), centrado na origem."""
     ext, inn = _copo_perfis()
     cheio = perfil(ext, n=128)                                   # boca lisa, sem aba
-    vazio = perfil([(r, z) for r, z in inn[:-1]] + [inn[-1]], n=128)
+    vazio = perfil(inn, n=128)
     vazio.apply_translation([0, 0, -0.01])
     return B('difference', cheio, vazio), vazio
 

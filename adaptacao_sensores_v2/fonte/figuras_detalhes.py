@@ -84,7 +84,7 @@ FICHAS = [
      1, 0, 'Ímãs a 0°, 60° e 120°; contrapeso a 240°.'),
     ('06_anemometro_cilindro_fixo', 'Cilindro fixo do anemômetro', 'Segura o rolamento e o suporte do sensor.',
      1, 0, 'O rolamento entra pela boca até o batente de 7 mm.'),
-    ('07_anemometro_copos_x3', 'Copos (três)', 'Copos Ø50 de parede fina (0,84 mm), boca lisa, e haste fina em D; centro a 83 mm do eixo.',
+    ('07_anemometro_copos_x3', 'Copos (três)', 'Copos Ø50 de parede fina (0,84 mm), boca lisa, parede a até 42° da vertical (sem suporte), haste fina em D; centro a 83 mm do eixo.',
      1, 0, 'Copo mais alto que a haste, bocas para o mesmo lado; k_wind começa em 1,4.'),
     ('08_suporte_drv5032_anemometro', 'Suporte do sensor do anemômetro', 'Berço do DRV5032 (SOT-23) com os fios soldados.',
      0, 0, 'O chanfro fica do lado da cúpula central.'),
