@@ -1,6 +1,6 @@
 import { Check, Copy, MapPin, X } from 'lucide-react'
 import PairingCode from './PairingCode'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { SaveResult } from '../hooks/useNetwork'
 import { useToken, SESSION_TOKEN } from '../hooks/useToken'
 import type { StationEdit } from '../lib/api'
@@ -50,15 +50,17 @@ export default function AddStationDialog({ open, picked, station, onClose, onPic
 
   // ao abrir para editar, preenche com os dados da estação (e só então: o ponto do mapa não deve ser sobrescrito)
   const sid = station?.id
-  useEffect(() => {
-    if (!station) return
-    setName(station.name); setCity(station.city); setLat(String(station.lat)); setLon(String(station.lon)); setAlt(String(station.alt))
-    setErr(''); setConfirmDel(false)
-  }, [sid]) // eslint-disable-line react-hooks/exhaustive-deps
+  const [filledFor, setFilledFor] = useState<string | undefined | null>(null) // null: ainda não preencheu nada
+  if (filledFor !== sid) {
+    setFilledFor(sid)
+    if (station) {
+      setName(station.name); setCity(station.city); setLat(String(station.lat)); setLon(String(station.lon)); setAlt(String(station.alt))
+      setErr(''); setConfirmDel(false)
+    }
+  }
 
-  useEffect(() => {
-    if (picked) { setLat(picked.lat.toFixed(5)); setLon(picked.lon.toFixed(5)) }
-  }, [picked])
+  const [pickedFor, setPickedFor] = useState(picked) // ponto escolhido no mapa: copia para os campos quando muda
+  if (pickedFor !== picked) { setPickedFor(picked); if (picked) { setLat(picked.lat.toFixed(5)); setLon(picked.lon.toFixed(5)) } }
 
   if (!open) return null
 

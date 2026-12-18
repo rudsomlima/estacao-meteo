@@ -35,6 +35,7 @@ export function useNetwork() {
     let alive = true
     let timer = 0
     let unsub = () => {}
+    // oxlint-disable-next-line react/set-state-in-effect -- carregamento de dados de fora (API/USB): o efeito sincroniza com o servidor
     refresh().then((ok) => {
       if (!alive) return
       if (ok) {
@@ -158,6 +159,7 @@ export function useReadings(id: string | null, source: Source, hours = HISTORY_H
     let alive = true
     let timer = 0
     let unsub = () => {}
+    // oxlint-disable-next-line react/set-state-in-effect -- carregamento de dados de fora (API/USB): o efeito sincroniza com o servidor
     setLoading(true)
     let last = 0 // instante da leitura mais nova que já temos
     const load = async () => {
@@ -206,6 +208,7 @@ export function useMultiReadings(ids: string[], source: Source, hours: number) {
   const key = ids.join(',')
 
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- carregamento de dados de fora (API/USB): o efeito sincroniza com o servidor
     if (!ids.length) { setData({}); return }
     let alive = true
     setLoading(true)
@@ -231,6 +234,7 @@ export function useDaily(id: string | null, source: Source, days = 365) {
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- carregamento de dados de fora (API/USB): o efeito sincroniza com o servidor
     if (!id) { setRows([]); return }
     let alive = true
     setLoading(true)
@@ -275,6 +279,7 @@ export function useFirmware(id: string | null, source: Source) {
 
   useEffect(() => {
     if (!id) return
+    // oxlint-disable-next-line react/set-state-in-effect -- carregamento de dados de fora (API/USB): o efeito sincroniza com o servidor
     if (source !== 'api') { setInfo({ published: null, installed: '0.2.0' }); return }
     let alive = true
     fetchFirmware(id).then((i) => { if (alive) setInfo(i) }).catch(() => { if (alive) setInfo(null) })

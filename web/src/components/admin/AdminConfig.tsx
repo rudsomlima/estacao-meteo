@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { bulkConfig, getDefaults, putDefaults, type AdminStation } from '../../lib/admin'
 import { CHEMS, CHEM_KEYS } from '../../lib/battery'
 import { DEFAULT_CONFIG } from '../../lib/demo'
 import type { BatteryChem, StationConfig } from '../../types'
-import { FIELDS } from '../ConfigPanel'
-import { btn, btnMain, errText, initialScope, input, Msg, scopeCount, Section, StationScope, toScope, useLoad } from './ui'
+import { FIELDS } from '../../lib/configFields'
+import { Msg, Section, StationScope } from './ui'
+import { btn, btnMain, errText, initialScope, input, scopeCount, toScope, useLoad } from './kit'
 
 type Draft = Partial<StationConfig>
 
@@ -74,7 +75,8 @@ export default function AdminConfig({ stations }: { stations: AdminStation[] }) 
   const [dDraft, setDDraft] = useState<StationConfig>(DEFAULT_CONFIG)
   const [dOn, setDOn] = useState<Set<string>>(new Set())
   const [dMsg, setDMsg] = useState<{ ok: boolean; text: string } | null>(null)
-  useEffect(() => { if (defaults) setDDraft(defaults.config) }, [defaults])
+  const [draftFor, setDraftFor] = useState<typeof defaults>(null)
+  if (draftFor !== defaults) { setDraftFor(defaults); if (defaults) setDDraft(defaults.config) }
 
   const payload = (d: StationConfig, keys: Set<string>) => Object.fromEntries([...keys].map((k) => [k, d[k as keyof StationConfig]])) as Draft
   const n = scopeCount(scope, stations.length)

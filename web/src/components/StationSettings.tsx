@@ -1,4 +1,5 @@
 import { BatteryCharging, CircleCheck, CircleDashed, Wifi, Wrench } from 'lucide-react'
+import { useNow } from '../hooks/useNow'
 import { go } from '../hooks/useRoute'
 import { useMemo, useState } from 'react'
 import { useEvents, useFirmware, type SaveResult } from '../hooks/useNetwork'
@@ -78,7 +79,7 @@ interface Props {
   onNewKey: (id: string, token: string) => Promise<SaveResult>
 }
 
-export const SETTINGS_TABS = [
+const SETTINGS_TABS = [
   ['geral', 'Visão geral'],
   ['sensores', 'Placa e sensores'],
   ['envio', 'Medição, envio e energia'],
@@ -103,6 +104,7 @@ export default function StationSettings({ readings, station, source, tab: tabPro
   }
   const chem = CHEMS[draft.config.battery_chem]
   const events = useEvents(station.id, source)
+  const nowMs = useNow(60_000) // modo bancada aberto ou fechado
   const { info } = useFirmware(station.id, source)
 
   const now = readings[readings.length - 1]
@@ -113,7 +115,7 @@ export default function StationSettings({ readings, station, source, tab: tabPro
   const sensors = sensorsOf(draft.config, now)
   // página local do modo bancada: a estação informa o endereço ao abrir; passado o tempo, ela fecha sozinha
   const bench = events.find((e) => e.kind === 'bench' && typeof e.ip === 'string' && /^\d{1,3}(\.\d{1,3}){3}$/.test(e.ip))
-  const benchOpen = !!bench && Date.now() / 1000 < bench.ts + Number(bench.minutes) * 60
+  const benchOpen = !!bench && nowMs / 1000 < bench.ts + Number(bench.minutes) * 60
   const awake = est.total - est.phases.filter((p) => p.key === 'sleep' || p.key === 'lsleep').reduce((s, p) => s + p.seconds, 0)
 
   const energy = (

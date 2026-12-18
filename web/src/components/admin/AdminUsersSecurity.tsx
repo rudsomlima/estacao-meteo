@@ -3,7 +3,8 @@ import { useState } from 'react'
 import { addUser, getAudit, listUsers, removeUser, revokeSessions, setStationOwner, setUserRole, type AdminStation } from '../../lib/admin'
 import { ago } from '../../lib/derive'
 import { useSession } from '../../lib/session'
-import { btn, btnMain, errText, input, Msg, Section, useLoad } from './ui'
+import { Msg, Section } from './ui'
+import { btn, btnMain, errText, input, useLoad } from './kit'
 
 export function AdminUsers({ stations, onChanged }: { stations: AdminStation[]; onChanged: () => void }) {
   const me = useSession().user

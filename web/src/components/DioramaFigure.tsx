@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useNow } from '../hooks/useNow'
 import { dayOffsetMinutes } from '../lib/daily'
 import { getPrefs } from '../lib/prefs'
 import { beaufort, compass16, dayStats, dewPoint, feelsLike } from '../lib/derive'
@@ -31,8 +31,7 @@ function Dial({ min, max, ticks, value, text, label }: { min: number; max: numbe
 
 /** Cena em diorama: um instrumento 3D para cada medição da estação, todos com os valores ao vivo. */
 export default function DioramaFigure({ station, readings }: { station: Station; readings: Reading[] }) {
-  const [, tick] = useState(0)
-  useEffect(() => { const t = setInterval(() => tick((n) => n + 1), 1000); return () => clearInterval(t) }, []) // contagem da próxima leitura
+  const nowMs = useNow() // contagem da próxima leitura
 
   const L = buildLive(station, readings)
   const f = L.f
@@ -45,8 +44,8 @@ export default function DioramaFigure({ station, readings }: { station: Station;
   const hasWind = (station.config.has_wind ?? 1) === 1 && Number.isFinite(now.wind)
   const hasRain = (station.config.has_rain ?? 1) === 1 && Number.isFinite(now.rain)
   const hum = Number.isFinite(now.hum), pres = Number.isFinite(now.pres)
-  const hr = new Date().getHours()
-  const left = Math.max(0, Math.round(L.ts + L.intervalS - Date.now() / 1000))
+  const hr = new Date(nowMs).getHours()
+  const left = Math.max(0, Math.round(L.ts + L.intervalS - nowMs / 1000))
   // sensor desligado manda NaN (fixNulls em lib/api.ts): sem isto, a animação (duração/gauge CSS) herdaria o NaN
   const ws = Number.isFinite(L.ws) ? L.ws : 0, dayRain = Number.isFinite(L.dayRain) ? L.dayRain : 0, rainMm = Number.isFinite(L.rain) ? L.rain : 0
   const rev = ws < 1 ? 0 : Math.max(0.25, 14 / ws)

@@ -60,7 +60,9 @@ export default function Chart({ series: full, unit, height = 200, decimals = 1, 
   const [hover, setHover] = useState<number | null>(null)
   const [zoom, setZoom] = useState<[number, number] | null>(null)
   const [drag, setDrag] = useState<[number, number] | null>(null) // seleção em andamento (instantes)
-  useEffect(() => { setZoom(null); setDrag(null) }, [zoomKey])
+  // trocou o período: o zoom volta ao todo (ajuste durante a renderização, sem efeito)
+  const [zoomFor, setZoomFor] = useState(zoomKey)
+  if (zoomFor !== zoomKey) { setZoomFor(zoomKey); setZoom(null); setDrag(null) }
   // com zoom, só os pontos da janela escolhida; a escala vertical se ajusta a eles
   const series = zoom ? full.map((s) => ({ ...s, points: s.points.filter((p) => p.t >= zoom[0] && p.t <= zoom[1]) })) : full
   const all = series.flatMap((s) => s.points)

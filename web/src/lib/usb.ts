@@ -123,6 +123,7 @@ export class Link {
     this.reader = this.port.readable!.getReader()
     this.writer = this.port.writable!.getWriter()
     this.alive = true
+    // oxlint-disable-next-line typescript/no-this-alias -- registro do módulo: a conexão aberta agora (só uma porta por vez)
     active = this
     void this.pump()
   }

@@ -36,6 +36,7 @@ jobs:
         run: |
           cd web
           npm ci
+          npm run lint -- --deny-warnings
           npm run build
           npm test
       - name: Checar tipos e testar a API

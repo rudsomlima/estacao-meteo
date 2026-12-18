@@ -20,6 +20,7 @@ export default function PairingCode({ id, name, token, auto = false }: { id: str
     }
     setBusy(false)
   }
+  // oxlint-disable-next-line react/set-state-in-effect -- carregamento de dados de fora (API/USB): o efeito sincroniza com o servidor
   useEffect(() => { if (auto) void make() }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const text = claim

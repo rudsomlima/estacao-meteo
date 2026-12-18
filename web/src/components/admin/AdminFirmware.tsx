@@ -3,7 +3,8 @@ import { useRef, useState } from 'react'
 import { assignRelease, deleteRelease, getRollout, listReleases, unassignRelease, uploadRelease, type AdminStation, type RolloutRow } from '../../lib/admin'
 import { ago } from '../../lib/derive'
 import { useNow } from '../../hooks/useNow'
-import { btn, btnMain, errText, initialScope, input, Msg, scopeCount, Section, StationScope, toScope, useLoad } from './ui'
+import { Msg, Section, StationScope } from './ui'
+import { btn, btnMain, errText, initialScope, input, scopeCount, toScope, useLoad } from './kit'
 
 const kb = (n: number) => `${Math.round(n / 1024)} KB`
 

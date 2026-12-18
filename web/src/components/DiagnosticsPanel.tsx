@@ -67,11 +67,12 @@ export default function DiagnosticsPanel({ station, readings, events }: { statio
     setBusy(false)
   }
   const now = readings[readings.length - 1]
+  const minute = useNow(60_000) / 60_000 // a janela de 24 h anda de minuto em minuto
   const day = useMemo(() => {
-    const since = Date.now() / 1000 - 86400
+    const since = minute * 60 - 86400
     const boots = events.filter((e) => e.kind === 'boot' && e.ts >= since)
     return { boots: boots.length, bad: boots.filter((e) => ABNORMAL.has(Number(e.reason))).length, brown: boots.filter((e) => Number(e.reason) === 9).length }
-  }, [events])
+  }, [events, minute])
 
   return (
     <div className="grid gap-4">

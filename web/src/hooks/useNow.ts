@@ -14,4 +14,8 @@ function subscribe(cb: () => void) {
   }
 }
 
-export const useNow = () => useSyncExternalStore(subscribe, () => now)
+/**
+ * A hora atual em ms. Com `stepMs`, o valor só muda a cada passo (arredondado para baixo), e o componente só redesenha
+ * quando ele muda: use 60 000 em telas pesadas que só precisam saber o minuto ou o dia.
+ */
+export const useNow = (stepMs = 1000) => useSyncExternalStore(subscribe, () => Math.floor(now / stepMs) * stepMs)

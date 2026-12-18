@@ -42,6 +42,7 @@ export default function TelegramPanel({ stations, source, scope = 'global' }: { 
     if (source !== 'api' || !token) return
     try { setTg(await getTelegram(token, scope)); setMsg(null) } catch (e) { fail(e, 'Não foi possível carregar.') }
   }, [source, token, scope])
+  // oxlint-disable-next-line react/set-state-in-effect -- carregamento de dados de fora (API/USB): o efeito sincroniza com o servidor
   useEffect(() => { void load() }, [load])
 
   if (source === 'demo') {

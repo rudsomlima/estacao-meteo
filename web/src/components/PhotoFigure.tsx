@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useNow } from '../hooks/useNow'
 import photo from '../assets/cenario-estacao.jpg'
 import type { Reading, Station } from '../types'
 import { buildLive, CO } from './live'
@@ -35,7 +36,7 @@ function weather(rain: number, hum: number) {
 export default function PhotoFigure({ station, readings }: { station: Station; readings: Reading[] }) {
   const host = useRef<HTMLDivElement>(null)
   const [narrow, setNarrow] = useState(false)
-  const [, tick] = useState(0)
+  const nowMs = useNow() // contagem até a próxima leitura e troca de hora
   useEffect(() => {
     const el = host.current
     if (!el) return
@@ -43,12 +44,11 @@ export default function PhotoFigure({ station, readings }: { station: Station; r
     pick()
     const ro = new ResizeObserver(pick)
     ro.observe(el)
-    const t = setInterval(() => tick((n) => n + 1), 1000) // contagem até a próxima leitura e troca de hora
-    return () => { ro.disconnect(); clearInterval(t) }
+    return () => ro.disconnect()
   }, [])
 
   const L = buildLive(station, readings)
-  const d = new Date(), hr = d.getHours() + d.getMinutes() / 60
+  const d = new Date(nowMs), hr = d.getHours() + d.getMinutes() / 60
   const w = weather(L.rain, L.hum)
   const filter = [w.f, timeFilter(hr)].filter(Boolean).join(' ') || 'none'
 

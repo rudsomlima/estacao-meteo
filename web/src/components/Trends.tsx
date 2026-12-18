@@ -1,4 +1,5 @@
 import { GripVertical } from 'lucide-react'
+import { useNow } from '../hooks/useNow'
 import { useEffect, useMemo, useState } from 'react'
 import { putLayout } from '../lib/admin'
 import { fetchLayout, fetchReadingsRange } from '../lib/api'
@@ -67,6 +68,7 @@ const dayStr = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padSt
 function useDay(stationId: string | undefined, day: string | null, fallback: Reading[]) {
   const [data, setData] = useState<Reading[] | null>(null)
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- carregamento de dados de fora (API/USB): o efeito sincroniza com o servidor
     if (!day) { setData(null); return }
     const [y, m, d] = day.split('-').map(Number)
     const from = new Date(y, m - 1, d).getTime() / 1000
@@ -82,6 +84,7 @@ function useDay(stationId: string | undefined, day: string | null, fallback: Rea
 
 export default function Trends({ readings, stationId, config }: { readings: Reading[]; stationId?: string; config: StationConfig }) {
   const [hours, setHours] = useState(24)
+  const nowMs = useNow(60_000) // só para o limite do seletor de dia
   const [day, setDay] = useState<string | null>(null) // dia escolhido do histórico; null = últimas `hours`
   const dayData = useDay(stationId, day, readings)
   const [order, setOrder] = useCardOrder()
@@ -165,7 +168,7 @@ export default function Trends({ readings, stationId, config }: { readings: Read
           <input
             type="date"
             value={day ?? ''}
-            max={dayStr(new Date())}
+            max={dayStr(new Date(nowMs))}
             onChange={(e) => setDay(e.target.value || null)}
             aria-label="Escolher um dia do histórico"
             className={`num rounded-xl border bg-card px-3 py-1.5 text-sm [color-scheme:dark] ${day ? 'border-line-hover text-ink' : 'border-line text-ink-3'}`}
