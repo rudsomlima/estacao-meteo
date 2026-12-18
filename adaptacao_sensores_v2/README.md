@@ -34,6 +34,17 @@ python fonte/figuras_detalhes.py  # refaz docs/img/montagem/ (opcional)
 
 As peças nascem como malhas, então o STEP é **facetado**: cilindros e esferas são faixas planas, e não há histórico nem cotas. Para mudar uma medida do projeto, é melhor editar `gerar_pecas.py` e gerar tudo de novo. O copo do anemômetro sai uma vez só (os três são iguais).
 
+### Arquivo nativo do Fusion (`.f3d`, com histórico e parâmetros)
+
+Só o próprio Fusion grava `.f3d`, então a peça é reconstruída por um **script do Fusion**, com esboços, extrusões, filetes e linha do tempo, como se tivesse sido modelada à mão. O script fica na pasta de scripts do Fusion (`%APPDATA%\Autodesk\Autodesk Fusion 360\API\Scripts\EstacaoMeteo`), **fora do repositório**: ele reproduz a geometria do modelo do autor (licença MakerWorld) e não vai para o GitHub.
+
+- **Como rodar:** no Fusion, `Shift+S` → *Meus scripts* → **EstacaoMeteo** → *Executar*. Cada peça abre em um documento novo.
+- **Peças prontas (piloto, ainda não testado no Fusion):** cilindro fixo do anemômetro (`06`) e tampa (`04`). As demais continuam só em STEP.
+- **Saída:** `imprimir/f3d/*.f3d` e `resultado.txt` (volume do `.f3d` contra o do STL, ou o passo que falhou). A pasta não vai para o GitHub.
+- **Editar:** *Modificar → Alterar parâmetros* (`Altura`, `D_assento`, `D_fios` etc.). Posições de torres e abas ficam nos esboços.
+- **Reconstrução aproximada:** chanfros e filetes podem diferir um pouco do STL; confira o volume antes de imprimir.
+- **Atenção:** o cilindro fixo ainda traz o encaixe de placa do autor (rebaixo no fundo e duas abas, passos "do autor" na linha do tempo, que podem ser suprimidos). O furo de fios da tampa tem só 6 mm (`D_fios`): confira se o conector do sensor Hall passa.
+
 ## Pastas
 
 | Pasta | O que tem | Vai para o GitHub? |

@@ -16,6 +16,7 @@ Thumbs.db
 *.stl
 *.3mf
 *.step
+*.f3d
 web/public/firmware/
 
 web/public/__lan
