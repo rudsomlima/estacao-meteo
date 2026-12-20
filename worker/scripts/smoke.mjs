@@ -145,6 +145,10 @@ r = await call('GET', '/api/stations/serra/events?limit=5')
 check('lista os eventos (ignora os desconhecidos)', r.json.some((e) => e.kind === 'boot' && e.count === 7) && !r.json.some((e) => e.kind === 'nao_existe'), r.text)
 r = await call('POST', '/api/ingest', { body: { cfg: 999, batch: [], events: [{ kind: 'north', deg: 123 }] }, headers: dev })
 check('o norte ajustado na bancada vira configuração e volta na resposta', r.status === 200 && r.json.config?.dir_offset === 123, r.text)
+r = await call('POST', '/api/ingest', { body: { cfg: 999, batch: [], events: [{ kind: 'wind_cal', k: 1.62, offset: 0.35 }] }, headers: dev })
+check('a calibração do anemômetro feita na bancada vira configuração', r.status === 200 && r.json.config?.k_wind === 1.62 && r.json.config?.wind_offset === 0.35, r.text)
+r = await call('POST', '/api/ingest', { body: { cfg: 999, batch: [], events: [{ kind: 'wind_cal', k: 9, offset: 0 }] }, headers: dev })
+check('a calibração fora dos limites é ignorada', r.status === 200 && r.json.config?.k_wind === 1.62, r.text)
 
 // ================= administrador: assinatura, não token
 r = await call('POST', '/api/stations', { body: {}, headers: { authorization: `Bearer ${ADMIN}` } })

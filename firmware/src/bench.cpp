@@ -30,6 +30,9 @@ h1{font-size:22px;margin:0 0 2px}small,p{color:#9ca9b0;font-size:13px}
 button{font:600 15px system-ui;padding:12px;border-radius:10px;border:0;background:#2563eb;color:#fff;width:100%;margin:4px 0}
 button.s{background:#1d2529}button.d{background:#7f1d1d}#m{margin:10px 0;min-height:20px;color:#7dd3fc;white-space:pre-line}
 #n{font:12px ui-monospace,monospace;color:#9ca9b0;margin:6px 0;white-space:pre-line}
+.k{margin:12px 0}.k h2{font-size:17px;margin:0 0 4px}.k p{margin:4px 0 8px}
+input,select{font:16px system-ui;padding:10px;border-radius:8px;border:1px solid #2a353a;background:#0b1012;color:#f4f6f7}input{width:80px}
+#wr,#wp{margin:8px 0;color:#7dd3fc;white-space:pre-line;font-size:14px}button:disabled{opacity:.5}
 </style>
 <h1>Calibração e teste</h1><small id="t">conectando...</small><div id="n"></div>
 <div class="g">
@@ -40,20 +43,29 @@ button.s{background:#1d2529}button.d{background:#7f1d1d}#m{margin:10px 0;min-hei
 <div class="c"><span>Pressão</span><b id="P">-</b></div><div class="c"><span>Ímã da biruta</span><b id="M">-</b><span id="G"></span></div>
 </div>
 <div id="m"></div>
-<button onclick="north()">Mostrar o ângulo do norte</button>
-<button id="a" onclick="apply()" hidden></button>
+<div class="c k"><h2>1. Norte da biruta</h2><p>Aponte a biruta para o norte geográfico e toque. A placa lê por 3 s e já salva o valor, na placa e no site.</p>
+<button onclick="north()">Calibrar o norte agora</button></div>
+<div class="c k"><h2>2. Anemômetro</h2>
+<p>Ponha o anemômetro de referência ao lado do rotor, no mesmo vento. Um ventilador serve: faça 2 ou 3 medidas com velocidades bem diferentes (fraca, média, forte) e a placa acerta o fator e o vento de partida. Com vento natural, uma medida basta.</p>
+<button id="wb" onclick="wmeasure()">Medir por 20 s</button>
+<div id="wr"></div>
+<div id="wf" hidden><span>O portátil marcou </span><input id="wv" type="text" inputmode="decimal" placeholder="0,0"> <select id="wu"><option value="1">m/s</option><option value="0.277778">km/h</option><option value="0.514444">nós</option><option value="0.44704">mph</option></select>
+<button onclick="wadd()">Guardar este ponto</button></div>
+<div id="wp"></div>
+<button id="wa" onclick="wapply()" hidden></button>
+<button id="wc" class="s" onclick="pts=[];wfit()" hidden>Apagar os pontos</button></div>
 <button class="s" onclick="i2c()">Varredura I²C (quais chips respondem)</button>
-<button class="s" onclick="rain0()">Zerar a contagem de chuva desta tela</button>
+<button class="s" onclick="rain0()">Zerar tudo e recomeçar as contagens</button>
 <button class="s" onclick="more()">Mais 10 minutos</button>
 <button class="s" onclick="portal()">Configurar o Wi-Fi (portal)</button>
 <button class="d" onclick="fin()">Terminar o modo calibração</button>
-<p>Ímã da biruta: deve mostrar "ímã ok", com ganho perto de 64 (mais alto = ímã longe; mais baixo = perto). Norte: aponte a biruta para o norte, toque em mostrar o ângulo e depois em usar como norte; o valor fica salvo na placa e no site.
-Anemômetro: gire o rotor e confira que os pulsos sobem (1 por volta). Chuva: incline o pluviômetro à mão e confira as basculadas. O botão BOOT da placa também termina este modo.</p>
+<p>Ímã da biruta: deve mostrar "ímã ok", com ganho perto de 64 (mais alto = ímã longe; mais baixo = perto).
+Anemômetro: gire o rotor e confira que os pulsos sobem (1 por volta, com um ímã). Chuva: incline o pluviômetro à mão e confira as basculadas. O botão BOOT da placa também termina este modo.</p>
 <script>
 const $=i=>document.getElementById(i);
 const f=(v,d,u)=>v==null?'-':v.toFixed(d)+u;
 let off=0,live=true;
-async function L(){if(!live)return;try{const j=await (await fetch('/api/live')).json();off=0;
+async function L(){if(!live)return;try{const j=await (await fetch('/api/live')).json();off=0;lastJ=j;
 $('w').textContent=f(j.wind,1,' m/s');$('g').textContent=f(j.gust,1,' m/s');
 $('d').textContent=j.dir_ok?Math.round(j.dir)+'°':'-';$('R').textContent=j.dir_ok?'ângulo bruto '+Math.round(j.raw)+'°':'';
 $('p').textContent=j.pulses;$('r').textContent=j.rain;
@@ -64,13 +76,35 @@ $('M').textContent=j.magnet;$('G').textContent=j.agc===undefined?'':'ganho '+j.a
 $('n').textContent=[j.ap?'rede da estação: '+j.ap_ssid+' ('+j.clients+' aparelho'+(j.clients==1?'':'s')+')':'',j.ip?'Wi-Fi '+j.ip+' ('+j.rssi+' dBm)':'sem Wi-Fi da casa','memória livre '+Math.round(j.heap/1024)+' kB','firmware '+j.fw+' · config v'+j.cfgv].filter(Boolean).join('\n');
 }catch(e){if(++off>4)$('t').textContent='sem conexão'}}
 async function post(u){const r=await fetch(u,{method:'POST'});return r.json()}
-let deg=null;
-async function north(){$('a').hidden=true;$('m').textContent='lendo por 3 s...';const j=await (await fetch('/api/north')).json();$('m').textContent=j.msg;
-if(j.ok){deg=j.deg;$('a').textContent='Usar '+deg+'° como norte';$('a').hidden=false}}
-async function apply(){$('a').hidden=true;$('m').textContent='aplicando...';$('m').textContent=(await post('/api/north/apply?deg='+deg)).msg}
+async function north(){$('m').textContent='lendo por 3 s...';const j=await (await fetch('/api/north')).json();
+if(!j.ok){$('m').textContent=j.msg;return}$('m').textContent=j.msg+' Salvando...';
+$('m').textContent=j.msg+' '+(await post('/api/north/apply?deg='+j.deg)).msg+'\nPara refazer, aponte de novo e toque outra vez.'}
+let lastJ=null,pts=[],w0=null,wt=null,R=0,fit=null;
+const num=s=>parseFloat(String(s).replace(',','.'));
+function wmeasure(){if(!lastJ)return;w0={ms:lastJ.ms,p:lastJ.pulses};$('wf').hidden=true;$('wb').disabled=true;
+wt=setInterval(()=>{const j=lastJ,dt=j.ms-w0.ms;
+if(j.pulses<w0.p){w0={ms:j.ms,p:j.pulses};return}
+if(dt<20000){$('wr').textContent='Medindo... '+Math.ceil((20000-dt)/1000)+' s. Mantenha o vento firme.';return}
+clearInterval(wt);$('wb').disabled=false;R=(j.pulses-w0.p)/j.ppr/(dt/1000);
+if(R<=0){$('wr').textContent='O rotor não girou. Confira o vento e o sensor e meça de novo.';return}
+$('wr').textContent='O rotor deu '+R.toFixed(2)+' voltas/s (a estação marcaria '+(j.woff+j.k*R).toFixed(1)+' m/s). Anote agora o que o portátil mostra.';
+$('wf').hidden=false;$('wb').textContent='Medir outra velocidade'},300)}
+function wadd(){const v=num($('wv').value)*num($('wu').value);if(!(v>0)){$('wr').textContent='Digite o valor que o portátil marcou.';return}
+pts.push({r:R,v:v});$('wv').value='';$('wf').hidden=true;$('wr').textContent='';wfit()}
+function wfit(){const n=pts.length,j=lastJ;fit=null;$('wa').hidden=$('wc').hidden=!n;if(!n){$('wp').textContent='';return}
+const sum=(f)=>pts.reduce((a,p)=>a+f(p),0),mr=sum(p=>p.r)/n,mv=sum(p=>p.v)/n,sx=sum(p=>(p.r-mr)**2);
+const spread=Math.max(...pts.map(p=>p.r))/Math.min(...pts.map(p=>p.r));let k,o,tip='';
+if(n>1&&spread>=1.5&&sx>0){k=sum(p=>(p.r-mr)*(p.v-mv))/sx;o=mv-k*mr;
+if(o<0){o=0;k=sum(p=>p.r*p.v)/sum(p=>p.r*p.r)}if(o>2){o=2;k=(mv-o)/mr}}
+else{o=j.woff;k=sum(p=>(p.v-o)/p.r)/n;tip=n>1?'\nOs pontos têm velocidades parecidas: o vento de partida ficou como está. Meça também numa velocidade bem diferente para acertá-lo.':'\nCom uma só medida o vento de partida fica como está ('+o.toFixed(2)+' m/s).'}
+k=Math.min(3,Math.max(0.05,Math.round(k*1000)/1000));o=Math.min(2,Math.max(0,Math.round(o*100)/100));
+const err=sum(p=>(j.woff+j.k*p.r)/p.v-1)/n*100;fit={k:k,o:o};
+$('wp').textContent=pts.map((p,i)=>(i+1)+') rotor '+p.r.toFixed(2)+' voltas/s, portátil '+p.v.toFixed(1)+' m/s').join('\n')+'\n\nHoje a estação erra '+(err>=0?'+':'')+err.toFixed(0)+'% em média.\nNovo fator: '+k+'  ·  vento de partida: '+o+' m/s'+tip;
+$('wa').textContent='Usar fator '+k+' e partida '+o;}
+async function wapply(){if(!fit)return;$('wa').hidden=true;$('m').textContent='aplicando...';const j=await post('/api/wind/apply?k='+fit.k+'&off='+fit.o);$('m').textContent=j.msg;if(j.ok){pts=[];wfit();$('wr').textContent='Pronto. Para conferir, meça de novo: a estação deve marcar o mesmo que o portátil.';$('wb').textContent='Medir por 20 s'}else $('wa').hidden=false}
 async function i2c(){$('m').textContent='varrendo...';const j=await (await fetch('/api/i2c')).json();
 $('m').textContent=j.found.length?j.found.map(x=>'0x'+x.addr.toString(16)+' '+x.name).join('\n'):'Nenhum chip respondeu: confira SDA, SCL, o VCC dos módulos e o GND.'}
-async function rain0(){await post('/api/rain/zero');$('m').textContent='Contagem de chuva zerada nesta tela (a chuva real da estação não muda).'}
+async function rain0(){await post('/api/rain/zero');$('m').textContent='Pulsos, chuva, vento e rajada zerados nesta tela. As contagens recomeçam agora (a chuva acumulada da estação não muda).'}
 async function more(){$('m').textContent=(await post('/api/extend')).msg}
 async function portal(){if(!confirm('Encerrar o modo calibração e abrir o portal Wi-Fi da estação?'))return;live=false;$('m').textContent=(await post('/api/portal')).msg}
 async function fin(){live=false;await post('/api/end');$('m').textContent='Encerrado. A estação segue a rotina.'}
@@ -84,6 +118,7 @@ static volatile uint32_t benchWind = 0;
 static volatile int64_t benchLastUs = 0;
 
 // estado da sessão em variáveis estáticas: as rotas do servidor são registradas uma vez só e valem para todas as sessões
+static volatile bool zeroReq = false;
 static bool endNow = false, wantPortal = false, vaneOk = false, apOk = false, staOk = false;
 static const char *endWhy = "";
 static uint32_t startMs = 0, durMs = 0, rainBase = 0;
@@ -136,6 +171,7 @@ static void handleLive() {
   d["heap"] = ESP.getFreeHeap();
   d["wind"] = liveWind; d["gust"] = liveGust; d["dir"] = liveDir; d["raw"] = liveRaw; d["dir_ok"] = liveDirOk;
   d["pulses"] = benchWind;
+  d["ms"] = millis(); d["ppr"] = WIND_PULSES_PER_REV; d["k"] = cfg.kWind; d["woff"] = cfg.windOffset;  // o assistente do anemômetro mede e calcula na própria página
   d["rain"] = rtcRainTips >= rainBase ? rtcRainTips - rainBase : 0;
   if (liveEnvOk) {
     d["temp"] = liveTemp; d["pres"] = livePres;
@@ -160,19 +196,36 @@ static void reply(const String &msg, bool ok = true, int deg = -1) {
   server.send(ok ? 200 : 409, "application/json", out);
 }
 
-/** Grava o ajuste do norte na placa e já o manda ao servidor, que passa a ter o mesmo valor na configuração da estação. */
+/** Já manda ao servidor o ajuste gravado na placa (evento pendente), que passa a ter o mesmo valor na configuração da estação. */
+static void syncAjuste(const char *nome) {
+  const String local = String(nome) + " aplicado na placa. Vai para o site no próximo envio (não desligue a placa antes).";
+  if (!staOk) return reply(local);
+  const PostResult r = postBatch(rtcBuf, 0);  // sem leituras: só o evento
+  if (!r.ok) return reply(local);
+  clearEvents();
+  if (r.cfgApplied) postBatch(rtcBuf, 0);  // confirma a configuração nova
+  reply(String(nome) + " aplicado e salvo no site.");
+}
+
 static void handleNorthApply() {
   const int deg = server.hasArg("deg") ? server.arg("deg").toInt() : -1;
   if (deg < 0 || deg > 359) return reply("Ângulo inválido.", false);
   cfg.dirOffset = deg;
   saveSettings();
   pushEvent(EV_NORTH, deg);
-  if (!staOk) return reply("Norte aplicado na placa. Vai para o site no próximo envio (não desligue a placa antes).");
-  const PostResult r = postBatch(rtcBuf, 0);  // sem leituras: só o evento
-  if (!r.ok) return reply("Norte aplicado na placa. Vai para o site no próximo envio (não desligue a placa antes).");
-  clearEvents();
-  if (r.cfgApplied) postBatch(rtcBuf, 0);  // confirma a configuração nova
-  reply("Norte aplicado e salvo no site.");
+  syncAjuste("Norte");
+}
+
+/** Fator do anemômetro e vento de partida calculados pelo assistente da página. Os limites são os do esquema (iguais aos do site e do Worker). */
+static void handleWindApply() {
+  const float k = server.hasArg("k") ? server.arg("k").toFloat() : NAN;
+  const float off = server.hasArg("off") ? server.arg("off").toFloat() : NAN;
+  if (!(k >= 0.05f && k <= 3.0f) || !(off >= 0.0f && off <= 2.0f)) return reply("Valores fora dos limites (fator de 0,05 a 3; partida de 0 a 2 m/s).", false);
+  cfg.kWind = k;
+  cfg.windOffset = off;
+  saveSettings();
+  pushEvent(EV_WIND_CAL, lroundf(k * 1000), lroundf(off * 1000));
+  syncAjuste("Anemômetro");
 }
 
 static const char *i2cName(uint8_t a) {
@@ -226,7 +279,8 @@ static void addRoutes() {
   server.on("/api/i2c", HTTP_GET, handleI2c);
   server.on("/api/north", HTTP_GET, handleNorth);
   server.on("/api/north/apply", HTTP_POST, handleNorthApply);
-  server.on("/api/rain/zero", HTTP_POST, []() { rainBase = rtcRainTips; reply("ok"); });
+  server.on("/api/wind/apply", HTTP_POST, handleWindApply);
+  server.on("/api/rain/zero", HTTP_POST, []() { rainBase = rtcRainTips; zeroReq = true; reply("ok"); });
   server.on("/api/extend", HTTP_POST, []() {
     durMs = min<uint32_t>(durMs + BENCH_STEP_MS, BENCH_MAX_MS);  // o total desde a abertura nunca passa de 60 min
     reply("Faltam " + String((leftMs() + 59999) / 60000) + " min" + (durMs >= BENCH_MAX_MS ? " (o máximo são 60 min no total)." : "."));
@@ -323,6 +377,12 @@ bool benchRun(uint8_t minutes) {
       liveDirOk = true;
     }
 
+    if (zeroReq) {  // "zerar tudo": pulsos, baldes de vento e rajada recomeçam do zero (a chuva já voltou à base na rota)
+      zeroReq = false;
+      benchWind = 0; lastWind = 0;
+      memset(buckets, 0, sizeof(buckets));
+      liveWind = liveGust = 0;
+    }
     const uint32_t now = millis();
     if (now - lastBucket >= BUCKET_MS) {  // um balde a cada 200 ms: a tela de vento e rajada se renova nesse ritmo
       lastBucket += BUCKET_MS;

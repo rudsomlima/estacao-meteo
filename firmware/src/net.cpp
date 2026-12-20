@@ -322,6 +322,7 @@ static const char *eventName(uint8_t k) {
     case EV_BENCH: return "bench";
     case EV_TLS: return "tls";
     case EV_NORTH: return "north";
+    case EV_WIND_CAL: return "wind_cal";
   }
   return "info";
 }
@@ -411,6 +412,7 @@ static String buildBody(const Sample *s, uint8_t n, bool columns) {
         case EV_BENCH: o["minutes"] = list[i].a; o["ip"] = list[i].s; break;
         case EV_TLS: o["stage"] = list[i].s; o["code"] = list[i].a; break;
         case EV_NORTH: o["deg"] = list[i].a; break;
+        case EV_WIND_CAL: o["k"] = list[i].a / 1000.0f; o["offset"] = list[i].b / 1000.0f; break;  // milésimos: o evento só guarda inteiros
       }
     }
   }

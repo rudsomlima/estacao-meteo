@@ -94,7 +94,7 @@ Para gastar menos rádio, o firmware 0.5 em diante manda o lote **em colunas**: 
 
 - `cfg` é a versão da configuração que a estação tem. O servidor guarda isso: o site mostra **pendente → aplicada**.
 - `fw` é a versão do firmware instalado.
-- `events` (até 16 por envio, opcional) são registros do firmware. Tipos aceitos: `boot`, `ota_ok`, `ota_fail`, `bench` (`minutes`, `ip`, `ap`; `minutes` 0 = pedido recusado por bateria fraca), `north` (`deg`: ajuste do norte feito no modo bancada; atualiza `dir_offset`), `info`. Os demais são ignorados.
+- `events` (até 16 por envio, opcional) são registros do firmware. Tipos aceitos: `boot`, `ota_ok`, `ota_fail`, `bench` (`minutes`, `ip`, `ap`; `minutes` 0 = pedido recusado por bateria fraca), `north` (`deg`: ajuste do norte feito no modo bancada; atualiza `dir_offset`), `wind_cal` (`k`, `offset`: calibração do anemômetro feita no modo calibração; atualiza `k_wind` e `wind_offset`, se estiverem nos limites), `info`. Os demais são ignorados.
 
 **Resposta:**
 

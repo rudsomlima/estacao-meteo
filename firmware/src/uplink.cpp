@@ -20,8 +20,8 @@ static bool portalDue(uint8_t fails) { return fails == 3 || fails == 9 || fails 
 void sendIfDue(bool urgent) {
   const bool missing = wifiSsid.isEmpty() || serverUrl.isEmpty() || (deviceKey.isEmpty() && claimCode.isEmpty()) || (signedMode() && stationId.isEmpty());
   const bool forcePortal = coldBoot && (bootPortal || digitalRead(PIN_BOOT) == LOW);
-  // modo calibração: o toque no BOOT o pede na hora (10 min); `bench_min` o abre ao ligar. Os dois depois do primeiro envio, que
-  // vai pelo Wi-Fi conhecido: assim a página abre nele e o site recebe o endereço. Sem Wi-Fi, abre pela rede própria da estação.
+  // modo calibração: o toque no BOOT o pede na hora (10 min) e abre logo após o Wi-Fi conectar; `bench_min` o abre ao ligar, depois
+  // do primeiro envio, para o site receber o endereço. Sem Wi-Fi, abre pela rede própria da estação.
   const bool benchWanted = coldBoot && (bootBench || cfg.benchMin > 0);
   const uint8_t benchMinutes = bootBench ? max<uint8_t>(cfg.benchMin, BENCH_MANUAL_MIN) : cfg.benchMin;
   // sem leitura de sensor não há o que juntar: o sinal de vida (bateria e Wi-Fi) sai a cada `idle_every` ciclos
@@ -62,6 +62,14 @@ void sendIfDue(bool urgent) {
     return;
   }
   bbStage(BB_CONNECTED);
+  // toque no BOOT: a página abre assim que o Wi-Fi conecta, antes do relógio e do envio (que ficam para quando ela fechar).
+  // O custo é o site só receber o endereço da página depois; a leitura e o evento seguem guardados e vão no envio logo após.
+  bool benchEarly = false, portalAfter = false;
+  if (bench && bootBench && !viaPortal) {
+    benchEarly = true;
+    pushEvent(EV_BENCH, benchMinutes, 0, WiFi.localIP().toString().c_str());
+    portalAfter = benchRun(benchMinutes);
+  }
   ensureTimeSynced();  // antes do primeiro HTTPS: sem isto o certificado nunca valida (relógio em 1970)
   if (!claimKey()) {  // ainda sem chave: o código não foi trocado
     bbSendFail();
@@ -71,7 +79,7 @@ void sendIfDue(bool urgent) {
   }
 
   // o endereço vai neste envio, antes de abrir a página: o site mostra o link enquanto ela está no ar
-  if (bench) pushEvent(EV_BENCH, benchMinutes, 0, WiFi.localIP().toString().c_str());
+  if (bench && !benchEarly) pushEvent(EV_BENCH, benchMinutes, 0, WiFi.localIP().toString().c_str());
   const float vbat = rtcCount ? rtcBuf[rtcCount - 1].vbat : 0;
   const PostResult r = postBatch(rtcBuf, rtcCount);
   bool benchCmd = false;  // o administrador pediu o modo calibração pelo site
@@ -94,7 +102,7 @@ void sendIfDue(bool urgent) {
     rtcFails = min<uint8_t>(rtcFails + 1, 250);  // as leituras e os eventos ficam guardados e vão no próximo envio
   }
   // ainda conectada: aproveita para calibrar sem cabo
-  uint8_t benchMins = bench ? benchMinutes : 0;
+  uint8_t benchMins = bench && !benchEarly ? benchMinutes : 0;
   if (benchCmd) {
     LOG("modo calibracao pedido pelo administrador\n");
     if (benchAllowed()) {
@@ -112,4 +120,5 @@ void sendIfDue(bool urgent) {
     runPortal();
   }
   netOff();
+  if (portalAfter) runPortal();  // a página de calibração, aberta antes do envio, pediu o portal
 }

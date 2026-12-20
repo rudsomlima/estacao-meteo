@@ -26,7 +26,7 @@ import { backfillHourly, daySummaries, hourAsReading, rebuildTouched, type HourR
 import { fromBase64, hmacHex, newKey, randomHex, same, sha256Hex, toBase64 } from './crypto'
 import { checkItems, existingNear, placeReading } from './quality'
 import {
-  type Config, DEFAULT_CONFIG, type Env, EVENT_KINDS, json, MAX_AGE_S, MAX_BATCH, READING_RANGES, parseConfig } from './shared'
+  type Config, DEFAULT_CONFIG, type Env, EVENT_KINDS, json, LIMITS, MAX_AGE_S, MAX_BATCH, READING_RANGES, parseConfig } from './shared'
 
 export { Hub } from './hub'
 
@@ -204,6 +204,14 @@ async function ingest(req: Request, env: Env, ctx: ExecutionContext) {
   const north = (Array.isArray(body.events) ? body.events.slice(0, 16) : []).map((e) => (e ?? {}) as Record<string, unknown>).filter((e) => e.kind === 'north').pop()?.deg
   if (typeof north === 'number' && Number.isInteger(north) && north >= 0 && north <= 359) {
     cfg = { ...cfg, dir_offset: north, version: cfg.version + 1 }
+    writes.push(env.DB.prepare('UPDATE stations SET config = ? WHERE id = ?').bind(JSON.stringify(cfg), st.id))
+  }
+
+  // calibração do anemômetro feita na página do modo bancada: fator e vento de partida viram configuração (dentro dos limites)
+  const windCal = (Array.isArray(body.events) ? body.events.slice(0, 16) : []).map((e) => (e ?? {}) as Record<string, unknown>).filter((e) => e.kind === 'wind_cal').pop()
+  const inLimits = (v: unknown, [lo, hi]: [number, number]) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi
+  if (windCal && inLimits(windCal.k, LIMITS.k_wind) && inLimits(windCal.offset, LIMITS.wind_offset)) {
+    cfg = { ...cfg, k_wind: windCal.k as number, wind_offset: windCal.offset as number, version: cfg.version + 1 }
     writes.push(env.DB.prepare('UPDATE stations SET config = ? WHERE id = ?').bind(JSON.stringify(cfg), st.id))
   }
 

@@ -52,7 +52,7 @@ export { READING_RANGES }
 export const NO_BATTERY_V = 2
 
 /** Eventos que a estação pode mandar. O servidor também grava "qc" (medidas descartadas pelo controle de qualidade). */
-export const EVENT_KINDS = ['boot', 'ota_fail', 'ota_ok', 'bench', 'tls', 'north', 'info']
+export const EVENT_KINDS = ['boot', 'ota_fail', 'ota_ok', 'bench', 'tls', 'north', 'wind_cal', 'info']
 
 export const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...headers } })

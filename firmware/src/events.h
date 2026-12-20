@@ -2,7 +2,7 @@
 #include <Arduino.h>
 
 /** Eventos que a estação conta ao site junto com as leituras: reinícios, falhas de atualização, modo bancada, HTTPS não validado. */
-enum EventKind : uint8_t { EV_BOOT = 1, EV_OTA_FAIL = 2, EV_OTA_OK = 3, EV_BENCH = 4, EV_TLS = 5, EV_NORTH = 6 };
+enum EventKind : uint8_t { EV_BOOT = 1, EV_OTA_FAIL = 2, EV_OTA_OK = 3, EV_BENCH = 4, EV_TLS = 5, EV_NORTH = 6, EV_WIND_CAL = 7 };
 
 struct Event {
   uint32_t t;      // uptimeS() da anotação, para calcular a idade no envio

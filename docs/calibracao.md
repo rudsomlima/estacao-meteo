@@ -9,9 +9,8 @@ O AS5600 mede o ângulo direto, então **não há calibração de campo**: falta
 **Sem cabo:** abra o **modo calibração e teste** ([como abrir e acessar](firmware.md#modo-calibração-e-teste-sem-cabo-serial)): aperte RESET e dê um toque no botão BOOT nos primeiros 6 s (o LED pisca rápido quando a página abre). Ela abre no Wi-Fi que a estação já conhece (o site mostra o link); sem Wi-Fi, conecte o celular na rede aberta `EstacaoCalib-XXXX` e abra `http://192.168.4.1`. Também abre ao ligar (`bench_min` maior que 0) ou pelo site, em *Diagnóstico*.
 
 1. Confira se o campo *Ímã da biruta* mostra "ima ok".
-2. Aponte a biruta para o **norte geográfico** e toque em *Mostrar o ângulo do norte*.
-3. Toque em **Usar como norte**: o valor é salvo na placa e no site. O link para a página local também aparece no site, nas configurações da estação.
-4. Gire a biruta para L, S e O e confira no site. Se estiver **espelhado** (L aparece como O), confira se o pino DIR está no GND; se estiver, troque `DIR_SIGN` para `-1` em [config.h](../firmware/src/config.h).
+2. Aponte a biruta para o **norte geográfico** e toque em **Calibrar o norte agora**. A placa lê por 3 s e já salva o valor, na placa e no site. Para refazer, toque outra vez. O link para a página local também aparece no site, nas configurações da estação.
+3. Gire a biruta para L, S e O e confira no site. Se estiver **espelhado** (L aparece como O), confira se o pino DIR está no GND; se estiver, troque `DIR_SIGN` para `-1` em [config.h](../firmware/src/config.h).
 
 **Pela porta serial:** abra o monitor (`pio device monitor`), reinicie a placa e, nos 10 s seguintes (60 s se ela ainda não está configurada), envie **`n`** com a biruta apontada para o norte.
 
@@ -21,7 +20,17 @@ A velocidade é `vento de partida + k_wind × (voltas por segundo)`, e o rotor d
 
 O `k_wind` padrão (1,4) é uma estimativa para os copos Ø50 do projeto (centro a 83 mm), com o vento de partida em 0. Estações criadas antes do firmware 0.7.0 podem ter o valor antigo, 0,42, de um rotor muito menor: confira em Configurações. **Calibre.**
 
-**Com um anemômetro de referência:**
+**Com um anemômetro de referência, pelo assistente (o jeito fácil):** abra o modo calibração (seção 1) e use o cartão **2. Anemômetro**. Não precisa de conta nem de fórmula.
+
+1. Ponha o anemômetro de referência ao lado do rotor, na mesma altura e no mesmo vento.
+2. Toque em **Medir por 20 s** e mantenha o vento firme até o fim da contagem.
+3. Digite o que o portátil marcou. Escolha a unidade (m/s, km/h, nós ou mph) e toque em **Guardar este ponto**.
+4. Se o vento tiver outra velocidade, toque em **Medir outra velocidade** e repita. Com 2 ou 3 pontos de velocidades bem diferentes, a página acerta o **fator** e o **vento de partida**; com uma medida só, acerta o fator e deixa a partida como está.
+5. Confira o novo fator e o erro atual da estação na tela e toque em **Usar fator…**: o valor é salvo na placa e no site. Meça de novo para conferir.
+
+**Ventilador.** Serve, e é até melhor que o vento natural: dá para escolher a velocidade. Use um ventilador grande, com o rotor e o portátil na **mesma distância** do ventilador e na mesma altura, de preferência um de cada vez (o fluxo é irregular), e faça os 3 pontos (fraca, média, forte). O portátil precisa ficar no jato, não ao lado. Evite chegar tão perto que o jato não cubra os quatro copos.
+
+**Com um anemômetro de referência, à mão:**
 
 1. Coloque os dois lado a lado, em área aberta, num dia com vento moderado.
 2. Anote por 10 a 30 min a média dos dois.

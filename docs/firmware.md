@@ -203,13 +203,13 @@ A conexão tem três caminhos, do mais rápido ao mais lento: **rápida** (canal
 
 ## Modo calibração e teste (sem cabo serial)
 
-Uma página local com as leituras ao vivo (vento, rajada, direção e ângulo bruto, pulsos do anemômetro, chuva, temperatura, umidade, pressão, bateria), o estado do ímã da biruta, a **varredura I²C** (quais chips respondem em 0x36, 0x76 e 0x77), o botão para **achar e salvar o norte**, o estado da rede, a memória livre e a versão do firmware e da configuração. Serve para calibrar e para diagnosticar sem monitor serial.
+Uma página local com as leituras ao vivo (vento, rajada, direção e ângulo bruto, pulsos do anemômetro, chuva, temperatura, umidade, pressão, bateria), o estado do ímã da biruta, a **varredura I²C** (quais chips respondem em 0x36, 0x76 e 0x77), o botão **Calibrar o norte agora** (lê e salva num toque), o **assistente do anemômetro** (mede 20 s, pede o valor do portátil e calcula o fator e o vento de partida; ver [calibracao.md](calibracao.md#2-velocidade-do-vento)), o estado da rede, a memória livre e a versão do firmware e da configuração. Serve para calibrar e para diagnosticar sem monitor serial.
 
 **Como abrir** (qualquer um dos quatro):
 
 | Caminho | Como |
 |---|---|
-| Botão **BOOT** | Ligue a placa ou aperte RESET e, nos primeiros 6 s, dê **um toque rápido** no BOOT (três piscadas do LED confirmam). Não segure ao ligar (modo de gravação). Sem cabo, a página abre depois que a placa conecta ao Wi-Fi e envia a primeira leitura. **Com o cabo no computador, abre direto**, em poucos segundos, sem esperar o envio. |
+| Botão **BOOT** | Ligue a placa ou aperte RESET e, nos primeiros 6 s, dê **um toque rápido** no BOOT (três piscadas do LED confirmam). Não segure ao ligar (modo de gravação). Sem cabo, a página abre assim que a placa conecta ao Wi-Fi; o primeiro envio ao site (com o endereço da página) acontece só quando ela fecha. **Com o cabo no computador, abre direto**, em poucos segundos, sem esperar o envio. |
 | Pelo cabo USB | No site, *Administração → Site e placas → assistente da placa*, com a placa reconhecida: **Modo calibração e teste agora**. O site abre a página da placa numa aba nova (se o navegador permitir pop-ups); sem Wi-Fi, mostra a rede `EstacaoCalib-XXXX`. Equivale ao comando USB `bench`. |
 | Pelo site | *Configurações → Diagnóstico → Abrir o modo calibração e teste* (administrador). A estação recebe o pedido no **próximo envio**, que pode levar até `interval_min × send_every` minutos; o painel mostra pedido, entregue e aberto, e o link da página. Para entrar já, use o cabo USB ou o BOOT. |
 | Ao ligar | `bench_min` maior que 0: depois da primeira leitura enviada, a página abre por esse tempo. |

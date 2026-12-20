@@ -2,6 +2,17 @@
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). As versões do firmware seguem o [SemVer](https://semver.org/lang/pt-BR/).
 
+## Firmware, API e site (2026-12-20, calibração guiada)
+
+### Novo
+
+- Firmware: o modo calibração tem um assistente do anemômetro. Mede 20 s, pede o valor do anemômetro portátil (m/s, km/h, nós ou mph), aceita vários pontos (também com ventilador) e calcula o fator e o vento de partida. O resultado é salvo na placa e no site.
+- API: evento `wind_cal` (`k`, `offset`) atualiza `k_wind` e `wind_offset` da estação, dentro dos limites.
+
+### Mudou
+
+- Firmware: o norte da biruta se calibra num toque só (**Calibrar o norte agora**): a placa lê e já salva.
+
 ## Firmware e site (2026-12-18, modo calibração pelo cabo)
 
 ### Novo
