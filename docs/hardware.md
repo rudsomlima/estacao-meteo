@@ -53,6 +53,7 @@ Padrão do projeto (o site muda qualquer um deles na página da estação, em o 
 | Chuva | **GPIO3** | OUT do DRV5032 do pluviômetro. Acorda do deep sleep. |
 | Bateria | **GPIO0** (ADC) | Meio do divisor 1 MΩ + 1 MΩ, com 100 nF para o GND |
 | Alimentação I²C (opcional) | não usado; sugerido **GPIO10** | VCC do AS5600, do BME280 e do MS5611, no lugar do 3V3. Veja abaixo. |
+| Alimentação da biruta (opcional) | não usado; sugerido **GPIO5** | VCC só do AS5600, no lugar do 3V3 (modo contínuo, firmware 0.8). Veja abaixo. |
 | Portal | GPIO9 (BOOT) | Botão da placa. Nos primeiros 6 s depois de ligar ou de um RESET: toque rápido pede o modo calibração e teste (no Wi-Fi conhecido; sem ele, na rede aberta EstacaoCalib-XXXX); segurado por 2 s abre o portal Wi-Fi. LED (GPIO8, o da SuperMini): pisca devagar no portal, rápido na calibração. Não segure BOOT durante o reset: isso coloca o ESP32-C3 no modo de gravação. |
 
 Por que esses pinos: só GPIO0 a GPIO5 acordam o ESP32-C3 do deep sleep, GPIO0 a GPIO4 são ADC1 (a leitura da bateria precisa de um deles), e GPIO2, GPIO8 e GPIO9 são pinos de boot. Os módulos I²C já trazem pull-up de 10 kΩ.
@@ -69,6 +70,19 @@ O firmware liga o pino ao acordar, espera 10 ms e só então inicia o I²C; ante
 - **Todos os módulos do barramento** devem sair desse pino. Um módulo que fique no 3V3 mantém SDA e SCL em nível alto pelos pull-ups dele e alimenta os outros por dentro dos pinos, o que gasta corrente e pode danificar os chips.
 - Confira com um multímetro de µA o consumo em deep sleep depois da mudança ([como medir](energia.md)).
 - Com o pino em *Não usado* nada muda: os módulos ficam no 3V3, como antes.
+
+### Alimentação só da biruta (modo contínuo)
+
+No modo contínuo a placa nunca entra em deep sleep, então cortar a alimentação I²C no sono não adianta: o AS5600 ficaria em ~1,5 mA o tempo todo (cerca de 80 % do consumo desse modo). Com um pino só para ele, o firmware o **liga a cada leitura de direção, espera ~10 ms pela partida, lê o ângulo e o desliga**: a média cai para cerca de 0,07 mA (a 1 leitura por segundo).
+
+1. Ligue o **VCC do AS5600** a um GPIO livre (sugerido **GPIO5**; 255 = não usado). O GND, o SDA e o SCL continuam como estavam. **Não precisa de MOSFET nem de transistor**: o chip puxa 6,5 mA ao ligar, bem dentro do que um GPIO do ESP32-C3 fornece (~20 mA).
+2. No assistente da placa, em *Sensores e pinos*, escolha esse GPIO em **Alimentação da biruta**. O pino não pode repetir nenhum outro (inclusive o da alimentação I²C).
+3. O BME280 e o MS5611 ficam no 3V3 (ou na alimentação I²C), porque são lidos a cada minuto.
+
+Cuidados:
+- **Corrente de fuga pelo barramento.** Com o VCC do AS5600 desligado, os pull-ups dos outros módulos mantêm SDA e SCL em 3,3 V, e o chip pode se alimentar por dentro dos pinos (diodos de proteção). Meça com um multímetro de µA em série com o 3V3 da placa, com a biruta desligada: o consumo extra deve ser desprezível (alguns µA). Se não for, passe o SDA e o SCL do AS5600 por um chaveador ou use só a alimentação I²C inteira.
+- **Partida.** O tempo de 10 ms (`VANE_START_MS` em [`config.h`](../firmware/src/config.h)) vem da folha de dados. Meça na bancada: se a primeira leitura depois de ligar vier errada, o firmware já repete uma vez depois de 5 ms; se ainda falhar, aumente o tempo.
+- Com o pino em *Não usado* nada muda: a biruta fica ligada o tempo todo no modo de baixo consumo (LPM3), como antes.
 
 ### Trocar os pinos
 
@@ -174,6 +188,8 @@ A biruta e o anemômetro partem do modelo **Fully optional smart weather station
 - **Norte:** aponte a biruta para o norte geográfico e informe o *ajuste do norte* no site (veja [calibracao.md](calibracao.md)).
 - **Água:** use prensa-cabos, deixe os cabos fazerem uma curva para baixo antes de entrar na caixa, e coloque sílica gel. Teste a vedação antes de subir o mastro.
 - **Raios:** em locais expostos, aterre o mastro e considere protetores de surto.
+
+Circuitos que não são necessários mas ajudam (relógio externo, memória, medida de energia, gateway, LoRa, coprocessador e proteção contra descargas) estão em [circuitos-opcionais.md](circuitos-opcionais.md). O piso de consumo da placa (LED, regulador, LiFePO4 direto no 3V3) está em [energia.md](energia.md#o-piso-do-hardware).
 
 ## Próximos testes de bancada
 

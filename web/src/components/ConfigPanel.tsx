@@ -8,7 +8,7 @@ import { useCanEdit, useIsAdmin, useSession } from '../lib/session'
 import { CHEMS, CHEM_KEYS } from '../lib/battery'
 import { requestUsb } from '../board/events'
 import { ENV_SENSORS, pinProblem, pinValue } from '../lib/pins'
-import type { BatteryChem, Source, Station, StationConfig } from '../types'
+import type { BatteryChem, Source, SiteMeta, Station, StationConfig } from '../types'
 
 import { GROUPS, type Field } from '../lib/configFields'
 
@@ -75,9 +75,12 @@ export function ConfigSection({ section, station, source, onChange }: { section:
                 <span className="ml-2 text-xs text-ink-3">firmware {station.fw_version ?? '—'}</span>
               </div>
               <p className="text-sm text-ink-2">
-                Sensores e pinos mudam com a placa no cabo USB, no assistente da placa: plugue a placa, abra o assistente e escolha <b>Sensores e pinos</b>. Ele salva no servidor e aplica na placa. Hoje: {sensor.label.toLowerCase()}, GPIO {pinValue(cfg, 'pin_sda')}/{pinValue(cfg, 'pin_scl')} (I²C), {pinValue(cfg, 'pin_wind')} (vento), {pinValue(cfg, 'pin_rain')} (chuva), {pinValue(cfg, 'pin_vbat') === 255 ? 'sem bateria' : `${pinValue(cfg, 'pin_vbat')} (bateria)`}, {pinValue(cfg, 'pin_i2c_pwr') === 255 ? 'sem corte da alimentação I²C' : `${pinValue(cfg, 'pin_i2c_pwr')} (alimentação I²C)`}.
+                Sensores e pinos mudam com a placa no cabo USB, no assistente da placa: plugue a placa, abra o assistente e escolha <b>Sensores e pinos</b>. Ele salva no servidor e aplica na placa. Hoje: {sensor.label.toLowerCase()}, GPIO {pinValue(cfg, 'pin_sda')}/{pinValue(cfg, 'pin_scl')} (I²C), {pinValue(cfg, 'pin_wind')} (vento), {pinValue(cfg, 'pin_rain')} (chuva), {pinValue(cfg, 'pin_vbat') === 255 ? 'sem bateria' : `${pinValue(cfg, 'pin_vbat')} (bateria)`}, {pinValue(cfg, 'pin_i2c_pwr') === 255 ? 'sem corte da alimentação I²C' : `${pinValue(cfg, 'pin_i2c_pwr')} (alimentação I²C)`}, {pinValue(cfg, 'pin_vane_pwr') === 255 ? 'biruta sempre ligada' : `${pinValue(cfg, 'pin_vane_pwr')} (alimentação da biruta)`}.
               </p>
               {admin && <button type="button" onClick={requestUsb} className="w-fit rounded-lg border border-line px-3 py-1.5 text-xs hover:bg-card-hover">Abrir o assistente da placa</button>}
+            </Group>
+            <Group id="cfg-ficha" title="Ficha do local" hint="Alturas dos sensores, rugosidade do terreno, exposição e calibrações. Não vai para a placa: serve para interpretar os dados (por exemplo, reduzir o vento a 10 m).">
+              <SiteForm station={station} onChange={onChange} />
             </Group>
             <Group id="cfg-calibracao" title="Calibração" hint="Ajustes finos dos sensores, depois de montada a estação.">
               <Sliders fields={GROUPS.calibracao} cfg={cfg} set={set} />
@@ -88,6 +91,18 @@ export function ConfigSection({ section, station, source, onChange }: { section:
         {section === 'envio' && (
           <>
             <Group id="cfg-medicao" title="Medição">
+              <div className="grid gap-2 rounded-xl border border-line p-3 text-sm">
+                <div className="font-medium">Perfil de medição</div>
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" aria-pressed={cfg.continuous_wind === 1} onClick={() => set({ continuous_wind: 1, interval_min: 10, gust_window_s: 3 })} className={`rounded-lg border px-3 py-1.5 text-xs ${cfg.continuous_wind === 1 ? 'border-cyan bg-card-hover' : 'border-line hover:bg-card-hover'}`}>Padrão OMM (contínuo)</button>
+                  <button type="button" aria-pressed={cfg.continuous_wind !== 1} onClick={() => set({ continuous_wind: 0 })} className={`rounded-lg border px-3 py-1.5 text-xs ${cfg.continuous_wind !== 1 ? 'border-cyan bg-card-hover' : 'border-line hover:bg-card-hover'}`}>Econômico (amostra)</button>
+                </div>
+                <p className="text-xs text-ink-3">
+                  {cfg.continuous_wind === 1
+                    ? 'Média de 10 min, rajada de 3 s e direção do período inteiro, como pede a OMM. Preenche intervalo 10 min e rajada 3 s.'
+                    : `Vento por amostra de ${cfg.wind_window_s} s, fora do padrão OMM: a média e a rajada mostradas são só desse instante. Gasta menos energia.`}
+                </p>
+              </div>
               <Sliders fields={GROUPS.medicao} cfg={cfg} set={set} />
               <Toggle checked={cfg.continuous_wind === 1} onChange={(v) => set({ continuous_wind: v ? 1 : 0 })} title="Contar o vento o tempo todo">
                 A estação fica em light sleep contando cada pulso e entrega média, rajada e direção do período inteiro, como os equipamentos profissionais. Gasta mais que o modo janela e exige um Hall de baixa corrente, como o DRV5032. Mudar isto reinicia a placa.
@@ -100,6 +115,9 @@ export function ConfigSection({ section, station, source, onChange }: { section:
               <Sliders fields={GROUPS.envio} cfg={cfg} set={set} />
               <Toggle checked={cfg.wifi_tx_save === 1} onChange={(v) => set({ wifi_tx_save: v ? 1 : 0 })} title="Reduzir a potência do Wi-Fi automaticamente">
                 Com o sinal bom, a estação transmite com menos potência e gasta menos a cada envio. Ela decide pelo sinal do último envio: quanto mais forte, menor a potência. Se não conseguir conectar, volta à potência máxima e só tenta reduzir de novo depois de alguns envios.
+              </Toggle>
+              <Toggle checked={cfg.http_plain === 1} onChange={(v) => set({ http_plain: v ? 1 : 0 })} title="Enviar por HTTP assinado, sem TLS">
+                Economiza 0,5 a 1 s de Wi-Fi por envio. O conteúdo (leituras, bateria, sinal) trafega legível na rede, mas ninguém consegue forjar dados nem repetir um envio, porque cada pedido e cada resposta levam uma assinatura que depende da chave. Só funciona com a estação já vinculada (com ID). Se o servidor redirecionar para HTTPS, a placa volta sozinha ao HTTPS. Atualizações do firmware continuam conferidas pelo SHA-256 da resposta assinada.
               </Toggle>
             </Group>
             <Group id="cfg-bateria" title="Bateria e economia">
@@ -233,6 +251,63 @@ export function SaveBar({ draft, source, dirty, onSave, onDiscard }: { draft: St
             <button type="button" onClick={() => setMsg(null)} className="rounded-xl border border-line px-3 py-2 text-sm hover:bg-card-hover">Fechar</button>
           )}
         </div>
+      </div>
+    </div>
+  )
+}
+
+const SITE_NUM: { k: 'h_wind' | 'h_temp' | 'h_rain' | 'z0'; label: string; unit: string; hint: string; step: number }[] = [
+  { k: 'h_wind', label: 'Altura do anemômetro', unit: 'm', hint: 'OMM: 10 m em terreno aberto.', step: 0.5 },
+  { k: 'h_temp', label: 'Altura do sensor de temperatura', unit: 'm', hint: 'OMM: 1,25 a 2 m.', step: 0.25 },
+  { k: 'h_rain', label: 'Altura do pluviômetro', unit: 'm', hint: 'Boca do funil acima do solo.', step: 0.1 },
+  { k: 'z0', label: 'Rugosidade do terreno (z0)', unit: 'm', hint: 'Padrão 0,03 (grama baixa); 0,1 a 0,25 em área com arbustos; 0,5 a 1 em área urbana.', step: 0.01 },
+]
+const SITE_TXT: { k: 'model_wind' | 'model_temp' | 'model_rain' | 'model_pres'; label: string }[] = [
+  { k: 'model_wind', label: 'Modelo do anemômetro e da biruta' }, { k: 'model_temp', label: 'Modelo do sensor de temperatura e umidade' },
+  { k: 'model_rain', label: 'Modelo do pluviômetro' }, { k: 'model_pres', label: 'Modelo do sensor de pressão' },
+]
+const SITE_CAL: { k: 'cal_wind' | 'cal_temp' | 'cal_rain'; label: string }[] = [
+  { k: 'cal_wind', label: 'Calibração do vento' }, { k: 'cal_temp', label: 'Calibração da temperatura' }, { k: 'cal_rain', label: 'Calibração da chuva' },
+]
+const SITE_EMPTY: SiteMeta = { h_wind: null, h_temp: null, h_rain: null, z0: null, exposure: null, model_wind: '', model_temp: '', model_rain: '', model_pres: '', cal_wind: '', cal_temp: '', cal_rain: '' }
+
+function SiteForm({ station, onChange }: { station: Station; onChange: (s: Station) => void }) {
+  const site = station.site ?? SITE_EMPTY
+  const set = (patch: Partial<SiteMeta>) => onChange({ ...station, site: { ...site, ...patch } })
+  const numVal = (v: string) => (v.trim() === '' ? null : Number(v.replace(',', '.')))
+  return (
+    <div className="grid gap-4">
+      <div className="grid gap-3 sm:grid-cols-2">
+        {SITE_NUM.map((f) => (
+          <label key={f.k} className="grid gap-1 text-sm font-medium">{f.label} ({f.unit})
+            <input className={input} type="number" inputMode="decimal" step={f.step} min={0} value={site[f.k] ?? ''} onChange={(e) => set({ [f.k]: numVal(e.target.value) })} />
+            <span className="text-xs font-normal text-ink-3">{f.hint}</span>
+          </label>
+        ))}
+        <label className="grid gap-1 text-sm font-medium">Classe de exposição (1 a 5)
+          <select className={input} value={site.exposure ?? ''} onChange={(e) => set({ exposure: numVal(e.target.value) })}>
+            <option value="">não informada</option>
+            <option value="1">1 · terreno aberto, sem obstáculos</option>
+            <option value="2">2 · poucos obstáculos distantes</option>
+            <option value="3">3 · obstáculos a distância média</option>
+            <option value="4">4 · obstáculos próximos</option>
+            <option value="5">5 · muito abrigado (prédios, árvores)</option>
+          </select>
+        </label>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {SITE_TXT.map((f) => (
+          <label key={f.k} className="grid gap-1 text-sm font-medium">{f.label}
+            <input className={input} maxLength={60} value={site[f.k]} onChange={(e) => set({ [f.k]: e.target.value })} />
+          </label>
+        ))}
+      </div>
+      <div className="grid gap-3 sm:grid-cols-3">
+        {SITE_CAL.map((f) => (
+          <label key={f.k} className="grid gap-1 text-sm font-medium">{f.label}
+            <input className={input} type="date" value={site[f.k]} onChange={(e) => set({ [f.k]: e.target.value })} />
+          </label>
+        ))}
       </div>
     </div>
   )

@@ -97,6 +97,8 @@ Em outro terminal, `cd web && npm run dev` (o Vite encaminha `/api` para o Worke
 | Gravar o ESP32 e primeiro acesso | [docs/firmware.md](docs/firmware.md) |
 | Calibrar vento, direção e chuva | [docs/calibracao.md](docs/calibracao.md) |
 | Entender o consumo e escolher o modo | [docs/energia.md](docs/energia.md) |
+| Entender o que cada medida significa (padrão OMM) | [docs/padroes-de-medicao.md](docs/padroes-de-medicao.md) |
+| Circuitos opcionais (relógio, memória, gateway, proteção) | [docs/circuitos-opcionais.md](docs/circuitos-opcionais.md) |
 | Algo deu errado | [docs/solucao-de-problemas.md](docs/solucao-de-problemas.md) |
 | Falar com a API | [docs/api.md](docs/api.md) |
 | Como as partes se falam | [docs/arquitetura.md](docs/arquitetura.md) |

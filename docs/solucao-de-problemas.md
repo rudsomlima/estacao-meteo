@@ -26,6 +26,7 @@
 | Mudei os pinos e a estação parou de medir | A fiação precisa estar igual ao que o site mostra. Volte aos pinos padrão (botão em o assistente da placa (*Sensores e pinos*)) ou corrija os fios. O servidor e a placa recusam pino repetido, de boot, da USB ou da flash. |
 | Direção sempre igual | O AS5600 não respondeu ou não vê o ímã: o firmware repete a última direção. Confira SDA/SCL (0x36) e o campo *Ímã da biruta* no modo bancada. |
 | Direção espelhada | `DIR_SIGN` precisa ser `-1`. |
+| O site diz "em recuo" ou "dados atrasados chegando" | A internet da estação falhou e a placa está esperando mais entre as tentativas (até 60 min) enquanto guarda as leituras no diário. Quando voltar, ela envia o atraso em blocos. Para recolher na hora, abra o modo calibração (um toque no BOOT) e use **Baixar CSV do diário**. |
 | Direção errada em 90° | Falta o ajuste do norte. Veja [calibracao.md](calibracao.md). |
 | Vento com o ar parado | Pulso falso: sensor perto demais dos ímãs ou entrada solta. Veja [calibracao.md](calibracao.md#2-velocidade-do-vento). |
 | Vento sempre 0 | DRV5032 sem alimentação, fio solto ou sensor longe dos ímãs. |
@@ -49,9 +50,18 @@
 
 1. Meça. Veja [energia.md](energia.md#como-medir-de-verdade).
 2. Placa de desenvolvimento com LED e regulador comum: **centenas de µA em sono**.
-3. AS5600 da biruta, sempre alimentado: **1,5 mA** (veja [energia.md](energia.md)).
+3. AS5600 da biruta, sempre alimentado: **1,5 mA**. Corte com `pin_vane_pwr` (modo contínuo) ou `pin_i2c_pwr` (modo janela); veja [energia.md](energia.md#de-onde-vem-o-consumo).
 4. Divisor de bateria de 10 kΩ.
 5. Cabo USB ligado a um computador: a placa não dorme enquanto ele estiver ali. Tire o cabo (ou use só um carregador).
+
+## Dados incompletos ou suspeitos
+
+| Sintoma | O que verificar |
+|---|---|
+| O dia aparece como "incompleto" em Análises | Faltaram horas válidas (uma hora precisa de 75 % das leituras). Veja se houve queda de internet ou de energia: as leituras guardadas na placa chegam depois e completam o dia sozinhas. |
+| Uma leitura aparece como "suspeita" | Salto grande ou incoerência (rajada menor que o vento médio; mínima acima da média). A leitura é guardada. Se repetir, confira o sensor e o cabo; se a temperatura ou a pressão ficarem idênticas por uma hora, o sensor travou. |
+| O site diz "vento por amostra de N s, fora do padrão OMM" | A estação está no perfil Econômico. Troque para **Padrão OMM (contínuo)** em *Configurações → Medição, envio e energia*, se o hardware tem Hall de baixa corrente. |
+| A rajada nunca passa de uns 14 m/s | É o limite do DRV5032 (veja [padroes-de-medicao.md](padroes-de-medicao.md#limites-conhecidos)). |
 
 ## Firmware
 

@@ -33,11 +33,14 @@
 #include <Wire.h>
 #include <esp_sleep.h>
 
+#include "account.h"
 #include "bench.h"
 #include "blackbox.h"
+#include "clock.h"
 #include "config.h"
 #include "console.h"
 #include "cycle.h"
+#include "datalog.h"
 #include "events.h"
 #include "guard.h"
 #include "led.h"
@@ -58,10 +61,12 @@ void setup() {
   pinMode(PIN_BOOT, INPUT_PULLUP);
   const esp_sleep_wakeup_cause_t cause = esp_sleep_get_wakeup_cause();
   loadAll();
+  acctBoot(cause == ESP_SLEEP_WAKEUP_UNDEFINED);
   guardArm(guardBudgetS());  // vigia da acordada: se algo travar daqui em diante, a placa dorme e tenta de novo (guard.h)
 
   if (cause == ESP_SLEEP_WAKEUP_GPIO) {  // basculada do pluviômetro acordou o deep sleep
     rainWoke();
+    acctRainWake();
     delay(100);    // deixa a báscula assentar
     rainCheck();
     const long remain = (long)(rtcNextDue - time(nullptr));
@@ -101,7 +106,8 @@ void setup() {
       delay(20);
     }
     rtcRainTips = 0;
-    rtcCount = 0;
+    clockInit();  // a deriva do oscilador medida antes (a RTC zera na queda de energia)
+    logInit();   // abre o diário na flash e retoma o seq e o ponto de envio (zera o lote da RTC)
     if (usbPlugged()) {  // sem computador do outro lado do cabo não se espera nada
       usbOpen();
       if (bootBench) { bootBench = false; usbBench(); }  // com o cabo, o toque no BOOT abre a calibração já, sem esperar o primeiro envio

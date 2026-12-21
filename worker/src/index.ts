@@ -22,11 +22,14 @@ import { adminRoute, CARD_KEYS, defaultConfig } from './admin'
 import { audit, type Actor, getActor, getSetting, getUser, newSession, sessionCookie, upsertUser, verifyGoogleToken, type User } from './auth'
 import { cleanConfig, pinProblem } from './config'
 import { notifyLive } from './hub'
-import { backfillHourly, daySummaries, hourAsReading, rebuildTouched, type HourRow } from './hourly'
+import { backfillHourly, daySummaries, daySummaryFromHours, hourAsReading, rebuildTouched, type HourRow } from './hourly'
 import { fromBase64, hmacHex, newKey, randomHex, same, sha256Hex, toBase64 } from './crypto'
-import { checkItems, existingNear, placeReading } from './quality'
+import { parseEnergy } from './energy'
+import { ackBase, diaryHead, fromColumnsV3, nextAck } from './diary'
+import { cleanMeta, parseMeta } from './meta'
+import { checkItems, existingNear, placeReading, qcFlags, type QcPoint } from './quality'
 import {
-  type Config, DEFAULT_CONFIG, type Env, EVENT_KINDS, json, LIMITS, MAX_AGE_S, MAX_BATCH, READING_RANGES, parseConfig } from './shared'
+  type Config, DEFAULT_CONFIG, type Env, EVENT_KINDS, json, LIMITS, MAX_AGE_S, MAX_BATCH, MAX_BATCH_V3, READING_RANGES, READINGS_DAYS, parseConfig } from './shared'
 
 export { Hub } from './hub'
 
@@ -37,8 +40,9 @@ interface StationRow {
   vbat: number | null; rssi: number | null; owner_email: string | null
   cfg_applied_at: number | null; cfg_sent: number | null; cfg_sent_at: number | null; cmd: string | null; cmd_at: number | null; cmd_sent: number | null; cmd_done: number | null
   latest: string | null
+  sync: string | null; log_id: number | null; ack: number | null; meta: string | null // diário da placa e o que já foi confirmado a ela (formato 3)
 }
-const COLS = 'id,name,city,lat,lon,alt,config,created_at,key_hash,nonce,cfg_applied,last_seen,fw_version,vbat,rssi,owner_email,cfg_applied_at,cfg_sent,cfg_sent_at,cmd,cmd_at,cmd_sent,cmd_done,latest'
+const COLS = 'id,name,city,lat,lon,alt,config,created_at,key_hash,nonce,cfg_applied,last_seen,fw_version,vbat,rssi,owner_email,cfg_applied_at,cfg_sent,cfg_sent_at,cmd,cmd_at,cmd_sent,cmd_done,latest,sync,log_id,ack,meta'
 const dec = new TextDecoder()
 
 // ---------------- autenticação ----------------
@@ -109,6 +113,8 @@ const publicStation = (s: StationRow, u: User | null = null) => ({
   cfg_applied_at: s.cfg_applied_at,
   cfg_sent: s.cfg_sent,
   cfg_sent_at: s.cfg_sent_at,
+  sync: s.sync ? JSON.parse(s.sync) : null,
+  site: parseMeta(s.meta),
   can_edit: canManage(u, s.owner_email),
   ...(u?.role === 'admin' ? { owner_email: s.owner_email } : {}),
   // comando pendente (reinício) e se a estação confirmou: só para quem pode mexer na estação
@@ -147,12 +153,15 @@ async function ingest(req: Request, env: Env, ctx: ExecutionContext) {
 
   // Três formatos: em colunas (firmware 0.5+: {"v":2,"t":[idades],"temp":[...],...}), lote de objetos ({ batch: [...] }) ou uma
   // leitura solta. Lote vazio é permitido: a placa está conectada mas sem leitura de sensor; conta como "visto" e troca a configuração
-  const items: unknown[] = Array.isArray(body.t) ? fromColumns(body) : Array.isArray(body.batch) ? body.batch : [body]
-  const heartbeat = (Array.isArray(body.t) || Array.isArray(body.batch)) && items.length === 0
-  if ((items.length < 1 && !heartbeat) || items.length > MAX_BATCH) return json({ error: `o lote precisa ter de 1 a ${MAX_BATCH} leituras` }, 422)
-
   const nowTs = Math.floor(Date.now() / 1000)
   let cfg = parseConfig(st.config)
+  // Formato 3 (firmware 0.8): diário na placa, com número de sequência por leitura e confirmação (docs/api.md)
+  const diary = diaryHead(body)
+  const maxBatch = diary ? MAX_BATCH_V3 : MAX_BATCH
+  const items: unknown[] = diary ? fromColumnsV3(body, nowTs, cfg.interval_min * 60) : Array.isArray(body.t) ? fromColumns(body) : Array.isArray(body.batch) ? body.batch : [body]
+  const heartbeat = (Array.isArray(body.t) || Array.isArray(body.batch)) && items.length === 0
+  if ((items.length < 1 && !heartbeat) || items.length > maxBatch) return json({ error: `o lote precisa ter de 1 a ${maxBatch} leituras` }, 422)
+
   // a estação diz quais sensores tem instalados (placa, sensores e pinos); o servidor obriga isso mesmo que o firmware
   // ainda não saiba (por exemplo, pino do anemômetro boiando e captando ruído como se fosse vento)
   const forcedNull = new Set<string>([
@@ -160,7 +169,7 @@ async function ingest(req: Request, env: Env, ctx: ExecutionContext) {
     ...(cfg.has_vane ? [] : ['dir']),
     ...(cfg.has_rain ? [] : ['rain']),
   ])
-  const ins = env.DB.prepare('INSERT OR REPLACE INTO readings (station_id,ts,temp,hum,pres,wind,gust,dir,rain,vbat,rssi) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+  const ins = env.DB.prepare('INSERT OR REPLACE INTO readings (station_id,ts,temp,hum,pres,wind,gust,dir,rain,vbat,rssi,tmin,tmax,dir_sd,gust_dir,gust_at,rain_rate,n,log_id,seq,qc) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
   const writes: D1PreparedStatement[] = []
   let latest: ({ ts: number } & Record<string, number | null>) | null = null
   const stamps: number[] = []
@@ -169,13 +178,33 @@ async function ingest(req: Request, env: Env, ctx: ExecutionContext) {
   const { kept, qc, stale } = checkItems(items, forcedNull)
   // reenvio de um lote já guardado (a resposta anterior se perdeu): não grava de novo, senão a chuva contaria em dobro
   const known = kept.length ? await existingNear(env, st.id, kept.map((k) => nowTs - k.age)) : []
+  // diário: o que a placa já tinha confirmado (`base`) e os números que o servidor já guarda depois dele. Um `seq` repetido é
+  // reenvio (a resposta se perdeu, ou a placa religou e voltou ao último ponto salvo): não se grava de novo, senão a chuva contaria em dobro.
+  const base = diary ? ackBase(st.log_id, st.ack, diary.log, diary.lo) : 0
+  const have = new Set<number>()
+  if (diary) {
+    const { results } = await env.DB.prepare('SELECT seq FROM readings WHERE station_id = ? AND log_id = ? AND seq > ? ORDER BY seq LIMIT 1000').bind(st.id, diary.log, base).all<{ seq: number }>()
+    for (const r of results) have.add(r.seq)
+  }
   let dups = 0
-  for (const { age, v } of kept) {
-    const place = placeReading(nowTs - age, v, known)
-    if (place.dup) { dups++; continue }
-    const ts = place.ts
+  // leitura anterior (para os saltos): a mais recente guardada antes da primeira deste lote; depois, a anterior do próprio lote
+  const oldest = kept.length ? Math.min(...kept.map((k) => nowTs - k.age)) : 0
+  const lastRow = kept.length ? await env.DB.prepare('SELECT ts,temp,hum,pres FROM readings WHERE station_id = ? AND ts < ? ORDER BY ts DESC LIMIT 1').bind(st.id, oldest).first<{ ts: number; temp: number | null; hum: number | null; pres: number | null }>() : null
+  let prevQ: QcPoint | null = lastRow ? { ts: lastRow.ts, v: { temp: lastRow.temp, hum: lastRow.hum, pres: lastRow.pres } } : null
+  for (const { age, v, seq, x } of kept) {
+    let ts: number
+    if (diary && seq !== null) {
+      if (seq <= base || have.has(seq)) { dups++; continue }
+      ts = nowTs - age
+      while (known.some((k) => k.ts === ts)) ts++ // dois ciclos no mesmo segundo (hora estimada): o segundo livre seguinte
+    } else {
+      const place = placeReading(nowTs - age, v, known)
+      if (place.dup) { dups++; continue }
+      ts = place.ts
+    }
     known.push({ ts, ...v })
-    writes.push(ins.bind(st.id, ts, v.temp, v.hum, v.pres, v.wind, v.gust, v.dir, v.rain, v.vbat, v.rssi))
+    writes.push(ins.bind(st.id, ts, v.temp, v.hum, v.pres, v.wind, v.gust, v.dir, v.rain, v.vbat, v.rssi, x.tmin ?? null, x.tmax ?? null, x.dsd ?? null, x.gdir ?? null, x.gat ?? null, x.rr ?? null, x.n ?? null, diary && seq !== null ? diary.log : null, diary ? seq : null, qcFlags({ ts, v, x }, prevQ)))
+    prevQ = { ts, v }
     stamps.push(ts)
     if (!latest || ts >= latest.ts) latest = { ts, temp: v.temp, hum: v.hum, pres: v.pres, wind: v.wind, gust: v.gust, dir: v.dir, rain: v.rain, vbat: v.vbat, rssi: v.rssi }
   }
@@ -239,6 +268,22 @@ async function ingest(req: Request, env: Env, ctx: ExecutionContext) {
     if (st.cmd_sent && confirmedAt >= st.cmd_sent - 5) writes.push(env.DB.prepare('UPDATE stations SET cmd_done = ? WHERE id = ?').bind(nowTs, st.id))
     else { cmdOut = st.cmd; writes.push(env.DB.prepare('UPDATE stations SET cmd_sent = ? WHERE id = ?').bind(nowTs, st.id)) }
   }
+  // confirmação ao diário da placa: o maior seq contínuo, contando as leituras que o servidor viu e descartou (hora absurda, fora da retenção)
+  let ack: number | null = null
+  if (diary) {
+    const seen = new Set<number>(have)
+    for (const it of items) { const q = (it as { seq?: unknown }).seq; if (typeof q === 'number') seen.add(q) }
+    ack = nextAck(base, seen)
+    if (st.log_id !== diary.log || st.ack !== ack) writes.push(env.DB.prepare('UPDATE stations SET log_id = ?, ack = ? WHERE id = ?').bind(diary.log, ack, st.id))
+  }
+  const en = parseEnergy(body.en)
+  if (en) writes.push(env.DB.prepare('INSERT OR REPLACE INTO energy_log (station_id,ts,span_s,awake_ms,wifi_ms,light_ms,pulse_wakes,rain_wakes,sends,fails) VALUES (?,?,?,?,?,?,?,?,?,?)').bind(st.id, nowTs, en.span_s, en.awake_ms, en.wifi_ms, en.light_ms, en.pulse_wakes, en.rain_wakes, en.sends, en.fails))
+  // estado do atraso: quantas leituras deste envio já eram antigas (a internet voltou) e quantos envios a placa pulou pelo recuo
+  const lateLimit = nowTs - Math.max(2, cfg.send_every + 1) * cfg.interval_min * 60
+  const late = diary ? kept.filter((k) => nowTs - k.age < lateLimit).length : 0
+  const bk = typeof body.bk === 'number' && Number.isFinite(body.bk) ? Math.max(0, Math.min(65000, Math.round(body.bk))) : 0
+  const sync = { at: nowTs, late, bk }
+  writes.push(env.DB.prepare('UPDATE stations SET sync = ? WHERE id = ?').bind(JSON.stringify(sync), st.id))
   // a leitura mais recente fica na própria estação: a lista de estações não precisa varrer as leituras
   if (latest) writes.push(env.DB.prepare("UPDATE stations SET latest = ? WHERE id = ? AND (latest IS NULL OR json_extract(latest, '$.ts') <= ?)").bind(JSON.stringify(latest), st.id, latest.ts))
   count('rows', items.length); count('d1w', writes.length + 4) // gravações estimadas: as de cima + o resumo por hora
@@ -253,6 +298,7 @@ async function ingest(req: Request, env: Env, ctx: ExecutionContext) {
     last_seen: nowTs, vbat: stV ?? st.vbat, rssi: stR ?? st.rssi, fw_version: fw ?? st.fw_version,
     cfg_applied: appliedNow, cfg_applied_at: appliedNow !== st.cfg_applied ? nowTs : st.cfg_applied_at,
     cfg_sent: sendCfg ? cfg.version : st.cfg_sent, cfg_sent_at: sendCfg ? (st.cfg_sent === cfg.version ? st.cfg_sent_at : nowTs) : st.cfg_sent_at,
+    sync,
     latest: latest && (!prevLatest || latest.ts >= prevLatest.ts) ? latest : prevLatest,
     day: stamps.length ? ((await daySummaries(env, st.id)).get(st.id) ?? null) : undefined,
   }
@@ -263,8 +309,10 @@ async function ingest(req: Request, env: Env, ctx: ExecutionContext) {
 
   return signedJson(auth, {
     ts: nowTs,
-    fmt: 2, // aceita o envio em colunas (o firmware 0.5+ passa a usá-lo depois de ver isto)
+    fmt: 3, // a placa (0.8+) só envia no formato 3; os antigos continuam aceitos aqui
+    now: Math.floor(Date.now() / 1000), // hora do servidor no instante da resposta: a placa acerta o relógio por ela (assinada)
     stored: stamps.length,
+    ...(diary && ack !== null ? { log: diary.log, ack } : {}),
     ...(dups ? { duplicates: dups } : {}),
     config: sendCfg ? cfg : null,
     // só oferece atualização quando a versão publicada é DIFERENTE da instalada (não "mais nova")
@@ -275,7 +323,7 @@ async function ingest(req: Request, env: Env, ctx: ExecutionContext) {
 }
 
 /** Quanto tempo cada coisa fica guardada. As horas resumidas duram o dobro das leituras: o histórico longo continua. */
-export const RETENTION = { readingsDays: 400, hourlyDays: 800, eventsDays: 120, auditDays: 400 }
+export const RETENTION = { readingsDays: READINGS_DAYS, hourlyDays: 800, eventsDays: 120, auditDays: 400, energyDays: 60 }
 
 async function prune(env: Env) {
   const now = Math.floor(Date.now() / 1000)
@@ -283,6 +331,7 @@ async function prune(env: Env) {
     env.DB.prepare('DELETE FROM readings WHERE ts < ?').bind(now - RETENTION.readingsDays * 86400),
     env.DB.prepare('DELETE FROM readings_hourly WHERE hour < ?').bind(Math.floor((now - RETENTION.hourlyDays * 86400) / 3600)),
     env.DB.prepare('DELETE FROM events WHERE ts < ?').bind(now - RETENTION.eventsDays * 86400),
+    env.DB.prepare('DELETE FROM energy_log WHERE ts < ?').bind(now - RETENTION.energyDays * 86400),
     env.DB.prepare('DELETE FROM audit WHERE ts < ?').bind(now - RETENTION.auditDays * 86400),
     env.DB.prepare('DELETE FROM claims WHERE expires_at < ?').bind(now),
   ])
@@ -303,9 +352,16 @@ async function firmwareDownload(req: Request, env: Env) {
   let o = 0
   for (const p of parts) { out.set(p, o); o += p.length }
   if (out.length !== meta.size) return json({ error: 'firmware incompleto no servidor' }, 500)
-  return new Response(out, {
-    headers: { 'content-type': 'application/octet-stream', 'content-length': String(out.length), 'x-sha256': meta.sha256, 'x-version': meta.version, 'cache-control': 'no-store' },
-  })
+  const headers = { 'content-type': 'application/octet-stream', 'x-sha256': meta.sha256, 'x-version': meta.version, 'cache-control': 'no-store', 'accept-ranges': 'bytes' }
+  // retomada do download (Range: bytes=a-b): a placa continua de onde parou depois de uma queda da conexão
+  const range = req.headers.get('range')?.match(/^bytes=(\d+)-(\d*)$/)
+  if (range) {
+    const a = Number(range[1])
+    const b = range[2] ? Math.min(Number(range[2]), out.length - 1) : out.length - 1
+    if (a >= out.length || a > b) return new Response(null, { status: 416, headers: { 'content-range': `bytes */${out.length}` } })
+    return new Response(out.subarray(a, b + 1), { status: 206, headers: { ...headers, 'content-length': String(b - a + 1), 'content-range': `bytes ${a}-${b}/${out.length}` } })
+  }
+  return new Response(out, { headers: { ...headers, 'content-length': String(out.length) } })
 }
 
 // ---------------- leitura pública ----------------
@@ -350,7 +406,7 @@ async function readings(url: URL, env: Env, id: string) {
   if (Number.isFinite(from) && Number.isFinite(to) && from > 0 && to > from) {
     const end = Math.min(to, Math.floor(from) + 48 * 3600)
     const { results } = await env.DB
-      .prepare('SELECT ts,temp,hum,pres,wind,gust,dir,rain,vbat,rssi FROM readings WHERE station_id = ? AND ts >= ? AND ts < ? ORDER BY ts ASC LIMIT 50000')
+      .prepare('SELECT ts,temp,hum,pres,wind,gust,dir,rain,vbat,rssi,tmin,tmax,dir_sd,gust_dir,gust_at,rain_rate,n,qc FROM readings WHERE station_id = ? AND ts >= ? AND ts < ? ORDER BY ts ASC LIMIT 50000')
       .bind(id, Math.floor(from), Math.floor(end)).all()
     return json(results)
   }
@@ -372,23 +428,21 @@ async function daily(url: URL, env: Env, id: string) {
   const days = Math.min(730, Math.max(1, Number(url.searchParams.get('days')) || 90))
   const tz = Math.min(840, Math.max(-720, Math.round(Number(url.searchParams.get('tz')) || 0)))
   const since = Math.floor(Date.now() / 1000) - days * 86400
-  const { results } = await env.DB
-    .prepare(
-      `SELECT date(hour * 3600 + ? * 60, 'unixepoch') AS day, MIN(temp_min) tmin, MAX(temp_max) tmax,
-              ROUND(SUM(temp_avg * n) / SUM(CASE WHEN temp_avg IS NULL THEN 0 ELSE n END), 2) tavg, ROUND(SUM(rain), 2) rain,
-              MAX(gust_max) gust, ROUND(SUM(wind_avg * n) / SUM(CASE WHEN wind_avg IS NULL THEN 0 ELSE n END), 2) wind,
-              MIN(pres_min) pmin, MAX(pres_max) pmax, SUM(n) n
-       FROM readings_hourly WHERE station_id = ? AND hour >= ? GROUP BY day ORDER BY day`,
-    )
-    .bind(tz, id, Math.floor(since / 3600))
-    .all()
-  return json(results)
+  const { results } = await env.DB.prepare('SELECT * FROM readings_hourly WHERE station_id = ? AND hour >= ? ORDER BY hour').bind(id, Math.floor(since / 3600)).all<HourRow>()
+  return json(daySummaryFromHours(results, tz))
 }
 
 async function events(url: URL, env: Env, id: string) {
   const limit = Math.min(200, Math.max(1, Number(url.searchParams.get('limit')) || 50))
   const { results } = await env.DB.prepare('SELECT ts, kind, data FROM events WHERE station_id = ? ORDER BY ts DESC LIMIT ?').bind(id, limit).all<{ ts: number; kind: string; data: string }>()
   return json(results.map((r) => ({ ts: r.ts, kind: r.kind, ...(JSON.parse(r.data) as object) })))
+}
+
+/** Energia da placa: o que ela somou de tempo em cada estado, por envio, para o site calcular os mAh/dia reais. */
+async function energyLog(url: URL, env: Env, id: string) {
+  const days = Math.min(30, Math.max(1, Number(url.searchParams.get('days')) || 7))
+  const { results } = await env.DB.prepare('SELECT ts, span_s, awake_ms, wifi_ms, light_ms, pulse_wakes, rain_wakes, sends, fails FROM energy_log WHERE station_id = ? AND ts >= ? ORDER BY ts').bind(id, Math.floor(Date.now() / 1000) - days * 86400).all()
+  return json(results)
 }
 
 async function firmwareInfo(env: Env, id: string) {
@@ -425,7 +479,7 @@ async function createStation(env: Env, actor: Actor, raw: Uint8Array) {
 }
 
 /** Campos que só o administrador muda (no assistente da placa, com o cabo): o que está montado e em que pino. */
-export const BOARD_KEYS = ['env_sensor', 'has_wind', 'has_vane', 'has_rain', 'pin_sda', 'pin_scl', 'pin_wind', 'pin_rain', 'pin_vbat', 'pin_i2c_pwr'] as const
+export const BOARD_KEYS = ['env_sensor', 'has_wind', 'has_vane', 'has_rain', 'pin_sda', 'pin_scl', 'pin_wind', 'pin_rain', 'pin_vbat', 'pin_i2c_pwr', 'pin_vane_pwr'] as const
 
 async function updateStation(env: Env, id: string, raw: Uint8Array, isAdmin: boolean) {
   const body = parseJson(raw)
@@ -439,8 +493,9 @@ async function updateStation(env: Env, id: string, raw: Uint8Array, isAdmin: boo
   const cfg = { ...cleanConfig(input, old), version: old.version + 1 }
   const bad = pinProblem(cfg)
   if (bad) return json({ error: bad }, 422)
-  await env.DB.prepare('UPDATE stations SET name=?, city=?, lat=?, lon=?, alt=?, config=? WHERE id=?').bind(m.name, m.city, m.lat, m.lon, m.alt, JSON.stringify(cfg), id).run()
-  return json({ id, ...m, config: cfg, cfg_applied: cur.cfg_applied })
+  const site = body.site === undefined ? parseMeta(cur.meta) : cleanMeta(body.site)
+  await env.DB.prepare('UPDATE stations SET name=?, city=?, lat=?, lon=?, alt=?, config=?, meta=? WHERE id=?').bind(m.name, m.city, m.lat, m.lon, m.alt, JSON.stringify(cfg), JSON.stringify(site), id).run()
+  return json({ id, ...m, config: cfg, site, cfg_applied: cur.cfg_applied })
 }
 
 async function rotateKey(env: Env, id: string) {
@@ -499,6 +554,7 @@ async function deleteStation(env: Env, id: string) {
     env.DB.prepare('DELETE FROM readings WHERE station_id = ?').bind(id),
     env.DB.prepare('DELETE FROM readings_hourly WHERE station_id = ?').bind(id),
     env.DB.prepare('DELETE FROM events WHERE station_id = ?').bind(id),
+    env.DB.prepare('DELETE FROM energy_log WHERE station_id = ?').bind(id),
     env.DB.prepare('DELETE FROM alert_state WHERE station_id = ?').bind(id),
     env.DB.prepare('DELETE FROM firmware_chunks WHERE station_id = ?').bind(id),
     env.DB.prepare('DELETE FROM firmware WHERE station_id = ?').bind(id),
@@ -594,7 +650,7 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
   if (m === 'GET') {
     if (p === '/api/layout') return getLayout(env)
     if (p === '/api/stations') return listStations(env, await getUser(req, env))
-    const g = p.match(/^\/api\/stations\/([a-z0-9-]+)(?:\/(readings|daily|events|firmware))?$/)
+    const g = p.match(/^\/api\/stations\/([a-z0-9-]+)(?:\/(readings|daily|events|firmware|energy))?$/)
     if (g) {
       const [, id, sub] = g
       if (!sub) return getStation(env, id, await getUser(req, env))
@@ -602,6 +658,7 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
       if (sub === 'daily') return daily(url, env, id)
       if (sub === 'events') return events(url, env, id)
       if (sub === 'firmware') return firmwareInfo(env, id)
+      if (sub === 'energy') return energyLog(url, env, id)
     }
   }
 

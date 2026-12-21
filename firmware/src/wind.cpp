@@ -8,11 +8,15 @@
 #include "log.h"
 #include "sensors.h"
 #include "settings.h"
+#include "account.h"
+#include "uptime.h"
 #include "usblink.h"
+#include "windmath.h"
 
 RTC_DATA_ATTR volatile uint32_t rtcRainTips = 0;
 RTC_DATA_ATTR volatile bool rtcRainLow = false;  // último nível visto no pino da chuva
 RTC_DATA_ATTR float rtcLastDir = 0;
+RTC_DATA_ATTR static RainMin rtcRainMin = {0, 0, 0};  // basculadas por minuto, para a intensidade máxima do período
 
 static uint16_t bucket[MAX_WIND_SECONDS];  // pulsos por segundo, para achar a rajada
 
@@ -21,36 +25,22 @@ static bool windLow = false;
 static int64_t lastWindUs = 0;
 
 // ---- tempo entre pulsos: com 1 pulso por volta, contar pulsos por segundo dá degraus de 1,4 m/s na rajada.
-// Medindo o período, a brisa e a rajada saem contínuas.
-constexpr int RING = 256;                       // mais pulsos que cabem numa rajada de 10 s com o rotor no limite
-static int64_t ring[RING];
-static uint16_t ringHead = 0, ringCount = 0;
-static int64_t firstPulseUs = 0, lastPulseUs = 0, periodUs = 0, gustSpanUs = 3000000;
-static float gustHz = 0;
+// Medindo o período, a brisa e a rajada saem contínuas. As contas ficam em windmath.h (com testes no computador).
+static int64_t firstPulseUs = 0, lastPulseUs = 0, periodUs = 0;
+static GustTracker gust;
+static DirRing dirRing;        // amostras válidas de direção, para a direção da rajada
+static double gustDirDeg = -1; // direção (graus, bruta) quando a rajada máxima foi atualizada; < 0 = sem amostra
+static bool gustDirSet = false;
+static double lastDirUx = 0, lastDirUy = 0;
 
 static void pulseAt(int64_t t) {
   if (lastPulseUs) periodUs = t - lastPulseUs;
   if (!firstPulseUs) firstPulseUs = t;
   lastPulseUs = t;
-  ring[ringHead] = t;
-  ringHead = (ringHead + 1) % RING;
-  if (ringCount < RING) ringCount++;
-  // rajada: o maior número de voltas por segundo entre este pulso e o mais antigo dentro da janela da rajada
-  // A janela termina neste pulso e tem exatamente `gustSpanUs`: conta as voltas inteiras dentro dela e completa o começo
-  // com a fração do intervalo anterior (sem isso, a rajada sairia maior quando o vento acelera dentro da janela).
-  int k = 0;
-  int64_t oldest = t, before = 0;
-  for (uint16_t i = 1; i < ringCount; i++) {
-    const int64_t ti = ring[(ringHead + RING - 1 - i) % RING];
-    if (t - ti > gustSpanUs) { before = ti; break; }
-    oldest = ti; k = i;
-  }
-  if (k < 1) return;
-  if (before) {
-    const float frac = min(1.0f, (float)(gustSpanUs - (t - oldest)) / (float)(oldest - before));
-    gustHz = max(gustHz, (k + frac) * 1e6f / (float)gustSpanUs);
-  } else if (t - oldest >= gustSpanUs / 2) {  // começo da medição: ainda não há uma janela inteira
-    gustHz = max(gustHz, k * 1e6f / (float)(t - oldest));
+  if (gust.add(t)) {
+    double d;
+    gustDirSet = dirRing.meanDeg(t, gust.spanUs, d);
+    gustDirDeg = gustDirSet ? d : -1;
   }
 }
 
@@ -75,7 +65,7 @@ static void IRAM_ATTR rainEdge(bool low) {
   if (low == rtcRainLow) return;
   rtcRainLow = low;
   const int64_t now = esp_timer_get_time();
-  if ((low || cfg.rainBoth) && now - lastRainUs > RAIN_DEBOUNCE_US) { rtcRainTips = rtcRainTips + 1; lastRainUs = now; }
+  if ((low || cfg.rainBoth) && now - lastRainUs > RAIN_DEBOUNCE_US) { rtcRainTips = rtcRainTips + 1; lastRainUs = now; rainMinTip(rtcRainMin, uptimeS() / 60); }
 }
 
 // lê o registrador direto: digitalRead fica na flash e não serve dentro da interrupção
@@ -97,6 +87,13 @@ uint32_t takeRainTips() {
   return t;
 }
 
+float takeRainRate() {
+  noInterrupts();
+  const uint16_t m = rainMinTake(rtcRainMin, uptimeS() / 60);
+  interrupts();
+  return rainRateMmH(m, cfg.mmPerTip);
+}
+
 /** Vê o nível dos pinos (Hall ativo em nível baixo) e conta os pulsos, com filtro anti-repique. */
 static inline void pollPins(int64_t nowUs) {
   const bool w = digitalRead(PIN_WIND) == LOW;
@@ -105,29 +102,38 @@ static inline void pollPins(int64_t nowUs) {
   rainCheck();
 }
 
-WindResult windMeasure(uint16_t seconds) {
+/** Direção final (de onde vem): sinal e ajuste do norte da configuração. `rawDeg` é o ângulo bruto do ímã. */
+static float vaneDeg(double rawDeg) { return fmodf(DIR_SIGN * (float)rawDeg - cfg.dirOffset + 720.0f, 360.0f); }
+
+WindResult windMeasure(uint16_t seconds, EnvAcc *env) {
   seconds = constrain(seconds, 2, MAX_WIND_SECONDS);
   const uint8_t gustW = constrain(cfg.gustWindowS, 1, (int)min<uint16_t>(seconds, 10));
   // em janelas curtas amostra a biruta 4 vezes por segundo; em janelas longas, 1 vez
   const int64_t dirPeriod = seconds <= 30 ? 250000 : 1000000;
+  // temperatura e umidade: uma leitura por minuto, no meio de cada minuto (só com o acumulador, no modo contínuo)
+  const bool envOn = env && seconds >= 30;
+  const int64_t envPeriod = 60000000;
 
   rainDetach();
-  const bool vaneOk = vaneStart();
+  // com o VCC da biruta num pino, ela fica desligada e cada leitura (vaneSample) a liga só pelo tempo da partida
+  const bool vaneOk = PIN_VANE_PWR != PIN_NONE ? true : vaneStart();
+  if (envOn) envQuickReset();
   windLow = digitalRead(PIN_WIND) == LOW;  // um pulso em andamento não conta
   rainCheck();
   if (logOn) Console.flush();
 
-  ringHead = ringCount = 0;
   firstPulseUs = lastPulseUs = periodUs = 0;
-  gustHz = 0;
-  gustSpanUs = (int64_t)gustW * 1000000;
-  double sx = 0, sy = 0, sw = 0, su = 0, sv = 0;  // soma ponderada pelo vento (sx, sy, sw) e sem peso (su, sv)
-  uint32_t nd = 0;
+  gust.reset((int64_t)gustW * 1000000);
+  dirRing.reset();
+  gustDirSet = false;
+  gustDirDeg = -1;
+  VecAcc dirAcc;   // só as amostras válidas: com anemômetro, as de velocidade instantânea >= CALM_MS
+  uint16_t dirTry = 0, dirRead = 0;
   uint16_t sec = 0;
   const uint32_t startCount = windCount;
   uint32_t lastCount = windCount;
   const int64_t t0 = esp_timer_get_time();
-  int64_t nextSec = t0 + 1000000, nextDir = t0 + dirPeriod;
+  int64_t nextSec = t0 + 1000000, nextDir = t0 + dirPeriod, nextEnv = t0 + envPeriod / 2;
 
   // Cabo no computador: uma vez visto, só se considera removido depois de 1,5 s SEM sinal da USB com a placa ACORDADA. O light
   // sleep corta o clock da USB e a placa deixaria de "ver" o cabo por conta própria (ficava presa em light sleep, sem porta).
@@ -145,13 +151,23 @@ WindResult windMeasure(uint16_t seconds) {
     const int64_t now = esp_timer_get_time();
     pollPins(now);
     if (now >= nextDir) {
+      dirTry++;
       double ux, uy;
-      if (vaneOk && vaneVector(ux, uy)) {
-        // cada leitura pesa o vento daquele instante: um momento de calmaria não puxa a direção do período
-        const double wgt = cfg.hasWind ? instantHz(now) : 1.0;
-        sx += wgt * ux; sy += wgt * uy; sw += wgt; su += ux; sv += uy; nd++;
+      if (vaneOk && vaneSample(ux, uy)) {
+        dirRead++;
+        // amostra de calmaria não entra: com o vento parado a biruta aponta para qualquer lado
+        if (!cfg.hasWind || speedOf(instantHz(now)) >= CALM_MS) {
+          dirAcc.add(ux, uy);
+          dirRing.add(now, ux, uy);
+        }
       }
       nextDir += dirPeriod;
+      continue;
+    }
+    if (envOn && now >= nextEnv) {
+      const Env e = readEnvQuick();
+      if (e.ok) env->add(e.t, e.h, e.p);
+      nextEnv += envPeriod;
       continue;
     }
     if (now >= nextSec) {
@@ -167,26 +183,40 @@ WindResult windMeasure(uint16_t seconds) {
     gpio_wakeup_enable((gpio_num_t)PIN_WIND, windLow ? GPIO_INTR_HIGH_LEVEL : GPIO_INTR_LOW_LEVEL);
     gpio_wakeup_enable((gpio_num_t)PIN_RAIN, rtcRainLow ? GPIO_INTR_HIGH_LEVEL : GPIO_INTR_LOW_LEVEL);
     esp_sleep_enable_gpio_wakeup();
-    const int64_t until = min(nextSec, nextDir) - now;
+    int64_t next = min(nextSec, nextDir);
+    if (envOn) next = min(next, nextEnv);
+    const int64_t until = next - now;
     if (until < 500) continue;
     esp_sleep_enable_timer_wakeup((uint64_t)until);
+    const uint32_t l0 = (uint32_t)(esp_rtc_get_time_us() / 1000ULL);
     esp_light_sleep_start();
+    acctLight((uint32_t)(esp_rtc_get_time_us() / 1000ULL) - l0);
+    if (esp_sleep_get_wakeup_cause() == ESP_SLEEP_WAKEUP_GPIO) acctPulseWake((digitalRead(PIN_RAIN) == LOW) != rtcRainLow);
   }
   gpio_wakeup_disable((gpio_num_t)PIN_WIND);
   gpio_wakeup_disable((gpio_num_t)PIN_RAIN);
+  vanePower(false);
   rainAttach();
 
   WindResult w{};
   w.seconds = seconds;
   w.pulses = windCount - startCount;
+  w.dirTry = dirTry;
+  w.dirRead = dirRead;
+  w.envWant = envOn ? (uint16_t)((seconds - 30) / 60 + 1) : 0;
+  w.gustAt = NAN;
+  w.gustDir = NAN;
+  w.dirSd = NAN;
   // média: pelo período entre o primeiro e o último pulso, se eles cobrem ao menos meia janela; senão, pulsos / tempo
   const float avgHz = (w.pulses >= 2 && lastPulseUs - firstPulseUs >= (int64_t)seconds * 500000)
                         ? (w.pulses - 1) * 1e6f / (float)(lastPulseUs - firstPulseUs)
                         : (float)w.pulses / seconds;
   w.avg = speedOf(avgHz);
   // rajada: pelo tempo entre pulsos; sem pulsos suficientes, pela contagem por segundo
-  float best = gustHz;
-  if (best <= 0) {
+  float best = gust.hz;
+  if (best > 0) {
+    w.gustAt = (float)(gust.atUs - t0) / 1e6f;
+  } else {
     for (uint16_t i = 0; i + gustW <= seconds; i++) {
       uint32_t sum = 0;
       for (uint8_t j = 0; j < gustW; j++) sum += bucket[i + j];
@@ -195,14 +225,16 @@ WindResult windMeasure(uint16_t seconds) {
   }
   w.gust = max(w.avg, speedOf(best));
 
-  const bool calm = cfg.hasWind && (w.avg < CALM_MS || sw <= 0);
-  w.dirSteady = nd ? (float)(sqrt(su * su + sv * sv) / nd) : 0;
-  if (nd >= 2 && !calm) {
-    if (!cfg.hasWind) { sx = su; sy = sv; }
-    const float raw = atan2f((float)sy, (float)sx) * 180.0f / PI;
-    w.dir = fmodf(DIR_SIGN * raw - cfg.dirOffset + 720.0f, 360.0f);
+  const bool calm = cfg.hasWind && w.avg < CALM_MS;
+  w.dirSteady = dirAcc.steady();
+  double raw;
+  if (dirAcc.n >= 2 && !calm && dirAcc.meanDeg(raw)) {
+    w.dir = vaneDeg(raw);
     rtcLastDir = w.dir;
     w.dirOk = true;
+    float sd;
+    if (dirAcc.sdDeg(sd)) w.dirSd = sd;
+    if (gustDirSet && gust.hz > 0) w.gustDir = vaneDeg(gustDirDeg);
   } else {
     w.dir = rtcLastDir;  // sem leitura da biruta ou vento calmo: não informa direção (o log repete a última)
     w.dirOk = false;

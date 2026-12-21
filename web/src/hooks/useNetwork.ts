@@ -63,7 +63,7 @@ export function useNetwork() {
   }, [refresh])
 
   const save = useCallback(async (s: Station, token: string): Promise<SaveResult> => {
-    const edit: StationEdit = { name: s.name, city: s.city, lat: s.lat, lon: s.lon, alt: s.alt, config: s.config }
+    const edit: StationEdit = { name: s.name, city: s.city, lat: s.lat, lon: s.lon, alt: s.alt, config: s.config, ...(s.site ? { site: s.site } : {}) }
     if (sourceRef.current === 'demo') {
       store.set('meteo.demo.' + s.id, JSON.stringify(edit))
       const next = { ...s, config: { ...s.config, version: s.config.version + 1 } }

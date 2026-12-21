@@ -105,6 +105,52 @@ static bool readMs(uint8_t n, uint8_t addr, Env &e) {
   return true;
 }
 
+static void applyCal(Env &e) {
+  e.t += cfg.tempOffset;
+  if (!isnan(e.h)) e.h = constrain(e.h + cfg.humOffset, 0.0f, 100.0f);
+  if (!isnan(e.p)) e.p += cfg.presOffset;
+}
+
+// ---- leitura de 1 min (modo contínuo): inicia o sensor uma vez por período e depois só dispara a medição
+static bool qTried = false, qBme = false;
+static uint8_t qMs = 0;
+
+void envQuickReset() { qTried = false; qBme = false; qMs = 0; }
+
+Env readEnvQuick() {
+  Env e{false, NAN, NAN, NAN};
+  const uint8_t k = cfg.envSensor;
+  if (k < 1 || k > 3) return e;
+  if (!qTried) {
+    qTried = true;
+    if (k == 1 || k == 3) {
+      qBme = bme.begin(0x76, &Wire) || (k == 1 && bme.begin(0x77, &Wire));
+      if (qBme) bme.setSampling(Adafruit_BME280::MODE_FORCED, Adafruit_BME280::SAMPLING_X1, Adafruit_BME280::SAMPLING_X1,
+                                Adafruit_BME280::SAMPLING_X1, Adafruit_BME280::FILTER_OFF);
+    }
+    if (k == 2) qMs = msInit(0x77) ? 0x77 : (msInit(0x76) ? 0x76 : 0);
+    if (k == 3) qMs = msInit(0x77) ? 0x77 : 0;
+  }
+  if (k != 2 && qBme) {
+    if (!bme.takeForcedMeasurement()) return e;
+    e.t = bme.readTemperature();
+    e.h = constrain(bme.readHumidity(), 0.0f, 100.0f);
+    e.p = bme.readPressure() / 100.0f;
+    e.ok = true;
+  }
+  if (k >= 2 && qMs) {
+    float t, p;
+    if (msOnce(qMs, t, p)) {
+      if (k == 2) { e.t = t; e.p = p; e.h = NAN; e.ok = true; }
+      else if (e.ok) e.p = p;   // BME280 (T e UR) com a pressão do MS5611
+    } else if (k == 2) {
+      return e;
+    }
+  }
+  if (e.ok) applyCal(e);
+  return e;
+}
+
 Env readEnv(uint8_t samples) {
   Env e{false, NAN, NAN, NAN};
   const uint8_t n = constrain(samples, 1, 32);
@@ -119,11 +165,7 @@ Env readEnv(uint8_t samples) {
     }
     default: break;  // 0: sem sensor, só o sinal de vida
   }
-  if (e.ok) {  // calibração contra uma referência (Configurações > Calibração)
-    e.t += cfg.tempOffset;
-    if (!isnan(e.h)) e.h = constrain(e.h + cfg.humOffset, 0.0f, 100.0f);
-    if (!isnan(e.p)) e.p += cfg.presOffset;
-  }
+  if (e.ok) applyCal(e);   // calibração contra uma referência (Configurações > Calibração)
   return e;
 }
 
@@ -154,7 +196,40 @@ static bool vaneRead(uint8_t reg, uint8_t *out, uint8_t n) {
 
 // CONF (byte baixo, 0x08), bits PM: 3 = LPM3 (~1,5 mA em vez de ~6,5 mA; atualiza o angulo a cada 100 ms).
 // A biruta e lida no maximo 4 vezes por segundo, entao o chip fica sempre em LPM3. Ele continua alimentado no deep sleep.
+/** Liga ou desliga o VCC do AS5600 pelo pino `pin_vane_pwr`. Sem o pino (255) não faz nada: o chip fica no 3V3. */
+void vanePower(bool on) {
+  if (PIN_VANE_PWR == PIN_NONE) return;
+  const gpio_num_t p = (gpio_num_t)PIN_VANE_PWR;
+  gpio_hold_dis(p);   // solta a retenção do deep sleep, senão o pino não muda
+  pinMode(PIN_VANE_PWR, OUTPUT);
+  digitalWrite(PIN_VANE_PWR, on ? HIGH : LOW);
+}
+
+/** Antes do deep sleep: desliga a biruta e prende o pino em nível baixo (o chip não pode ficar flutuando a ~1,5 mA). */
+void vanePowerHold() {
+  if (PIN_VANE_PWR == PIN_NONE) return;
+  vanePower(false);
+  gpio_hold_en((gpio_num_t)PIN_VANE_PWR);
+  gpio_deep_sleep_hold_en();
+}
+
+bool vaneSample(double &ux, double &uy) {
+  if (PIN_VANE_PWR == PIN_NONE) return vaneVector(ux, uy);
+  vanePower(true);
+  delay(VANE_START_MS);
+  bool ok = vaneVector(ux, uy);
+  if (!ok) { delay(5); ok = vaneVector(ux, uy); }   // a primeira leitura depois de ligar pode vir antes do ângulo ficar válido
+  vanePower(false);
+  return ok;
+}
+
 bool vaneStart() {
+  if (PIN_VANE_PWR != PIN_NONE) {   // bancada: liga e deixa ligada até o próximo vanePower(false)
+    vanePower(true);
+    delay(VANE_START_MS);
+    uint8_t st;
+    return vaneRead(0x0B, &st, 1);
+  }
   for (int i = 0; i < 5; i++) {  // logo depois de ligado o chip pode ainda não responder
     if (vaneWrite(0x08, 0x03)) { delay(2); return true; }
     delay(4);

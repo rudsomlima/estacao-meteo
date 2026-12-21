@@ -10,6 +10,8 @@ constexpr uint8_t DEF_PIN_SCL = SCH_DEF_pin_scl;
 constexpr uint8_t DEF_PIN_WIND = SCH_DEF_pin_wind;   // Hall DRV5032FA do anemômetro (saída push-pull, sem pull-up)
 constexpr uint8_t DEF_PIN_RAIN = SCH_DEF_pin_rain;   // Hall DRV5032FA do pluviômetro, acorda do deep sleep
 constexpr uint8_t DEF_PIN_VBAT = SCH_DEF_pin_vbat;   // ADC1, divisor de 2 resistores iguais e 100 nF para o GND
+constexpr uint8_t DEF_PIN_VANE_PWR = SCH_DEF_pin_vane_pwr;  // 255 = não usado. VCC só do AS5600: o firmware o liga na hora de ler a direção e desliga em seguida
+constexpr uint32_t VANE_START_MS = 10;   // do VCC do AS5600 ao ângulo válido (folha de dados: ~10 ms; MEDIR na bancada, ver pendencias-de-teste.md)
 constexpr uint8_t DEF_PIN_I2C_PWR = SCH_DEF_pin_i2c_pwr;  // 255 = não usado (VCC no 3V3). VCC dos módulos I²C: alto acordada, baixo no deep sleep (o AS5600 não tem repouso)
 constexpr int PIN_BOOT = 9;   // botão BOOT, nos 6 s depois de ligar: toque = modo calibração, segurar = portal Wi-Fi
 constexpr uint32_t BOOT_WINDOW_MS = 6000;       // janela depois de ligar em que o BOOT é lido (NÃO segurá-lo ao ligar: modo de gravação)
@@ -46,9 +48,10 @@ constexpr uint32_t PORTAL_TIMEOUT_S = 180;
 // ---------------- versão ----------------
 // Mude a cada firmware que publicar pelo site: a estação só atualiza quando a versão publicada é DIFERENTE desta.
 #ifndef FW_VERSION
-#define FW_VERSION "0.7.0"
+#define FW_VERSION "0.8.0"
 #endif
 
 // ---------------- limites ----------------
-constexpr uint8_t MAX_BATCH = 12;               // leituras guardadas na memória RTC esperando envio
+constexpr uint8_t MAX_BATCH = 32;               // leituras na memória RTC ainda não gravadas no diário da flash (datalog.h)
+constexpr uint8_t SEND_BLOCK = 48;              // leituras por envio (o servidor aceita até 100)
 constexpr uint16_t MAX_WIND_SECONDS = 3600;     // maior janela de vento em uma medição

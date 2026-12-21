@@ -11,7 +11,7 @@ export default function TechCard({ station, readings }: { station: Station; read
   const c = station.config
   const est = cycle(c)
   const pct = batteryPct(now.vbat, c.battery_chem)
-  const mode = c.continuous_wind === 1 ? 'vento contínuo' : 'vento por janela'
+  const mode = c.continuous_wind === 1 ? 'vento contínuo' : `vento por amostra de ${c.wind_window_s} s, fora do padrão OMM`
 
   return (
     <section id="tecnica" className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
@@ -30,6 +30,7 @@ export default function TechCard({ station, readings }: { station: Station; read
           <div><dt className="flex items-center gap-1.5 text-xs text-ink-3"><BatteryCharging className="h-3.5 w-3.5" aria-hidden /> Bateria</dt><dd>{pct}% · {CHEMS[c.battery_chem].label}</dd></div>
           <div><dt className="text-xs text-ink-3">Autonomia estimada</dt><dd>~{Math.round(est.days)} dias</dd></div>
           <div><dt className="text-xs text-ink-3">Ciclo</dt><dd>a cada {c.interval_min} min · {mode}</dd></div>
+          {now.qc && <div><dt className="text-xs text-ink-3">Qualidade</dt><dd className="text-warn">última leitura com medida suspeita ({(() => { try { return Object.keys(JSON.parse(now.qc) as object).join(', ') } catch { return '?' } })()})</dd></div>}
           <div><dt className="flex items-center gap-1.5 text-xs text-ink-3"><Wifi className="h-3.5 w-3.5" aria-hidden /> Envio</dt><dd>a cada {c.send_every} leitura{c.send_every > 1 ? 's' : ''} · {now.rssi} dBm</dd></div>
         </dl>
       </Reveal>

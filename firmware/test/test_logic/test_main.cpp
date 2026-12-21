@@ -5,13 +5,19 @@
 void setUp() {}
 void tearDown() {}
 
-static void pinos_padrao_valem() { TEST_ASSERT_TRUE(pinsValid(SCH_DEF_pin_sda, SCH_DEF_pin_scl, SCH_DEF_pin_wind, SCH_DEF_pin_rain, SCH_DEF_pin_vbat, SCH_DEF_pin_i2c_pwr)); }
-static void pino_repetido_e_recusado() { TEST_ASSERT_FALSE(pinsValid(6, 7, 4, 4, 0, PIN_NONE)); }
-static void pino_de_boot_e_recusado() { TEST_ASSERT_FALSE(pinsValid(6, 7, 9, 3, 0, PIN_NONE)); }
-static void chuva_precisa_acordar() { TEST_ASSERT_FALSE(pinsValid(6, 7, 4, 10, 0, PIN_NONE)); }
-static void bateria_precisa_ser_adc1() { TEST_ASSERT_FALSE(pinsValid(6, 7, 4, 3, 5, PIN_NONE)); }
-static void opcionais_sem_uso() { TEST_ASSERT_TRUE(pinsValid(6, 7, 4, 3, PIN_NONE, PIN_NONE)); }
-static void sda_nao_pode_ficar_sem_uso() { TEST_ASSERT_FALSE(pinsValid(PIN_NONE, 7, 4, 3, 0, PIN_NONE)); }
+static void pinos_padrao_valem() { TEST_ASSERT_TRUE(pinsValid(SCH_DEF_pin_sda, SCH_DEF_pin_scl, SCH_DEF_pin_wind, SCH_DEF_pin_rain, SCH_DEF_pin_vbat, SCH_DEF_pin_i2c_pwr, SCH_DEF_pin_vane_pwr)); }
+static void pino_repetido_e_recusado() { TEST_ASSERT_FALSE(pinsValid(6, 7, 4, 4, 0, PIN_NONE, PIN_NONE)); }
+static void pino_de_boot_e_recusado() { TEST_ASSERT_FALSE(pinsValid(6, 7, 9, 3, 0, PIN_NONE, PIN_NONE)); }
+static void chuva_precisa_acordar() { TEST_ASSERT_FALSE(pinsValid(6, 7, 4, 10, 0, PIN_NONE, PIN_NONE)); }
+static void bateria_precisa_ser_adc1() { TEST_ASSERT_FALSE(pinsValid(6, 7, 4, 3, 5, PIN_NONE, PIN_NONE)); }
+static void opcionais_sem_uso() { TEST_ASSERT_TRUE(pinsValid(6, 7, 4, 3, PIN_NONE, PIN_NONE, PIN_NONE)); }
+static void pino_da_biruta() {
+  TEST_ASSERT_TRUE(pinsValid(6, 7, 4, 3, 0, PIN_NONE, 5));       // GPIO5 livre
+  TEST_ASSERT_FALSE(pinsValid(6, 7, 4, 3, 0, PIN_NONE, 4));      // repete o anemômetro
+  TEST_ASSERT_FALSE(pinsValid(6, 7, 4, 3, 0, 1, 1));             // repete a alimentação I²C
+  TEST_ASSERT_FALSE(pinsValid(6, 7, 4, 3, 0, PIN_NONE, 9));      // pino de boot
+}
+static void sda_nao_pode_ficar_sem_uso() { TEST_ASSERT_FALSE(pinsValid(PIN_NONE, 7, 4, 3, 0, PIN_NONE, PIN_NONE)); }
 
 static void bateria_histerese() {
   uint8_t lvl = 0; bool chg = false;
@@ -54,6 +60,25 @@ static void vento() {
   TEST_ASSERT_FLOAT_WITHIN(1e-5, 1.4f, windSpeed(2, 1.4f, 0, 2));
 }
 
+static void orcamento_de_blocos() {
+  TEST_ASSERT_EQUAL_UINT8(10, blockBudget(0, false, -60));   // normal, sinal bom
+  TEST_ASSERT_EQUAL_UINT8(10, blockBudget(1, true, -70));    // economia mas carregando
+  TEST_ASSERT_EQUAL_UINT8(1, blockBudget(1, false, -60));    // economia
+  TEST_ASSERT_EQUAL_UINT8(1, blockBudget(0, false, -80));    // sinal fraco
+  TEST_ASSERT_EQUAL_UINT8(1, blockBudget(2, true, -50));     // crítico
+}
+
+static void recuo_progressivo() {
+  TEST_ASSERT_EQUAL_UINT8(0, backoffSkips(0, 600));
+  TEST_ASSERT_EQUAL_UINT8(1, backoffSkips(1, 600));
+  TEST_ASSERT_EQUAL_UINT8(2, backoffSkips(2, 600));
+  TEST_ASSERT_EQUAL_UINT8(4, backoffSkips(3, 600));
+  TEST_ASSERT_EQUAL_UINT8(5, backoffSkips(4, 600));          // limitado: 6 ciclos de 10 min = 60 min
+  TEST_ASSERT_EQUAL_UINT8(5, backoffSkips(200, 600));
+  TEST_ASSERT_EQUAL_UINT8(0, backoffSkips(5, 3600));         // intervalo de 1 h: sem recuo
+  TEST_ASSERT_EQUAL_UINT8(59, backoffSkips(200, 60));        // intervalo de 1 min: até 60 min
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(pinos_padrao_valem);
@@ -62,11 +87,14 @@ int main() {
   RUN_TEST(chuva_precisa_acordar);
   RUN_TEST(bateria_precisa_ser_adc1);
   RUN_TEST(opcionais_sem_uso);
+  RUN_TEST(pino_da_biruta);
   RUN_TEST(sda_nao_pode_ficar_sem_uso);
   RUN_TEST(bateria_histerese);
   RUN_TEST(sem_bateria_nao_e_critico);
   RUN_TEST(carregando_com_folga);
   RUN_TEST(intervalos);
   RUN_TEST(vento);
+  RUN_TEST(orcamento_de_blocos);
+  RUN_TEST(recuo_progressivo);
   return UNITY_END();
 }

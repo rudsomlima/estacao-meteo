@@ -1,6 +1,7 @@
 import { syncServerTime } from './clock'
 import { getSessionUser } from './session'
-import type { DailyRow, FirmwareInfo, Reading, Station, StationConfig, StationEvent } from '../types'
+import type { EnergyRow } from './energy'
+import type { DailyRow, FirmwareInfo, Reading, SiteMeta, Station, StationConfig, StationEvent } from '../types'
 
 export class ApiError extends Error {
   status: number
@@ -82,6 +83,7 @@ export const fetchReadingsRange = (id: string, from: number, to: number) => requ
 export const fetchReadingsRaw = (id: string, hours: number) => request<Reading[]>(`/api/stations/${id}/readings?hours=${hours}&res=raw`).then((l) => l.map(fixNulls))
 export const fetchDaily = (id: string, days: number, tz: number) => request<DailyRow[]>(`/api/stations/${id}/daily?days=${days}&tz=${tz}`)
 export const fetchEvents = (id: string, limit = 50) => request<StationEvent[]>(`/api/stations/${id}/events?limit=${limit}`)
+export const fetchEnergy = (id: string, days = 1) => request<EnergyRow[]>(`/api/stations/${id}/energy?days=${days}`)
 export const fetchFirmware = (id: string) => request<FirmwareInfo>(`/api/stations/${id}/firmware`)
 export const fetchLayout = () => request<{ order: string[]; scene?: string }>('/api/layout')
 
@@ -89,10 +91,11 @@ export const fetchLayout = () => request<{ order: string[]; scene?: string }>('/
 export interface StationEdit {
   name: string; city: string; lat: number; lon: number; alt: number
   config: Partial<StationConfig>
+  site?: SiteMeta
 }
 
 export const updateStation = (id: string, edit: StationEdit, token: string) =>
-  adminRequest<Pick<Station, 'id' | 'name' | 'city' | 'lat' | 'lon' | 'alt' | 'config' | 'cfg_applied'>>('PUT', `/api/stations/${id}`, token, edit)
+  adminRequest<Pick<Station, 'id' | 'name' | 'city' | 'lat' | 'lon' | 'alt' | 'config' | 'site' | 'cfg_applied'>>('PUT', `/api/stations/${id}`, token, edit)
 
 export const deleteStation = (id: string, token: string) => adminRequest<{ ok: boolean }>('DELETE', `/api/stations/${id}`, token)
 

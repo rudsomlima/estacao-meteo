@@ -3,7 +3,8 @@ import { useMemo, type CSSProperties } from 'react'
 import { batteryPct, CHEMS } from '../lib/battery'
 import { dayOffsetMinutes } from '../lib/daily'
 import { usePrefs } from '../lib/prefs'
-import { beaufort, compass16, dayStats, dewPoint, feelsLike, pressureTendency, seaLevelPressure, trend } from '../lib/derive'
+import { beaufort, compass16, dayStats, dewPoint, feelsLike, pressureTendency, trend } from '../lib/derive'
+import { apparentTemp, mslp, valueAgo } from '../lib/omm'
 import { currentCondition } from '../lib/outlook'
 import { useScene } from '../lib/scene'
 import { useFmt } from '../lib/units'
@@ -38,11 +39,11 @@ export default function Hero({ readings, station }: { readings: Reading[]; stati
   const hasRain = (config.has_rain ?? 1) === 1 && Number.isFinite(now.rain)
   const bf = beaufort(now.wind)
   const dew = dewPoint(now.temp, now.hum)
-  const feels = feelsLike(now.temp, now.hum, now.wind)
+  const feels = apparentTemp(now.temp, now.hum, now.wind, feelsLike(now.temp, now.hum, now.wind))
   const pct = batteryPct(now.vbat, config.battery_chem)
   const dPres = useMemo(() => trend(readings, (r) => r.pres, 3), [readings])
   const tend = pressureTendency(dPres)
-  const slp = seaLevelPressure(now.pres, station.alt, now.temp)
+  const slp = useMemo(() => mslp(now.pres, station.alt, now.temp, valueAgo(readings, (r) => r.temp, 12)), [now, readings, station.alt])
   const outlook = useMemo(() => currentCondition(now, readings, day, config), [now, readings, day, config])
 
   return (

@@ -98,3 +98,72 @@ Testado no computador: testes de unidade da API (28), do site (19) e do firmware
 - [ ] Controle de qualidade: um sensor desconectado no meio de uma leitura não para os envios; o evento `qc` aparece no diagnóstico.
 - [ ] Cabeçalhos de `web/public/_headers` no site publicado (login com Google, mapa, assistente da placa e localização continuam funcionando).
 - [ ] Estação nova criada depois da 0.7.0 vem com 0,64 mm por basculada, as duas viradas ligadas e `k_wind` 1,4.
+
+## Diário na flash e formato 3: firmware 0.8.0 (2026-12-20)
+
+Testado no computador: o núcleo do diário (`pio test -e native`, 12 casos: registro, CRC, anel que dá a volta, queda no meio de um registro e de um cabeçalho, partição com lixo), a compilação do firmware, os testes da API (47) e o smoke da API (186 checagens, banco novo; só falha a checagem do evento `tls`, que já falhava antes desta mudança). **Nada testado na placa.**
+
+- [ ] Gravação na partição `spiffs` pela `esp_partition_*`: o diário abre, grava 32 leituras, e o `diag` mostra `log_seq` e `log_ack` andando (o que o simulador não prova: apagar setor e gravar na flash de verdade).
+- [ ] Reiniciar a placa no meio (tirar da tomada com 10 leituras só na RTC, e depois com o lote já gravado): ao religar, `diag` mostra o `log_seq` certo e o servidor não duplica nem perde nada além do que estava só na RTC.
+- [ ] Internet cortada por horas: as leituras acumulam, e ao voltar a placa esvazia o atraso em blocos (`POST 200 (48 leituras...)` no log) e o `ack` chega ao `log_seq`.
+- [ ] Tirar a energia e religar depois de enviar: a placa retoma do último `ack` salvo na NVS e o servidor responde com `duplicates`.
+- [ ] Apagar a flash inteira: o `log_id` muda, o servidor recomeça a contagem, e nada trava.
+- [ ] Tempo de abrir o diário (varredura dos 352 cabeçalhos) e de um envio de 48 leituras: conferir o efeito na acordada e no vigia (`guardBudgetS`).
+- [ ] Hora das leituras feitas antes do primeiro NTP: ligar sem Wi-Fi, esperar 3 leituras, ligar o Wi-Fi e conferir no site que os horários batem com os de verdade (conversão pelo uptime).
+- [ ] Flash do aplicativo em 90,5 % (era 88,7 %): conferir a margem antes de acrescentar mais recursos (candidato: subir para o core 3.x).
+- [ ] Atualizar uma placa 0.7.0 para a 0.8.0 pelo ar: o lote da RTC se perde no reinício (a 0.7.0 não grava o diário), e a 0.8.0 começa o diário do zero.
+
+## Medidas do padrão OMM e relógio: firmware 0.8.0 (2026-12-20, sessão 2)
+
+Testado no computador: as contas (`pio test -e native`, `test_windmath`, 20 casos: rajada constante, isolada e com aceleração, Yamartino, média atravessando o norte, direção da rajada, chuva por minuto, acumulador do ambiente, completude, deriva, sono corrigido, alinhamento à fronteira) e a compilação. Na placa de bancada (ESP32-C3 sem sensores, na USB): o firmware 0.8.0 inicia, `checks.py` passa (8 de 8), mede, envia e o `diag` mostra o diário. **Sensores, vento, chuva e relógio reais não foram testados.**
+
+- [ ] Vento com anemômetro e biruta: direção média, `dsd` (deve ser pequeno com vento firme de uma direção) e `gdir`/`gat` da rajada (conferir que a direção da rajada bate com a da biruta naquele instante). Girar a biruta devagar numa calmaria e conferir que a direção não é informada.
+- [ ] Biruta lida a 1 Hz nas medições longas (modo contínuo, 10 min): a direção da rajada sai de ~3 leituras. Se ficar ruidosa, pesar subir para 4 Hz (custo: o AS5600 já fica ligado o tempo todo nesse modo).
+- [ ] Temperatura e umidade a cada minuto (modo contínuo): `tmin`/`tmax` aparecem no site/CSV; medir o consumo extra (a estimativa é < 5 µA de média) e conferir que a leitura forçada não esquenta o BME280. Testar também o MS5611 sozinho e o BME280 + MS5611.
+- [ ] Chuva: derramar água em 1 min e conferir `rr` = basculadas × `mm_per_tip` × 60; conferir que chuva durante o deep sleep (modo janela) também entra (o contador de minutos usa o uptime da RTC dentro da interrupção).
+- [ ] Relógio pelo servidor: com o servidor local ou o publicado depois de aplicar a migração, ver `relogio acertado pelo servidor` no log e que um relógio errado de propósito (desligar o NTP) volta a UTC no primeiro envio.
+- [ ] Deriva: deixar 24 h; o log mostra `deriva do relogio: N ppm`; conferir que o ciclo acorda dentro de 1-2 s da fronteira (:00, :10) depois de algumas horas. O servidor só dá a hora em segundos inteiros: a estimativa precisa de pelo menos 1 h entre dois acertos.
+- [ ] Modo contínuo alinhado: o primeiro período depois de ligar sai mais curto (até a próxima fronteira) e o `n` não o marca como incompleto; conferir no site que isso não vira estranheza no gráfico.
+- [ ] Modo janela alinhado: o despertar cai na fronteira; com a chuva acordando o chip no meio, o ciclo não deve se deslocar (`rtcNextDue`).
+- [ ] Placa de bancada com 0 pulsos (sem anemômetro): a direção da biruta continua sendo informada (sem filtro de calmaria quando não há anemômetro).
+
+## Internet ruim: firmware 0.8.0 (2026-12-20, sessão 3)
+
+Testado no computador: orçamento de blocos e recuo (`test_logic`), API (Range `206`, `bk`/`sync` no smoke) e o site. Na placa de bancada só se viu o envio normal. **O CSV, o recuo e a retomada do OTA não foram exercitados na placa.**
+
+- [ ] Cortar a internet do roteador (Wi-Fi no ar, sem saída): o log mostra `recuo: envio adiado`, o intervalo entre tentativas cresce (1, 2, 4... ciclos) até ~60 min, e o diário acumula; ao voltar, o primeiro envio tem 1 leitura (a mais nova) e depois vêm os blocos de 48 até o `ack` alcançar o `log_seq`.
+- [ ] Desligar o roteador (sem Wi-Fi): a falha termina em poucos segundos (`wifi: ... NO_AP`), sem a segunda varredura nem a tentativa de potência baixa. Medir o tempo e o consumo de uma falha antes e depois.
+- [ ] Sinal fraco (RSSI abaixo de −75): conferir que só o primeiro bloco é enviado por conexão e que o atraso diminui devagar, sem travar. Com a bateria em economia, idem.
+- [ ] A rajada urgente fura o recuo (no máximo 1 vez por hora) e um pedido do site pela USB também.
+- [ ] OTA com a conexão caindo no meio (desligar o roteador a 50 % do download): o log mostra `retomando` e o arquivo termina com o SHA-256 certo. O servidor publicado precisa estar atualizado (o `Range` é novo).
+- [ ] OTA recusada: com RSSI fraco, bateria em economia ou menos de 3 envios bons, o log diz `OTA adiada`. Atenção: depois de ligar a placa, a primeira atualização só ocorre depois de 3 envios bons.
+- [ ] CSV: abrir o modo calibração (um toque no BOOT), baixar `/diario.csv` no celular com milhares de leituras e conferir tamanho, a hora em UTC e a continuidade do `seq`; `?desde=<seq>` e uma partição vazia.
+- [ ] Site: "em recuo" aparece só enquanto `bk` > 0 e some no primeiro envio bom; o alerta de offline não dispara em recuo.
+- [ ] **Servidor antigo.** Uma placa 0.8 ligada a um servidor sem a migração 0007 e o código novo não recebe `ack`: o atraso nunca esvazia e cada ciclo reenvia as mesmas leituras. Publique o servidor antes de usar a placa em campo.
+
+## Consumo: firmware 0.8.0 (2026-12-20, sessão 4)
+
+Testado no computador: `pinsValid` com o pino novo, o modelo de energia, a validação e a soma de `en` na API, o smoke (`en` guardado e lido) e a compilação. **Nada disto foi exercitado com um AS5600 real nem com medidor de corrente.**
+
+- [ ] Biruta com `pin_vane_pwr`: ligar o VCC do AS5600 num GPIO livre e conferir que a direção bate com a da biruta parada em 4 posições (compare com o modo sempre ligado).
+- [ ] **Tempo de partida** do AS5600 (`VANE_START_MS` = 10 ms): reduzir até a leitura falhar e ficar 2 ms acima. Conferir no log que a segunda tentativa quase nunca é necessária.
+- [ ] **Corrente de fuga** com a biruta desligada (SDA e SCL com os pull-ups dos outros módulos): multímetro de µA em série com o 3V3; deve sobrar < 10 µA. Se vazar mais, ver `docs/hardware.md`.
+- [ ] Consumo do modo contínuo: antes (~1,9 mA) e depois (~0,45 mA esperado) com PPK2 ou INA219; comparar com o número do site em *Diagnóstico*.
+- [ ] Os tempos de `en`: conferir com o PPK2 que a soma de acordada + light sleep + deep sleep fecha o período, e que o Wi-Fi medido (`w`) bate com o do medidor. Ajustar as correntes de `HW` em `energy.ts` com as medidas.
+- [ ] Anemômetro com a biruta sendo ligada e desligada: o `delay` de 10 ms por leitura (1 por segundo no contínuo; 4 nas medições curtas) não deve perder pulsos do anemômetro. Girar o rotor a ~10 m/s e comparar a contagem com e sem `pin_vane_pwr`.
+- [ ] O pino da biruta fica em nível baixo no deep sleep (modo janela): conferir com o multímetro.
+
+## Padrão OMM no servidor e no site (2026-12-20, sessão 5)
+
+Testado no computador: marcação de qualidade, resumo por hora e por dia, ficha do local, funções de `omm.ts`, CSV e o smoke.
+
+- [ ] Aplicar a migração `0007` ampliada no D1 remoto e conferir que o resumo por hora se refaz (o cron `backfillHourly` reescreve as horas antigas sem as colunas novas só quando elas são recalculadas: peça uma reconstrução se quiser as horas antigas com `expected`).
+- [ ] Com a estação em modo contínuo, conferir em Análises que o dia completo mostra 24/24 horas válidas e que um dia com falha de internet aparece como "incompleto".
+- [ ] Comparar a pressão ao nível do mar e o ponto de orvalho da tela com os de uma estação do INMET próxima.
+- [ ] Preencher a ficha do local e baixar o CSV: conferir hora UTC e as colunas.
+
+## HTTP assinado opcional: `http_plain` (2026-12-20)
+
+- [ ] Ligar a opção numa estação vinculada e conferir no log da placa `POST 200` por `http://` e a economia de tempo de Wi-Fi (campo `en` do diagnóstico).
+- [ ] Com um domínio próprio que force HTTPS: a placa deve registrar "volto ao HTTPS" no primeiro envio e seguir enviando.
+- [ ] Atualização do firmware com a opção ligada: o download por `http://` tem de passar na conferência do SHA-256.

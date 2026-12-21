@@ -164,6 +164,10 @@ r = await admin('POST', '/api/stations', { body: { id, name: 'Teste', lat: -23, 
 check('cria estação e devolve a chave uma vez', r.status === 201 && typeof r.json.key === 'string' && r.json.config.continuous_wind === 1 && r.json.config.send_every === 12 && r.json.config.bench_min === 30 && r.json.config.charge_above_v === 4.1, r.text)
 r = await admin('PUT', `/api/stations/${id}`, { body: { name: 'Teste 2', config: { interval_min: 15, urgent_gust_kmh: 60, wifi_tx_save: 1 } } })
 check('atualiza e sobe a versão da configuração', r.status === 200 && r.json.config.version === 2 && r.json.config.urgent_gust_kmh === 60 && r.json.config.wifi_tx_save === 1, r.text)
+r = await admin('PUT', `/api/stations/${id}`, { body: { name: 'Teste 2', site: { h_wind: 10, z0: 0.03, exposure: 2, model_wind: 'Windicator', cal_wind: '2026-12-01', h_temp: 999 } } })
+check('a ficha do local é guardada e valores fora da faixa viram vazios', r.status === 200 && r.json.site.h_wind === 10 && r.json.site.exposure === 2 && r.json.site.h_temp === null && r.json.site.cal_wind === '2026-12-01', r.text)
+r = await admin('GET', `/api/stations/${id}`)
+check('a ficha volta na leitura da estação', r.json.site && r.json.site.model_wind === 'Windicator', r.text.slice(0, 300))
 
 // ================= OTA: a publicacao antiga (por estacao) foi removida; o firmware vai por releases/fw_assign (testado adiante)
 r = await admin('POST', `/api/stations/serra/firmware?version=9.9.9`, { raw: randomBytes(150_000) })
@@ -389,6 +393,8 @@ r2 = await call('POST', '/api/ingest', { body: { ...reading, fw: '0.3.0', cfg: 0
 check('a estação recebe a oferta da versão atribuída', r2.status === 200 && r2.json?.ota?.version === '9.9.9', r2.text)
 r2 = await call('GET', '/api/ota/firmware.bin', { headers: { 'x-device-key': keyBeto } })
 check('baixa o binário da versão atribuída', r2.status === 200 && r2.buf.length === 150_000 && r2.headers.get('x-sha256') === sha(bin), String(r2.buf.length))
+r2 = await call('GET', '/api/ota/firmware.bin', { headers: { 'x-device-key': keyBeto, range: 'bytes=100000-' } })
+check('retoma o download com Range (206)', r2.status === 206 && r2.buf.length === 50_000 && r2.headers.get('content-range') === 'bytes 100000-149999/150000' && r2.buf.equals(bin.subarray(100000)), String(r2.status))
 r2 = await call('GET', '/api/admin/rollout', as(adm))
 check('acompanhamento: ainda aguardando', r2.json?.summary?.aguardando === 2 && r2.json.summary.ok === 0, r2.text.slice(0, 300))
 await call('POST', '/api/ingest', { body: { ...reading, fw: '9.9.9', cfg: 0 }, headers: { 'x-device-key': keyBeto } })
@@ -517,12 +523,19 @@ jwks.close()
 fake.close()
 // ================= formato em colunas (firmware 0.5+), direção vazia e o evento "tls"
 {
-  const cols = { v: 2, cfg: 0, fw: '0.5.0', vbat: 3.91, rssi: -58, t: [120, 60, 0], temp: [21.4, 21.6, 21.9], hum: [null, null, null], pres: [1001.2, 1001.3, 1001.1],
+  const cols = { v: 2, cfg: 0, bk: 2, en: { s: 600, a: 12000, w: 3000, l: 580000, p: 4000, r: 3, o: 2, f: 0 }, fw: '0.5.0', vbat: 3.91, rssi: -58, t: [120, 60, 0], temp: [21.4, 21.6, 21.9], hum: [null, null, null], pres: [1001.2, 1001.3, 1001.1],
     wind: [1.2, 2.5, 0], gust: [2.1, 3.9, 0.4], dir: [null, null, null], rain: [0, 0.2, 0], vb: [3.9, 3.91, 3.91],
     events: [{ kind: 'tls', age: 30, stage: 'sem_validacao', code: -1 }] }
   const t0 = Math.floor(Date.now() / 1000) - 200
   r = await call('POST', '/api/ingest', { body: cols, headers: dev })
-  check('aceita o envio em colunas e avisa que aceita (fmt: 2)', r.status === 200 && r.json.stored === 3 && r.json.fmt === 2, r.text)
+  check('aceita o envio em colunas e avisa o maior formato que entende (fmt: 3)', r.status === 200 && r.json.stored === 3 && r.json.fmt === 3, r.text)
+  check('a resposta traz a hora do servidor (now) para a placa acertar o relógio', Math.abs(r.json.now - Date.now() / 1000) < 10, r.text)
+  const stn = await call('GET', '/api/stations/serra')
+  check('o recuo informado pela placa (bk) aparece na estação', stn.json.sync && stn.json.sync.bk === 2, stn.text.slice(0, 300))
+  const dly = await call('GET', '/api/stations/serra/daily?days=2&tz=0')
+  check('o resumo diário traz os campos do padrão OMM (horas válidas, completo)', Array.isArray(dly.json) && dly.json.length >= 1 && 'hours_ok' in dly.json[0] && typeof dly.json[0].complete === 'boolean' && 'tavg' in dly.json[0], dly.text.slice(0, 300))
+  const enr = await call('GET', '/api/stations/serra/energy?days=1')
+  check('a contabilidade de energia (en) é guardada', Array.isArray(enr.json) && enr.json.length >= 1 && enr.json.at(-1).light_ms === 580000, enr.text.slice(0, 200))
   const got = await call('GET', `/api/stations/serra/readings?since=${t0}`)
   const three = got.json.filter((x) => x.temp === 21.4 || x.temp === 21.6 || x.temp === 21.9)
   check('as 3 leituras em colunas foram gravadas com os horários pelas idades', three.length === 3 && three[0].ts < three[2].ts, got.text.slice(0, 200))
@@ -537,6 +550,57 @@ fake.close()
   check('o ajuste "sinal de vida a cada N" (idle_every) é aceito e chega à estação', r.status === 200 && r.json.config.idle_every === 4, r.text)
 }
 
+// ================= formato 3 (firmware 0.8): diário na placa, seq, ts absoluto e confirmação (ack)
+{
+  const now = Math.floor(Date.now() / 1000)
+  const LOG = 777000 + Math.floor(Math.random() * 1000) // um diário novo a cada rodada do teste
+  const mk = (seqs, extra = {}) => ({
+    v: 3, cfg: 0, fw: '0.8.0', vbat: 3.9, rssi: -61, log: LOG, lo: 1, // lo: o mais antigo que a placa ainda guarda
+    seq: seqs, ts: seqs.map((q) => now - (100 - q) * 30), t: seqs.map(() => 0),
+    temp: seqs.map((q) => 30 + q / 10), hum: seqs.map(() => 55), pres: seqs.map(() => 900.5), wind: seqs.map(() => 4.4), gust: seqs.map(() => 6.1), dir: seqs.map(() => 120),
+    rain: seqs.map(() => 0.28), vb: seqs.map(() => 3.9),
+    tmin: seqs.map((q) => 29 + q / 10), tmax: seqs.map((q) => 31 + q / 10), dsd: seqs.map(() => 11), gdir: seqs.map(() => 130), gat: seqs.map(() => 200), rr: seqs.map(() => 3.4), n: seqs.map(() => 100),
+    ...extra,
+  })
+  r = await call('POST', '/api/ingest', { body: mk([1, 2, 3]), headers: dev })
+  check('formato 3: grava as 3 leituras e confirma até o seq 3', r.status === 200 && r.json.stored === 3 && r.json.log === LOG && r.json.ack === 3, r.text)
+  r = await call('POST', '/api/ingest', { body: mk([1, 2, 3]), headers: dev })
+  check('formato 3: reenviar os mesmos seq não grava de novo (a chuva não conta em dobro)', r.status === 200 && r.json.stored === 0 && r.json.duplicates === 3 && r.json.ack === 3, r.text)
+  r = await call('POST', '/api/ingest', { body: mk([2, 3, 4, 5]), headers: dev })
+  check('formato 3: lote que se sobrepõe grava só os novos', r.json.stored === 2 && r.json.duplicates === 2 && r.json.ack === 5, r.text)
+  r = await call('POST', '/api/ingest', { body: mk([9]), headers: dev })
+  check('formato 3: a leitura mais nova antes do atraso grava, mas o ack não pula o buraco', r.json.stored === 1 && r.json.ack === 5, r.text)
+  r = await call('POST', '/api/ingest', { body: mk([6, 7, 8]), headers: dev })
+  check('formato 3: o atraso chega e o ack alcança a mais nova', r.json.stored === 3 && r.json.ack === 9, r.text)
+  const got = await call('GET', `/api/stations/serra/readings?since=${now - 4000}`)
+  const mine = got.json.filter((x) => x.temp >= 30.1 && x.temp <= 30.9 && x.pres === 900.5)
+  check('formato 3: as 9 leituras estão uma vez só, com o horário UTC enviado', mine.length === 9 && Math.abs(mine[0].ts - (now - 99 * 30)) <= 1, `${mine.length} ${JSON.stringify(mine[0])}`)
+  r = await call('POST', '/api/ingest', { body: mk([11, 12], { ts: [0, 0], t: [90, 30] }), headers: dev })
+  check('formato 3: placa sem hora manda a idade (t) e a leitura é carimbada por ela', r.json.stored === 2 && r.json.ack === 9, r.text) // o 10 ficou para trás: ack espera
+  r = await call('POST', '/api/ingest', { body: mk([10], { ts: [now - 120] }), headers: dev })
+  check('formato 3: o 10 chega e o ack corre até o 12', r.json.stored === 1 && r.json.ack === 12, r.text)
+  r = await call('POST', '/api/ingest', { body: mk([13], { ts: [now + 7200] }), headers: dev })
+  check('formato 3: hora no futuro (relógio errado) é descartada, mas o seq conta para o ack', r.status === 200 && r.json.stored === 0 && r.json.ack === 13, r.text)
+  r = await call('POST', '/api/ingest', { body: mk([14], { ts: [now - 40 * 86400] }), headers: dev })
+  check('formato 3: hora UTC de 40 dias atrás vale (o diário guarda meses)', r.json.stored === 1 && r.json.ack === 14, r.text)
+  r = await call('POST', '/api/ingest', { body: mk([15, 16], { ts: [0, 0], t: [null, null] }), headers: dev })
+  check('formato 3: sem hora nem idade (energização anterior): estima e grava', r.status === 200 && r.json.stored === 2 && r.json.ack === 16, r.text)
+  r = await call('POST', '/api/ingest', { body: mk([40, 41], { lo: 30 }), headers: dev })
+  check('formato 3: a placa só guarda do 30 em diante (lo): o ack pula o que ela não tem mais', r.json.stored === 2 && r.json.ack === 29, r.text)
+  r = await call('POST', '/api/ingest', { body: { ...mk([]), seq: [], ts: [], t: [], temp: [], vb: [], lo: 1 }, headers: dev })
+  check('formato 3: sinal de vida sem leituras responde com o ack', r.status === 200 && r.json.log === LOG && typeof r.json.ack === 'number', r.text)
+  r = await call('POST', '/api/ingest', { body: mk([1, 2, 3], { log: LOG + 1, lo: 1 }), headers: dev })
+  check('formato 3: diário novo (flash apagada) recomeça a contagem', r.json.stored === 3 && r.json.ack === 3 && r.json.log === LOG + 1, r.text)
+  r = await call('POST', '/api/ingest', { body: mk(Array.from({ length: 101 }, (_, i) => i + 200)), headers: dev })
+  check('formato 3: aceita até 100 leituras por envio e recusa 101', r.status === 422, r.text)
+  const big = mk(Array.from({ length: 100 }, (_, i) => i + 300), { ts: Array.from({ length: 100 }, (_, i) => now - 2000 + i * 10) })
+  r = await call('POST', '/api/ingest', { body: big, headers: dev })
+  check('formato 3: 100 leituras num envio', r.status === 200 && r.json.stored === 100, r.text.slice(0, 200))
+  r = await call('POST', '/api/ingest', { body: mk([500], { ts: [now - 5], dsd: [999], rr: [-5] }), headers: dev })
+  check('formato 3: medida nova fora da faixa fica vazia e a leitura é guardada', r.status === 200 && r.json.stored === 1, r.text)
+  r = await call('POST', '/api/ingest', { body: { batch: [{ ...reading, temp: 17.7, age: 5 }] }, headers: dev })
+  check('o formato antigo convive com o 3 na mesma estação', r.status === 200 && r.json.stored === 1 && r.json.ack === undefined, r.text)
+}
 
 console.log(failed ? `\n${failed} teste(s) falharam` : '\nTudo certo')
 process.exit(failed ? 1 : 0)

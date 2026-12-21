@@ -6,6 +6,7 @@ import { benchStation, cancelStationCommand, clearStationData, clearStationEvent
 import { commandStatus } from '../lib/command'
 import { useIsAdmin } from '../lib/session'
 import { ApiError } from '../lib/api'
+import EnergyMeasured from './EnergyMeasured'
 import type { Reading, Station, StationEvent } from '../types'
 
 const RESET: Record<number, string> = {
@@ -57,7 +58,7 @@ function line(e: StationEvent) {
 
 /** Reinícios e eventos que a estação conta junto com as leituras. */
 export default function DiagnosticsPanel({ station, readings, events }: { station: Station; readings: Reading[]; events: StationEvent[] }) {
-  useNow() // as idades ("há 2min10s") andam sozinhas
+  const nowMs = useNow() // as idades ("há 2min10s") andam sozinhas
   const admin = useIsAdmin()
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const [busy, setBusy] = useState(false)
@@ -99,9 +100,16 @@ export default function DiagnosticsPanel({ station, readings, events }: { statio
       <dl className="num grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
         <div><dt className="flex items-center gap-1.5 text-xs text-ink-3"><Cpu className="h-3.5 w-3.5" aria-hidden /> Firmware</dt><dd>{station.fw_version ?? 'desconhecido'}</dd></div>
         <div><dt className="text-xs text-ink-3">Último contato</dt><dd>{station.last_seen ? ago(station.last_seen) : 'nunca'}</dd></div>
+        {station.sync && station.sync.bk > 0 && (
+          <div><dt className="text-xs text-ink-3">Envio</dt><dd className="text-warn">em recuo: {station.sync.bk} {station.sync.bk === 1 ? 'envio pulado' : 'envios pulados'} por falhas seguidas; as leituras ficam guardadas na placa</dd></div>
+        )}
+        {station.sync && station.sync.late > 0 && nowMs / 1000 - station.sync.at < 3 * 3600 && (
+          <div><dt className="text-xs text-ink-3">Atraso</dt><dd className="text-warn">dados atrasados chegando: {station.sync.late} {station.sync.late === 1 ? 'leitura antiga' : 'leituras antigas'} no último envio</dd></div>
+        )}
         <div><dt className="text-xs text-ink-3">Sinal do Wi-Fi</dt><dd>{now.rssi < 0 ? `${now.rssi} dBm` : '—'}</dd></div>
         <div><dt className="text-xs text-ink-3">Reinícios em 24 h</dt><dd className={day.bad ? 'text-warn' : ''}>{day.boots}{day.bad ? ` · ${day.bad} anormais` : ''}</dd></div>
       </dl>
+      <EnergyMeasured station={station} />
       {day.brown > 0 && (
         <p role="alert" className="flex items-start gap-2 rounded-xl border border-warn/30 bg-warn/10 px-3 py-2 text-sm text-warn">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />

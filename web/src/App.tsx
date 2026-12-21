@@ -78,7 +78,7 @@ function StationGate({ id, net, allowEmpty, children }: { id: string; net: Net; 
 }
 
 function statusOf(station: Station, now: Reading, source: Net['source']) {
-  const on = isOnline({ last_seen: station.last_seen, latest: now, config: station.config })
+  const on = isOnline({ last_seen: station.last_seen, sync: station.sync, latest: now, config: station.config })
   return { color: source === 'demo' ? 'bg-warn' : on ? 'bg-ok' : 'bg-bad', text: source === 'demo' ? 'demonstração' : on ? 'online' : 'atrasada' }
 }
 

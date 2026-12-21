@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useDaily, useMultiReadings } from '../hooks/useNetwork'
+import { compass16 } from '../lib/derive'
 import { useFmt } from '../lib/units'
 import type { DailyRow, Reading, Source, Station } from '../types'
 import Chart, { type Pt } from './Chart'
@@ -218,6 +219,33 @@ function Summary({ stations, source }: { stations: Station[]; source: Source }) 
               <p className="num mt-2 flex items-center gap-2 text-[11px] text-ink-3">
                 <i className="h-2 w-24 rounded-full" style={{ background: `linear-gradient(90deg, ${heat(5)}, ${heat(20)}, ${heat(35)})` }} /> {f.tempShort(5)} a {f.tempShort(35)} · <i className="h-1.5 w-1.5 rounded-full bg-cyan" /> choveu 1 mm ou mais
               </p>
+              <h3 className="mt-8 font-display text-lg font-semibold">Resumo diário · {MONTHS[Number(sel.key.slice(5)) - 1]}/{sel.key.slice(0, 4)}</h3>
+              <p className="text-xs text-ink-3">
+                A média diária só vale com as 24 horas válidas (cada hora precisa de 75 % das leituras esperadas); os outros dias aparecem como incompletos. Mínima e máxima usam os valores de 1 min do período.
+              </p>
+              <div className="mt-3 overflow-x-auto">
+                <table className="num w-full min-w-[760px] text-sm">
+                  <thead><tr className="text-left text-[11px] uppercase tracking-[0.1em] text-ink-3"><th className="py-2 pr-3">Dia</th><th className="pr-3">Máx</th><th className="pr-3">Mín</th><th className="pr-3">Média</th><th className="pr-3">UR méd / mín</th><th className="pr-3">Pressão</th><th className="pr-3">Chuva</th><th className="pr-3">Rajada</th><th>Horas válidas</th></tr></thead>
+                  <tbody>
+                    {sel.list.map((d) => {
+                      const known = d.complete !== undefined
+                      return (
+                        <tr key={d.day} className="border-t border-line">
+                          <td className="py-2 pr-3">{d.day.slice(8)}/{d.day.slice(5, 7)}</td>
+                          <td className="pr-3">{f.tempShort(d.tmax)}</td>
+                          <td className="pr-3">{f.tempShort(d.tmin)}</td>
+                          <td className="pr-3">{known ? (d.complete && d.tmean != null ? f.temp(d.tmean) : <span className="text-ink-3" title="faltam horas válidas">{d.tmean != null ? `${f.tempShort(d.tmean)} · incompleto` : '—'}</span>) : f.temp(d.tavg)}</td>
+                          <td className="pr-3">{d.hum_avg != null ? `${Math.round(d.hum_avg)} / ${Math.round(d.hum_min ?? d.hum_avg)} %` : '—'}</td>
+                          <td className="pr-3">{d.pres_avg != null ? f.pres(d.pres_avg) : '—'}</td>
+                          <td className="pr-3">{f.rain(d.rain)}{d.rr_max ? <span className="text-ink-3"> · máx {f.rainRate(d.rr_max)}</span> : null}</td>
+                          <td className="pr-3">{f.wind(d.gust)}{d.gust_dir != null ? ` ${compass16(d.gust_dir)}` : ''}{d.gust_ts ? ` às ${new Date(d.gust_ts * 1000).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}` : ''}</td>
+                          <td>{known ? `${d.hours_ok ?? 0}/24` : '—'}{d.qc_s ? <span className="text-warn" title="leituras marcadas como suspeitas"> · {d.qc_s} suspeitas</span> : null}</td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
         </>

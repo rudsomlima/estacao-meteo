@@ -16,6 +16,8 @@ O AS5600 mede o ângulo direto, então **não há calibração de campo**: falta
 
 ## 2. Velocidade do vento
 
+O fator vale para a média, a rajada e o que o site converte para 10 m e 2 m. A **altura do anemômetro** e a rugosidade do terreno ficam na *Ficha do local* (veja [padroes-de-medicao.md](padroes-de-medicao.md#ficha-do-local)); a OMM compara o vento a 10 m em terreno aberto.
+
 A velocidade é `vento de partida + k_wind × (voltas por segundo)`, e o rotor dá 1 pulso por volta. Com o rotor parado, a velocidade é 0. O firmware mede o **tempo entre os pulsos**, então mesmo a brisa e a rajada saem sem degraus.
 
 O `k_wind` padrão (1,4) é uma estimativa para os copos Ø50 do projeto (centro a 83 mm), com o vento de partida em 0. Estações criadas antes do firmware 0.7.0 podem ter o valor antigo, 0,42, de um rotor muito menor: confira em Configurações. **Calibre.**

@@ -1,6 +1,8 @@
 #include <Wire.h>
 #include <esp_sleep.h>
 
+#include "account.h"
+#include "clock.h"
 #include "config.h"
 #include "console.h"
 #include "log.h"
@@ -48,10 +50,12 @@ void sleepFor(uint32_t seconds, bool rainWake) {
     if (spent >= seconds || usbSendNow) return;
     seconds -= spent;
   }
+  acctTick();   // fecha o tempo acordado desta acordada
   netOff();
   Wire.end();
+  vanePowerHold();  // a biruta com pino próprio fica desligada e presa em nível baixo
   i2cPower(false);  // corta o AS5600 (~1,5 mA mesmo no modo mais econômico) e os demais módulos I²C
-  esp_sleep_enable_timer_wakeup((uint64_t)seconds * 1000000ULL);
+  esp_sleep_enable_timer_wakeup((uint64_t)clockSleepS(seconds) * 1000000ULL);   // corrigido pela deriva do oscilador
   // acorda no nível oposto ao último visto: funciona com o ímã parado longe ou em cima do sensor, sem laço de despertar
   if (rainWake)
     esp_deep_sleep_enable_gpio_wakeup(1ULL << PIN_RAIN, rtcRainLow ? ESP_GPIO_WAKEUP_GPIO_HIGH : ESP_GPIO_WAKEUP_GPIO_LOW);

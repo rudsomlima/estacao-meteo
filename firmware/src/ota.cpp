@@ -1,4 +1,5 @@
 #include "ota.h"
+#include "datalog.h"
 #include <Preferences.h>
 #include <Update.h>
 #include <esp_ota_ops.h>
@@ -9,7 +10,9 @@
 #include "events.h"
 #include "guard.h"
 #include "log.h"
+#include "logic.h"
 #include "settings.h"
+#include "state.h"
 
 RTC_DATA_ATTR static uint8_t rtcOtaFails = 0;
 RTC_DATA_ATTR static char rtcOtaFailVersion[24] = "";
@@ -85,6 +88,11 @@ void otaMaybeUpdate(const OtaOffer &offer, float vbat) {
     if (offer.version != rtcOtaFailVersion) { strlcpy(rtcOtaFailVersion, offer.version.c_str(), sizeof(rtcOtaFailVersion)); rtcOtaFails = 0; pushEvent(EV_OTA_FAIL, 0, 0, "bateria"); }
     return;
   }
+  // a atualização gasta minutos de rádio: só com sinal bom, bateria normal ou carregando e os últimos envios bons
+  if (WiFi.RSSI() <= WEAK_RSSI || (rtcLevel >= 1 && !rtcCharging) || rtcSendStreak < 3) {
+    LOG("OTA adiada: sinal %d dBm, nivel %u, %u envios bons seguidos\n", (int)WiFi.RSSI(), rtcLevel, rtcSendStreak);
+    return;
+  }
   if (offer.size < 100000 || offer.size > 1600000 || offer.sha256.length() != 64) return;
   if (offer.version == otaRefused()) {  // já voltou desta versão uma vez: espera o servidor oferecer outra
     if (offer.version != rtcOtaFailVersion) { strlcpy(rtcOtaFailVersion, offer.version.c_str(), sizeof(rtcOtaFailVersion)); pushEvent(EV_OTA_FAIL, 0, 0, "recusada"); }
@@ -99,46 +107,61 @@ void otaMaybeUpdate(const OtaOffer &offer, float vbat) {
   setCpuFrequencyMhz(160);
   guardArm(900);  // ~1,2 MB num Wi-Fi fraco leva minutos
   GuardResume resume;
-  const String url = serverUrl + "/api/ota/firmware.bin";
-  HTTPClient http;
+  const String url = apiBase() + "/api/ota/firmware.bin";
+  // a integridade vem do SHA-256 que chegou na resposta assinada do envio: o download em si não precisa validar o certificado
+  const bool secure = url.startsWith("https://");
   WiFiClient plain;
   WiFiClientSecure tls;
-  bool begun;
-  // a integridade vem do SHA-256 que chegou na resposta assinada do envio: o download em si não precisa validar o certificado
-  if (url.startsWith("https://")) { tls.setInsecure(); begun = http.begin(tls, url); }
-  else begun = http.begin(plain, url);
-  if (!begun) { fail("begin", 0); return; }
-  http.setConnectTimeout(5000);
-  http.setTimeout(30000);  // por leitura; o download inteiro leva mais
-  authHeaders(http, "");
-  const int code = http.GET();
-  const int len = http.getSize();
-  if (code != 200 || len != (int)offer.size) { fail("get", code); http.end(); return; }
-  if (!Update.begin(len)) { fail("begin_update", 0); http.end(); return; }
+  if (secure) tls.setInsecure();
 
   mbedtls_sha256_context ctx;
   mbedtls_sha256_init(&ctx);
   mbedtls_sha256_starts_ret(&ctx, 0);
-
-  WiFiClient *stream = http.getStreamPtr();
   uint8_t buf[1024];
-  int left = len;
-  uint32_t lastData = millis();
-  while (left > 0 && http.connected()) {
-    const size_t avail = stream->available();
-    if (!avail) {
-      if (millis() - lastData > 20000) break;
-      delay(5);
+  int left = (int)offer.size;
+  bool opened = false;
+  // Se a conexão cair no meio, continua de onde parou (cabeçalho Range), até 6 tentativas, com a mesma gravação em andamento.
+  for (int attempt = 0; attempt < 6 && left > 0; attempt++) {
+    const int have = (int)offer.size - left;
+    HTTPClient http;
+    const bool begun = secure ? http.begin(tls, url) : http.begin(plain, url);
+    if (!begun) { if (opened) Update.abort(); mbedtls_sha256_free(&ctx); fail("begin", 0); return; }
+    http.setConnectTimeout(5000);
+    http.setTimeout(30000);  // por leitura; o download inteiro leva mais
+    authHeaders(http, "");
+    if (have > 0) http.addHeader("Range", "bytes=" + String(have) + "-");
+    const int code = http.GET();
+    const int len = http.getSize();
+    const bool good = have == 0 ? (code == 200 && len == (int)offer.size) : (code == 206 && len == left);
+    if (!good) {
+      http.end();
+      if (code > 0 || attempt == 5) { if (opened) Update.abort(); mbedtls_sha256_free(&ctx); fail(have ? "range" : "get", code); return; }
+      delay(500 + random(1500));   // falha de rede: tenta de novo
       continue;
     }
-    const int n = stream->readBytes(buf, min(avail, sizeof(buf)));
-    if (n <= 0) break;
-    lastData = millis();
-    if (Update.write(buf, n) != (size_t)n) { Update.abort(); mbedtls_sha256_free(&ctx); fail("write", 0); http.end(); return; }
-    mbedtls_sha256_update_ret(&ctx, buf, n);
-    left -= n;
+    if (!opened) {
+      if (!Update.begin(offer.size)) { http.end(); mbedtls_sha256_free(&ctx); fail("begin_update", 0); return; }
+      opened = true;
+    }
+    WiFiClient *stream = http.getStreamPtr();
+    uint32_t lastData = millis();
+    while (left > 0 && http.connected()) {
+      const size_t avail = stream->available();
+      if (!avail) {
+        if (millis() - lastData > 20000) break;
+        delay(5);
+        continue;
+      }
+      const int n = stream->readBytes(buf, min(avail, sizeof(buf)));
+      if (n <= 0) break;
+      lastData = millis();
+      if (Update.write(buf, n) != (size_t)n) { Update.abort(); mbedtls_sha256_free(&ctx); http.end(); fail("write", 0); return; }
+      mbedtls_sha256_update_ret(&ctx, buf, n);
+      left -= n;
+    }
+    http.end();
+    if (left > 0) LOG("OTA: conexao caiu com %d bytes por baixar, retomando\n", left);
   }
-  http.end();
 
   uint8_t digest[32];
   mbedtls_sha256_finish_ret(&ctx, digest);
@@ -163,6 +186,7 @@ void otaMaybeUpdate(const OtaOffer &offer, float vbat) {
   pushEvent(EV_OTA_OK, 0, 0, offer.version.c_str());
   rtcOtaFails = 0;
   LOG("OTA ok: %s. Reiniciando\n", offer.version.c_str());
+  logFlush();  // a memória RTC não sobrevive ao reinício: o que está só nela iria embora
   delay(200);
   ESP.restart();
 }

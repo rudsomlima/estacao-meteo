@@ -7,9 +7,12 @@
 #include <sys/time.h>
 #include <esp_system.h>
 #include <esp_wifi.h>
+#include "account.h"
 #include "auth.h"
 #include "blackbox.h"
 #include "config.h"
+#include "clock.h"
+#include "datalog.h"
 #include "events.h"
 #include "guard.h"
 #include "led.h"
@@ -17,6 +20,7 @@
 #include "sensors.h"
 #include "uptime.h"
 #include "settings.h"
+#include "state.h"
 
 #include "roots.h"  // autoridades raiz para validar o HTTPS (gerado por tools/make_roots.py)
 
@@ -34,9 +38,16 @@ static volatile uint8_t lastWifiReason = 0;
 
 RTC_DATA_ATTR static bool rtcLowTx = false;  // só a potência baixa conectou: começa por ela nos próximos envios
 
+static bool sawNoAp = false;   // o driver disse que o roteador não está no ar (sem rede com esse nome)
+
+/** Espera a conexão, mas desiste na hora se o driver informar que não há roteador ou que ele recusou: não vale esperar o prazo inteiro. */
 static bool waitConnected(uint32_t ms) {
   const uint32_t t = millis();
-  while (WiFi.status() != WL_CONNECTED && millis() - t < ms) delay(20);
+  while (WiFi.status() != WL_CONNECTED && millis() - t < ms) {
+    const wl_status_t st = WiFi.status();
+    if (st == WL_NO_SSID_AVAIL || st == WL_CONNECT_FAILED) { sawNoAp = st == WL_NO_SSID_AVAIL; return false; }
+    delay(20);
+  }
   return WiFi.status() == WL_CONNECTED;
 }
 
@@ -85,7 +96,10 @@ static void saveKnownAp(const uint8_t *bssid, uint8_t channel) {
   p.end();
 }
 
+static uint32_t wifiOnAt = 0;   // quando o rádio ligou (contabilidade de energia, account.h)
+
 bool wifiConnect(uint32_t timeoutMs) {
+  wifiOnAt = millis();
   static bool watching = false;
   if (!watching) {
     watching = true;
@@ -127,16 +141,18 @@ bool wifiConnect(uint32_t timeoutMs) {
   }
   if (!ok) {  // roteador mudou de canal ou de IP, ou ficou calado: refaz do zero (duas tentativas curtas)
     rtcChannel = 0; rtcIp = 0;
+    sawNoAp = false;
     ok = scanAttempt(timeoutMs * 6 / 10);
-    if (!ok) ok = scanAttempt(timeoutMs * 6 / 10);
+    if (!ok && !sawNoAp) ok = scanAttempt(timeoutMs * 6 / 10);   // roteador ausente (varredura completa não o viu): a segunda tentativa só gastaria rádio
   }
-  if (!ok && tx != WIFI_POWER_19_5dBm && esp_reset_reason() != ESP_RST_BROWNOUT) {  // a potência reduzida não bastou: volta à máxima e só tenta reduzir depois de alguns envios
+  const bool absent = !ok && sawNoAp;
+  if (!ok && !absent && tx != WIFI_POWER_19_5dBm && esp_reset_reason() != ESP_RST_BROWNOUT) {  // a potência reduzida não bastou: volta à máxima e só tenta reduzir depois de alguns envios
     rtcTxHold = 6;
     WiFi.setTxPower(WIFI_POWER_19_5dBm);
     ok = scanAttempt(timeoutMs);
     LOG("wifi: potencia reduzida falhou, tentando na maxima: %s\n", ok ? "ok" : "falhou");
   }
-  if (!ok) {  // última tentativa com o rádio reiniciado e potência baixa: há placas C3 compactas que só conectam assim
+  if (!ok && !absent) {  // última tentativa com o rádio reiniciado e potência baixa: há placas C3 compactas que só conectam assim
     LOG("wifi: falhou (estado %d, motivo %u), reiniciando o radio em potencia baixa\n", (int)WiFi.status(), (unsigned)lastWifiReason);
     WiFi.disconnect(true);
     WiFi.mode(WIFI_OFF);
@@ -165,7 +181,7 @@ bool wifiConnect(uint32_t timeoutMs) {
 RTC_DATA_ATTR static bool rtcTimeSynced = false;  // sobrevive ao deep sleep; zera só numa queda de energia
 
 void ensureTimeSynced() {
-  if (rtcTimeSynced) return;
+  if (rtcTimeSynced || clockOk()) return;   // o relógio também é acertado pelo servidor (clock.h)
   configTime(0, 0, "pool.ntp.org", "time.google.com");
   const uint32_t t0 = millis();
   while (millis() - t0 < 4000) {
@@ -288,7 +304,10 @@ bool claimKey() {
   return false;  // 429 e falhas de rede: tenta no próximo ciclo
 }
 
+// (wifiOnAt: quando o rádio ligou, para a contabilidade de energia)
+
 void netOff() {
+  if (wifiOnAt) { acctWifi(millis() - wifiOnAt); wifiOnAt = 0; }
   tlsClient.stop();
   plainClient.stop();
   WiFi.disconnect(true);
@@ -301,6 +320,14 @@ int netRssi() { return WiFi.RSSI(); }
  * Pedidos assinados (HMAC com nonce): a chave nunca viaja. É o modo sempre que a estação sabe o próprio ID (pela USB ou
  * pelo pareamento); sem ID só em http:// não dá, e em https:// sem ID a chave vai no cabeçalho, como nas placas antigas.
  */
+RTC_DATA_ATTR static uint8_t rtcPlainBad = 0;  // o servidor redirecionou o HTTP para HTTPS: volta ao HTTPS até faltar energia
+
+/** Endereço base dos pedidos. Com `httpPlain` (e a estação vinculada, com ID) troca https:// por http://: o pedido é assinado, então só o sigilo se perde. */
+String apiBase() {
+  if (cfg.httpPlain && !rtcPlainBad && !stationId.isEmpty() && serverUrl.startsWith("https://")) return "http://" + serverUrl.substring(8);
+  return serverUrl;
+}
+
 bool signedMode() { return !stationId.isEmpty() || serverUrl.startsWith("http://"); }
 
 void authHeaders(HTTPClient &http, const String &body) {
@@ -327,44 +354,35 @@ static const char *eventName(uint8_t k) {
   return "info";
 }
 
-/**
- * O servidor aceita o formato em colunas? Ele avisa na resposta ("fmt": 2) e a placa guarda isso. Até saber, e se o servidor
- * recusar (voltou a uma versão antiga), usa o formato antigo: assim um firmware novo nunca para de enviar por causa do servidor.
- */
-static int8_t colsState = -1;  // -1 ainda não leu da flash
-static bool columnsOk() {
-  if (colsState < 0) {
-    Preferences p;
-    p.begin("meteo", true);
-    colsState = p.getBool("fmt2", false) ? 1 : 0;
-    p.end();
-  }
-  return colsState == 1;
-}
-static void setColumns(bool ok) {
-  if (columnsOk() == ok) return;
-  colsState = ok ? 1 : 0;
-  Preferences p;
-  p.begin("meteo", false);
-  p.putBool("fmt2", ok);
-  p.end();
-  LOG("servidor %s o envio em colunas\n", ok ? "aceita" : "nao aceita");
+/** Idade da leitura em segundos, para o `t` de quem ainda não tem hora UTC. -1 = não dá para saber. */
+static int32_t ageOf(const Sample &s, uint32_t nowUp) {
+  if (s.ts && clockOk()) { const uint32_t now = (uint32_t)time(nullptr); return now > s.ts ? (int32_t)(now - s.ts) : 0; }
+  if (s.pid == logPid()) return nowUp > s.t ? (int32_t)(nowUp - s.t) : 0;
+  return -1;
 }
 
 /**
- * Corpo do envio. Em colunas (formato 2): cada medida é uma lista, uma posição por leitura; bateria e sinal vão uma vez (o sinal
- * é o mesmo para o lote inteiro); medida que não existe vai como null (umidade sem o sensor, direção sem a biruta). Com 3
- * leituras fica com cerca de 40% do formato antigo, que é uma lista de objetos com os nomes repetidos.
+ * Corpo do envio (formato 3, o único que o servidor aceita desde a 0.8): cada medida é uma lista, uma posição por leitura; bateria e
+ * sinal vão uma vez (o sinal é o mesmo para o lote inteiro); medida que não existe vai como null (umidade sem o sensor, direção sem a
+ * biruta). Junto vão `log` (id do diário), `lo` (a leitura mais antiga que a placa ainda guarda), `seq`, `ts` (UTC; 0 = sem hora),
+ * `t` (idade, só para quem tem ts = 0) e as medidas do padrão OMM.
  */
-static String buildBody(const Sample *s, uint8_t n, bool columns) {
+static String buildBody(const Sample *s, uint8_t n) {
   const uint32_t now = uptimeS();
   JsonDocument doc;
-  if (columns) doc["v"] = 2;
+  doc["v"] = 3;
   doc["cfg"] = cfg.version;
   doc["fw"] = FW_VERSION;
   // bateria e sinal vão sempre, mesmo sem leitura de sensor: o site mostra a placa viva
   doc["vbat"] = roundf(batteryVolts() * 100.0f) / 100.0f;
   doc["rssi"] = WiFi.RSSI();
+  {  // energia: tempos acumulados desde o último envio bom (account.h); o site calcula os mAh/dia
+    const AcctSnap a = acctSnapshot();
+    JsonObject en = doc["en"].to<JsonObject>();
+    en["s"] = a.spanS; en["a"] = a.awakeMs; en["w"] = a.wifiMs; en["l"] = a.lightMs;
+    en["p"] = a.pulseWakes; en["r"] = a.rainWakes; en["o"] = a.sends; en["f"] = a.fails;
+  }
+  if (rtcBkSkipped) doc["bk"] = rtcBkSkipped;   // envios pulados pelo recuo desde o último bom
   auto col = [&](const char *k, int digits, float Sample::*f) {
     JsonArray a = doc[k].to<JsonArray>();
     const float m = digits == 0 ? 1 : digits == 1 ? 10 : 100;
@@ -374,30 +392,35 @@ static String buildBody(const Sample *s, uint8_t n, bool columns) {
       else a.add(roundf(v * m) / m);
     }
   };
-  if (columns) {
-    JsonArray age = doc["t"].to<JsonArray>();
-    for (uint8_t i = 0; i < n; i++) age.add(now > s[i].t ? now - s[i].t : 0);
-    col("temp", 1, &Sample::temp);
-    col("hum", 0, &Sample::hum);
-    col("pres", 1, &Sample::pres);
-    col("wind", 1, &Sample::wind);
-    col("gust", 1, &Sample::gust);
-    col("dir", 0, &Sample::dir);
-    col("rain", 2, &Sample::rain);
-    col("vb", 2, &Sample::vbat);
-  } else {
-    // formato antigo, para servidores que ainda não aceitam colunas (eles exigem a direção: sem biruta vai 0)
-    JsonArray arr = doc["batch"].to<JsonArray>();
-    const int rssi = WiFi.RSSI();
-    auto r2 = [](float v) { return roundf(v * 100.0f) / 100.0f; };
-    for (uint8_t i = 0; i < n; i++) {
-      JsonObject o = arr.add<JsonObject>();
-      o["age"] = now > s[i].t ? now - s[i].t : 0;
-      o["temp"] = r2(s[i].temp); if (!isnan(s[i].hum)) o["hum"] = r2(s[i].hum); o["pres"] = r2(s[i].pres);
-      o["wind"] = r2(s[i].wind); o["gust"] = r2(s[i].gust); o["dir"] = isnan(s[i].dir) ? 0 : roundf(s[i].dir);
-      o["rain"] = r2(s[i].rain); o["vbat"] = r2(s[i].vbat); o["rssi"] = rssi;
-    }
+  JsonArray age = doc["t"].to<JsonArray>();
+  doc["log"] = logId();
+  doc["lo"] = logLo();
+  JsonArray seq = doc["seq"].to<JsonArray>();
+  JsonArray ts = doc["ts"].to<JsonArray>();
+  for (uint8_t i = 0; i < n; i++) {
+    seq.add(s[i].seq);
+    ts.add(s[i].ts && clockOk() ? s[i].ts : 0);
+    const int32_t a = ageOf(s[i], now);
+    if (s[i].ts && clockOk()) age.add(0);   // a hora vale: a idade só serve a quem não tem hora
+    else if (a < 0) age.add(nullptr);       // nem hora nem idade (de uma energização anterior): o servidor estima
+    else age.add(a);
   }
+  col("temp", 1, &Sample::temp);
+  col("hum", 0, &Sample::hum);
+  col("pres", 1, &Sample::pres);
+  col("wind", 1, &Sample::wind);
+  col("gust", 1, &Sample::gust);
+  col("dir", 0, &Sample::dir);
+  col("rain", 2, &Sample::rain);
+  col("vb", 2, &Sample::vbat);
+  col("tmin", 1, &Sample::tmin);
+  col("tmax", 1, &Sample::tmax);
+  col("dsd", 0, &Sample::dirSd);
+  col("gdir", 0, &Sample::gustDir);
+  col("gat", 0, &Sample::gustAt);
+  col("rr", 1, &Sample::rainRate);
+  JsonArray cnt = doc["n"].to<JsonArray>();
+  for (uint8_t i = 0; i < n; i++) { if (s[i].n == 255) cnt.add(nullptr); else cnt.add(s[i].n); }
   JsonArray ev = doc["events"].to<JsonArray>();
   if (eventCount()) {
     const Event *list = eventList();
@@ -423,20 +446,19 @@ static String buildBody(const Sample *s, uint8_t n, bool columns) {
   return body;
 }
 
-String previewBody(const Sample *s, uint8_t n, bool columns) { return buildBody(s, n, columns); }
+String previewBody(const Sample *s, uint8_t n) { return buildBody(s, n); }
 
 PostResult postBatch(const Sample *s, uint8_t n) {
-  PostResult res{false, false, {false, "", 0, ""}, "", false};
+  PostResult res{false, false, {false, "", 0, ""}, "", false, false, 0, 0, 0};
   if (signedMode() && stationId.isEmpty()) { LOG("modo assinado precisa do ID da estacao\n"); return res; }
-  bool columns = columnsOk();
-  String body = buildBody(s, n, columns);
+  const String body = buildBody(s, n);
   const String secret = sha256Hex(deviceKey);
-  const String url = serverUrl + "/api/ingest";
-  const bool secure = url.startsWith("https://");
   const char *want[] = {"X-Sig"};
-  if (secure) tlsSetup(tlsStrict);
 
   for (int attempt = 0; attempt < 3; attempt++) {
+    const String url = apiBase() + "/api/ingest";
+    const bool secure = url.startsWith("https://");
+    if (secure) tlsSetup(tlsStrict);
     HTTPClient http;
     http.setReuse(true);  // a mesma conexão serve ao lote e à confirmação que vem logo depois
     http.setTimeout(cfg.wifiTimeoutS * 1000);
@@ -446,12 +468,19 @@ PostResult postBatch(const Sample *s, uint8_t n) {
     http.addHeader("Content-Type", "application/json");
     const String usedNonce = signedMode() ? String(rtcNonce) : String("");
     authHeaders(http, body);
+    const uint32_t postMs = millis();
     const int code = http.POST(body);
+    const uint32_t rttMs = millis() - postMs;
     const String text = code > 0 ? http.getString() : String("");
     const String sig = http.header("X-Sig");
     http.end();
     LOG("POST %d (%u leituras, %u bytes)\n", code, n, body.length());
 
+    if (!secure && code >= 300 && code < 400 && serverUrl.startsWith("https://")) {
+      rtcPlainBad = 1;  // o servidor (ou o domínio) obriga HTTPS: tenta de novo já por HTTPS e não insiste nos próximos ciclos
+      LOG("servidor redirecionou o HTTP para HTTPS: volto ao HTTPS\n");
+      continue;
+    }
     if (secure && tlsFallback(code)) continue;  // certificado não validado: tenta de novo sem validar (o pedido é assinado)
     if (code == 401 && signedMode()) {
       // nonce velho (primeiro envio, ou a resposta anterior se perdeu): o servidor diz o atual
@@ -460,12 +489,6 @@ PostResult postBatch(const Sample *s, uint8_t n) {
         strlcpy(rtcNonce, d["nonce"].as<const char *>(), sizeof(rtcNonce));
         continue;
       }
-    }
-    if (code == 422 && columns) {  // o servidor não entendeu as colunas: volta ao formato antigo e tenta de novo
-      setColumns(false);
-      columns = false;
-      body = buildBody(s, n, false);
-      continue;
     }
     if (code != 200) return res;
 
@@ -477,7 +500,13 @@ PostResult postBatch(const Sample *s, uint8_t n) {
     JsonDocument reply;
     if (deserializeJson(reply, text)) return res;
     res.ok = true;
-    if ((reply["fmt"] | 0) >= 2) setColumns(true);  // o servidor aceita colunas: o próximo envio já vai assim
+    res.sent = n;
+    if (reply["now"].is<uint32_t>()) clockServerSync(reply["now"].as<uint32_t>(), rttMs);   // a resposta é assinada: a hora é confiável
+    if (reply["ack"].is<uint32_t>() && reply["log"].is<uint32_t>()) {
+      res.hasAck = true;
+      res.ack = reply["ack"].as<uint32_t>();
+      res.log = reply["log"].as<uint32_t>();
+    }
     if (signedMode() && reply["nonce"].is<const char *>()) strlcpy(rtcNonce, reply["nonce"].as<const char *>(), sizeof(rtcNonce));
     if (reply["config"].is<JsonObject>()) { res.modeChanged = applyRemoteConfig(reply["config"].as<JsonObjectConst>()); res.cfgApplied = true; }
     if (reply["cmd"].is<const char *>()) res.cmd = reply["cmd"].as<String>();

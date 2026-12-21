@@ -7,6 +7,7 @@
 #include <Wire.h>
 #include "config.h"
 #include "console.h"
+#include "datalog.h"
 #include "events.h"
 #include "led.h"
 #include "log.h"
@@ -54,6 +55,7 @@ input,select{font:16px system-ui;padding:10px;border-radius:8px;border:1px solid
 <div id="wp"></div>
 <button id="wa" onclick="wapply()" hidden></button>
 <button id="wc" class="s" onclick="pts=[];wfit()" hidden>Apagar os pontos</button></div>
+<a href="/diario.csv" download="diario.csv"><button class="s">Baixar CSV do diário</button></a>
 <button class="s" onclick="i2c()">Varredura I²C (quais chips respondem)</button>
 <button class="s" onclick="rain0()">Zerar tudo e recomeçar as contagens</button>
 <button class="s" onclick="more()">Mais 10 minutos</button>
@@ -270,12 +272,62 @@ static void handleNorth() {
   reply("Norte lido: " + String(deg) + " graus.", true, deg);
 }
 
+/** Escreve um número com `d` casas, ou nada se a medida não existe. */
+static void csvNum(String &out, float v, uint8_t d) {
+  if (!isnan(v)) out += String(v, (unsigned int)d);
+}
+
+/**
+ * /diario.csv[?desde=<seq>]: o diário inteiro (ou a partir de um `seq`), lido da flash e enviado em partes. Serve a quem vai até a
+ * estação com o celular quando a internet ficou fora por muito tempo. Hora em UTC (ISO 8601); vazio = sem medida ou sem hora.
+ */
+static void handleDiary() {
+  uint32_t from = server.hasArg("desde") ? (uint32_t)server.arg("desde").toInt() : 0;
+  logFlush();   // o que está só na RTC também entra
+  if (from < logLo()) from = logLo();
+  server.setContentLength(CONTENT_LENGTH_UNKNOWN);
+  server.sendHeader("Content-Disposition", "attachment; filename=diario.csv");
+  server.send(200, "text/csv; charset=utf-8", "");
+  server.sendContent("seq,hora_utc,temp_C,umid_pct,pres_hPa,vento_ms,rajada_ms,dir_graus,chuva_mm,bateria_V,tmin_C,tmax_C,dir_sigma_graus,dir_rajada_graus,rajada_apos_s,chuva_max_mm_h,completude_pct\n");
+  static Sample blk[24];
+  while (from <= logSeq()) {
+    const uint8_t n = logPeekFrom(from, blk, 24);
+    if (!n) break;
+    String chunk;
+    chunk.reserve(24 * 100);
+    for (uint8_t i = 0; i < n; i++) {
+      const Sample &r = blk[i];
+      chunk += r.seq; chunk += ',';
+      if (r.ts) {
+        const time_t t = (time_t)r.ts;
+        struct tm tmv;
+        gmtime_r(&t, &tmv);
+        char iso[24];
+        strftime(iso, sizeof(iso), "%Y-%m-%dT%H:%M:%SZ", &tmv);
+        chunk += iso;
+      }
+      chunk += ',';
+      csvNum(chunk, r.temp, 1); chunk += ','; csvNum(chunk, r.hum, 0); chunk += ','; csvNum(chunk, r.pres, 1); chunk += ',';
+      csvNum(chunk, r.wind, 1); chunk += ','; csvNum(chunk, r.gust, 1); chunk += ','; csvNum(chunk, r.dir, 0); chunk += ',';
+      csvNum(chunk, r.rain, 2); chunk += ','; csvNum(chunk, r.vbat, 2); chunk += ',';
+      csvNum(chunk, r.tmin, 1); chunk += ','; csvNum(chunk, r.tmax, 1); chunk += ','; csvNum(chunk, r.dirSd, 0); chunk += ',';
+      csvNum(chunk, r.gustDir, 0); chunk += ','; csvNum(chunk, r.gustAt, 0); chunk += ','; csvNum(chunk, r.rainRate, 1); chunk += ',';
+      if (r.n != 255) chunk += r.n;
+      chunk += '\n';
+    }
+    server.sendContent(chunk);
+    from = blk[n - 1].seq + 1;
+  }
+  server.sendContent("");   // fecha a resposta em partes
+}
+
 static void addRoutes() {
   static bool done = false;
   if (done) return;
   done = true;
   server.on("/", HTTP_GET, []() { server.send_P(200, "text/html", PAGE); });
   server.on("/api/live", HTTP_GET, handleLive);
+  server.on("/diario.csv", HTTP_GET, handleDiary);
   server.on("/api/i2c", HTTP_GET, handleI2c);
   server.on("/api/north", HTTP_GET, handleNorth);
   server.on("/api/north/apply", HTTP_POST, handleNorthApply);

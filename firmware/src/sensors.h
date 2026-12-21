@@ -7,6 +7,9 @@ extern float simVbat;
 
 /** Lê o sensor de ambiente escolhido na configuração (BME280, MS5611 ou os dois). Média de `samples` leituras. */
 Env readEnv(uint8_t samples);
+/** Uma leitura rápida (modo contínuo, a cada minuto): inicia o sensor na primeira chamada depois de `envQuickReset()` e só dispara a medição. */
+Env readEnvQuick();
+void envQuickReset();
 
 /** AS5600 (ângulo magnético, I²C): confere que responde e deixa no modo de baixo consumo LPM3. */
 /**
@@ -15,6 +18,11 @@ Env readEnv(uint8_t samples);
  */
 void i2cPower(bool on);
 bool vaneStart();
+/** VCC só do AS5600 (`pin_vane_pwr`). Sem o pino, não fazem nada. */
+void vanePower(bool on);
+void vanePowerHold();
+/** Uma leitura do ângulo: com o pino de alimentação, liga o chip, espera a partida, lê e desliga. Sem ele, só lê. */
+bool vaneSample(double &ux, double &uy);
 /** Registrador STATUS do AS5600 (bit 5 = ímã presente, 4 = fraco, 3 = forte). -1 se o chip não respondeu. */
 int vaneStatus();
 /** Frase curta sobre o ímã, para o diagnóstico. */

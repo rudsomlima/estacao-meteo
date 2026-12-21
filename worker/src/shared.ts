@@ -24,8 +24,8 @@ export interface Config {
   mm_per_tip: Num; k_wind: Num; wind_offset: Num; dir_offset: Num; temp_offset: Num; hum_offset: Num; pres_offset: Num
   slow_below_v: Num; slow_factor: Num; critical_v: Num
   charge_above_v: Num; charge_interval_min: Num
-  send_every: Num; continuous_wind: Num; rain_both_edges: Num; urgent_gust_kmh: Num; bench_min: Num; wifi_tx_save: Num
-  idle_every: Num; env_sensor: Num; has_wind: Num; has_vane: Num; has_rain: Num; pin_sda: Num; pin_scl: Num; pin_wind: Num; pin_rain: Num; pin_vbat: Num; pin_i2c_pwr: Num
+  send_every: Num; continuous_wind: Num; rain_both_edges: Num; urgent_gust_kmh: Num; bench_min: Num; wifi_tx_save: Num; http_plain: Num
+  idle_every: Num; env_sensor: Num; has_wind: Num; has_vane: Num; has_rain: Num; pin_sda: Num; pin_scl: Num; pin_wind: Num; pin_rain: Num; pin_vbat: Num; pin_i2c_pwr: Num; pin_vane_pwr: Num
   battery_chem: 'li' | 'lfp' | 'lipo' | 'aa'; battery_mah: Num
   version: Num
 }
@@ -36,8 +36,12 @@ export const DEFAULT_CONFIG: Config = { ...SCHEMA_DEFAULTS, battery_chem: 'li', 
 export const parseConfig = (raw: string): Config => ({ ...DEFAULT_CONFIG, ...(JSON.parse(raw) as Partial<Config>) })
 
 export const CHEMS = BATTERY_CHEMS
-export const MAX_BATCH = 24
-export const MAX_AGE_S = 7 * 86400 // leitura mais velha que isso é descartada pela estação
+export const MAX_BATCH = 24 // leituras por envio nos formatos antigos (objetos e colunas)
+export const MAX_BATCH_V3 = 100 // leituras por envio no formato 3 (diário na placa)
+export const MAX_AGE_S = 7 * 86400 // leitura mais velha que isso, sem hora absoluta, é descartada
+export const READINGS_DAYS = 400 // quanto tempo as leituras brutas ficam guardadas
+export const MAX_AGE_ABS_S = READINGS_DAYS * 86400 // leitura com hora UTC vale até a retenção: a placa guarda ~250 dias
+export const FUTURE_TOLERANCE_S = 600 // hora UTC adiantada mais que isso (relógio errado) é recusada
 
 // limites, campos inteiros e padrões vêm de shared/board-schema.json (schema.ts, gerado)
 export { INTEGER_FIELDS, LIMITS }
@@ -47,6 +51,11 @@ export const OPTIONAL_READINGS = ['temp', 'hum', 'pres', 'dir', 'wind', 'gust', 
 
 /** Faixa física aceita por medida: shared/board-schema.json */
 export { READING_RANGES }
+
+/** Medidas novas do formato 3 e a faixa de cada uma (nome na API → faixa). Vazias são aceitas; fora da faixa viram vazias. */
+export const EXTRA_RANGES: Record<string, [number, number]> = {
+  tmin: READING_RANGES.temp, tmax: READING_RANGES.temp, dsd: [0, 180], gdir: [0, 360], gat: [0, 3600], rr: [0, 2000], n: [0, 100],
+}
 
 /** Abaixo disto não há célula ligada (placa na USB ou pino solto): o mesmo limite do firmware e do site. */
 export const NO_BATTERY_V = 2

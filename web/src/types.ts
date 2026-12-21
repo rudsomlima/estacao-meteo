@@ -12,6 +12,11 @@ export interface Reading {
   rssi: number // dBm
   /** "h": média de uma hora (histórico longo); sem isso é uma leitura da estação */
   agg?: 'h'
+  // padrão OMM (formato 3): vazios em leituras antigas e no histórico por hora
+  tmin?: number | null; tmax?: number | null; dir_sd?: number | null; gust_dir?: number | null; gust_at?: number | null
+  rain_rate?: number | null; n?: number | null
+  /** medidas suspeitas, por exemplo {"temp":"s"} */
+  qc?: string | null
 }
 
 export type BatteryChem = 'li' | 'lfp' | 'lipo' | 'aa'
@@ -51,6 +56,8 @@ export interface StationConfig {
   pin_rain?: number
   pin_vbat?: number
   pin_i2c_pwr?: number // VCC dos módulos I²C, desligado no deep sleep
+  pin_vane_pwr?: number // VCC só do AS5600 (biruta): ligado na hora de ler a direção; 255 = ligado sempre
+  http_plain?: number // 1 = envia por HTTP assinado, sem TLS (gasta menos; o conteúdo fica legível na rede)
   wifi_tx_save?: number // 1 = a estação reduz sozinha a potência de transmissão do Wi-Fi quando o sinal é bom
   battery_chem: BatteryChem
   battery_mah: number
@@ -72,9 +79,13 @@ export interface Station {
   lon: number
   alt: number
   config: StationConfig
+  /** ficha do local (alturas dos sensores, rugosidade, exposição, modelos e calibrações) */
+  site?: SiteMeta
   /** versão da configuração que a estação disse ter na última vez que enviou */
   cfg_applied: number
   last_seen: number | null
+  /** estado do último envio: leituras atrasadas que chegaram e envios que a placa pulou por causa do recuo */
+  sync?: { at: number; late: number; bk: number } | null
   fw_version: string | null
   /** bateria (V) e sinal Wi-Fi (dBm) do último contato, mesmo quando a placa não mediu nada */
   vbat: number | null
@@ -102,6 +113,18 @@ export interface DailyRow {
   tmin: number; tmax: number; tavg: number
   rain: number; gust: number; wind: number
   pmin: number; pmax: number; n: number
+  // resumo climatológico (API com o resumo por hora ampliado); ausentes na demonstração
+  tmean?: number | null; hum_avg?: number | null; hum_min?: number | null; pres_avg?: number | null
+  gust_dir?: number | null; gust_ts?: number | null; rr_max?: number | null
+  hours?: number; hours_ok?: number; qc_s?: number; complete?: boolean
+}
+
+/** Ficha do local da estação (padrão OMM). Fica fora da configuração da placa. */
+export interface SiteMeta {
+  h_wind: number | null; h_temp: number | null; h_rain: number | null
+  z0: number | null; exposure: number | null
+  model_wind: string; model_temp: string; model_rain: string; model_pres: string
+  cal_wind: string; cal_temp: string; cal_rain: string
 }
 
 export interface StationEvent {

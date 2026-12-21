@@ -28,7 +28,7 @@ function Form({ draft, on, onDraft, onOn }: { draft: StationConfig; on: Set<stri
         <span>Capacidade da bateria</span>
         <span className="flex items-center gap-1"><input type="number" className={`${input} w-24`} min={100} max={100000} step={100} value={draft.battery_mah} onChange={(e) => set('battery_mah', Number(e.target.value))} /><span className="text-xs text-ink-3">mAh</span></span>
       </div>
-      {([['continuous_wind', 'Contar o vento o tempo todo'], ['wifi_tx_save', 'Reduzir a potência do Wi-Fi automaticamente']] as const).map(([k, label]) => (
+      {([['continuous_wind', 'Contar o vento o tempo todo'], ['wifi_tx_save', 'Reduzir a potência do Wi-Fi automaticamente'], ['http_plain', 'Enviar por HTTP assinado, sem TLS']] as const).map(([k, label]) => (
         <div key={k} className={row}>
           <input type="checkbox" aria-label={`aplicar ${label}`} checked={on.has(k)} onChange={() => flip(k)} />
           <span>{label}</span>

@@ -7,10 +7,13 @@
 | [placa-existente.md](placa-existente.md) | Atualizar o firmware, trocar a rede ou mudar sensores e pinos de uma placa cadastrada |
 | [pendencias-de-teste.md](pendencias-de-teste.md) | O que já foi testado na placa real e o que ainda falta testar |
 | [plano-revisao.md](plano-revisao.md) | Plano e resultado da revisão geral de 2026-12 (firmware, API, site, peças, manuais) |
+| [plano-medicao-energia-internet.md](plano-medicao-energia-internet.md) | Plano: medições no padrão OMM, consumo e internet ruim, com as decisões pendentes |
 | [arquitetura.md](arquitetura.md) | Como as partes se falam e por que foi feito assim |
 | [hardware.md](hardware.md) | Lista de materiais, ligações, alimentação e instalação |
 | [firmware.md](firmware.md) | Gravar, primeiro acesso, ciclo de medição, configuração |
-| [energia.md](energia.md) | Consumo, modos de vento, autonomia e como medir |
+| [energia.md](energia.md) | Consumo, perfis de medição, autonomia, bateria e painel solar, e como medir |
+| [padroes-de-medicao.md](padroes-de-medicao.md) | O que cada medida significa: período, método, resolução, dia e qualidade (padrão OMM) |
+| [circuitos-opcionais.md](circuitos-opcionais.md) | Relógio externo, memória, medida de energia, gateway, LoRa, coprocessador e proteção |
 | [calibracao.md](calibracao.md) | Direção, velocidade, chuva e temperatura |
 | [datasheets.md](datasheets.md) | Links dos datasheets e os parâmetros de cada chip que o projeto usa |
 | [instalacao-na-cerca.md](instalacao-na-cerca.md) | Onde e como prender biruta, anemômetro, pluviômetro, abrigo e caixa numa cerca de madeira |

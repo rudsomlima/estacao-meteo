@@ -129,11 +129,12 @@ export function ago(ts: number, now = serverNow()) {
 export const contactS = (c: { interval_min: number; send_every?: number; idle_every?: number; env_sensor?: number }) =>
   c.interval_min * 60 * Math.max(1, c.env_sensor === 0 ? (c.idle_every ?? 1) : (c.send_every ?? 1))
 /** Passou disto sem contato: atrasada. 2,5 contatos + 1 min de folga, a mesma regra do alerta de offline do servidor. */
-export const lateAfterS = (c: { interval_min: number; send_every?: number; idle_every?: number; env_sensor?: number }) => contactS(c) * 2.5 + 60
+export const lateAfterS = (c: { interval_min: number; send_every?: number; idle_every?: number; env_sensor?: number }, bk = 0) =>
+  Math.max(contactS(c) * 2.5 + 60, bk > 0 ? 5400 : 0) // em recuo (internet ruim) a placa só tenta de hora em hora
 
 /** A estação falou com o servidor dentro do esperado (o envio pode ser só o sinal de vida, sem leitura de sensor). */
-export function isSeen(s: { last_seen: number | null; config: { interval_min: number; send_every?: number } }, now = serverNow()) {
-  return !!s.last_seen && now - s.last_seen < lateAfterS(s.config)
+export function isSeen(s: { last_seen: number | null; sync?: { bk: number } | null; config: { interval_min: number; send_every?: number } }, now = serverNow()) {
+  return !!s.last_seen && now - s.last_seen < lateAfterS(s.config, s.sync?.bk)
 }
 
 /** Qualidade do sinal Wi-Fi a partir do RSSI (dBm). */
@@ -141,9 +142,9 @@ export const wifiLabel = (rssi: number) => (rssi >= -60 ? 'ótimo' : rssi >= -70
 export const wifiColor = (rssi: number) => (rssi >= -60 ? '#4ade80' : rssi >= -70 ? '#a3e635' : rssi >= -80 ? '#fbbf24' : '#f87171')
 
 /** Online: o último contato (envio ou sinal de vida) ou, sem ele, a última leitura está dentro do esperado. */
-export function isOnline(s: { last_seen?: number | null; latest: { ts: number } | null; config: { interval_min: number; send_every?: number } }, now = serverNow()) {
+export function isOnline(s: { last_seen?: number | null; sync?: { bk: number } | null; latest: { ts: number } | null; config: { interval_min: number; send_every?: number } }, now = serverNow()) {
   const t = Math.max(s.last_seen ?? 0, s.latest?.ts ?? 0)
-  return t > 0 && now - t < lateAfterS(s.config)
+  return t > 0 && now - t < lateAfterS(s.config, s.sync?.bk)
 }
 
 /** A última leitura de sensor ainda vale (para desenhar vento e temperatura no mapa). */

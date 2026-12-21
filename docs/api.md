@@ -27,7 +27,7 @@ O sha256 do corpo vazio (`GET`, `DELETE`) é o de uma string vazia. Quem interce
 
 ### Estação por HTTP assinado
 
-Para quem não quer ou não pode usar HTTPS (o ESP32 gasta menos sem TLS). Protege contra **forjar** dados, não contra **espionar**: o conteúdo continua legível na rede.
+Para quem não quer ou não pode usar HTTPS (o ESP32 gasta menos sem TLS). Protege contra **forjar** dados, não contra **espionar**: o conteúdo continua legível na rede. A estação entra nesse modo sozinha quando o campo `http_plain` da configuração é 1 (veja [firmware.md](firmware.md#envio-por-http-assinado)).
 
 ```
 X-Station: id da estação
@@ -69,7 +69,7 @@ X-Sig:     HMAC-SHA256(sha256hex(chave), "<id>|<nonce>|<corpo>")
 | `vbat` | V | 0 a 5 (0 = sem bateria, placa na USB) |
 | `rssi` | dBm | -120 a 0 |
 
-O servidor carimba cada leitura com `agora - age`. Uma leitura solta (sem `batch`) também é aceita. O lote tem de 1 a 24 leituras. `temp`, `hum`, `pres`, `wind`, `gust`, `dir` e `rain` podem faltar (sensor não instalado ou sem resposta, umidade no MS5611, direção com vento abaixo de 0,5 m/s): vêm ausentes ou `null` e ficam vazios no banco. `vbat` e `rssi` são esperados em toda leitura.
+O servidor carimba cada leitura com `agora - age`. Uma leitura solta (sem `batch`) também é aceita. O lote tem de 1 a 24 leituras (até 100 no formato 3). `temp`, `hum`, `pres`, `wind`, `gust`, `dir` e `rain` podem faltar (sensor não instalado ou sem resposta, umidade no MS5611, direção com vento abaixo de 0,5 m/s): vêm ausentes ou `null` e ficam vazios no banco. `vbat` e `rssi` são esperados em toda leitura.
 
 **Controle de qualidade.** Cada medida é conferida contra a faixa física de [`shared/board-schema.json`](../shared/board-schema.json) (temperatura de -60 a 90 °C, umidade de 0 a 100 %, pressão de 300 a 1100 hPa, vento até 120 m/s, rajada até 150 m/s, direção de 0 a 360°, chuva até 200 mm por leitura, bateria de 0 a 5 V, sinal de -120 a 0 dBm). Uma medida fora da faixa, não numérica ou obrigatória e ausente vira vazia; as outras medidas da mesma leitura são guardadas, e o descarte vira o evento `qc` (`{"discarded":[{"k":"hum","got":140,"age":120}],"stale":0}`), que aparece no diagnóstico da estação. Antes o lote inteiro era recusado, e a estação o reenviava a cada ciclo até descartá-lo. Leituras com mais de 7 dias (`age` > 604800) são descartadas: o carimbo seria um chute.
 
@@ -90,7 +90,44 @@ Para gastar menos rádio, o firmware 0.5 em diante manda o lote **em colunas**: 
 }
 ```
 
-`t` são as idades (como `age`). `vb` é a bateria de cada leitura; `vbat`/`rssi` no topo são os do momento do envio. A resposta traz `"fmt": 2`: a estação vê isso e passa a usar as colunas. Um servidor que não entender responde `422`, e a estação volta ao formato de objetos. Os dois formatos convivem.
+`t` são as idades (como `age`). `vb` é a bateria de cada leitura; `vbat`/`rssi` no topo são os do momento do envio. A resposta traz `"fmt"` (2 ou mais): a estação vê isso e passa a usar as colunas. Um servidor que não entender responde `422`, e a estação volta ao formato de objetos. Os dois formatos convivem.
+
+### Formato 3: diário na placa e confirmação (firmware 0.8+)
+
+A placa 0.8 guarda **todas** as leituras num diário na flash (veja [firmware.md](firmware.md#diário-de-leituras-desde-a-08)) e numera cada uma (`seq`, de 1 em diante). O formato 3 leva esses números e as medidas do padrão OMM; o servidor grava cada `seq` uma vez só e **confirma** o que recebeu, para a placa saber o que ainda precisa reenviar.
+
+```json
+{
+  "v": 3, "cfg": 3, "fw": "0.8.0", "vbat": 3.91, "rssi": -58,
+  "log": 2882400018, "lo": 1,
+  "seq": [41, 42, 43],
+  "ts":  [1797007200, 1797007800, 0],
+  "t":   [0, 0, 45],
+  "temp": [22.5, 22.1, 21.8], "hum": [58, 59, 60], "pres": [835.1, 835.0, 834.9],
+  "wind": [3.2, 2.9, 3.5], "gust": [5.5, 5.1, 6.1], "dir": [210, 205, null],
+  "rain": [0, 0.28, 0], "vb": [3.90, 3.91, 3.91],
+  "tmin": [null, null, null], "tmax": [null, null, null], "dsd": [null, null, null],
+  "gdir": [null, null, null], "gat": [null, null, null], "rr": [null, null, null], "n": [null, null, null]
+}
+```
+
+- `log` identifica o diário (um número aleatório criado quando a flash está vazia; muda se alguém apagar a flash inteira). `lo` é o `seq` mais antigo que a placa ainda guarda: o que ficou para trás do anel não volta.
+- `ts` é a hora UTC da leitura, em segundos. `0` significa que a placa ainda não sabia a hora (primeiro envio depois de ligar, sem NTP); nesse caso `t` é a idade em segundos, e `null` quer dizer que nem a idade se sabe (leitura de uma energização anterior sem hora). O servidor estima o carimbo contando para trás do envio, um intervalo (`interval_min`) por posição.
+- Com `ts`, a leitura vale até a retenção (400 dias), não só 7 dias, porque o diário guarda meses. Hora mais de 10 min no futuro (relógio errado) descarta a leitura, que ainda conta para a confirmação.
+- As colunas `tmin`, `tmax` (°C, valores de 1 min), `dsd` (σθ da direção, graus), `gdir` e `gat` (direção da rajada máxima e segundos desde o início do período até ela), `rr` (intensidade máxima da chuva em 1 min, mm/h) e `n` (completude do período, % de amostras válidas) são do padrão OMM. O firmware 0.8 as preenche (`tmin`/`tmax` só no modo contínuo; no modo janela vão vazias e o servidor usa `temp`). Fora da faixa viram vazias e entram no evento `qc`. `n` é a pior completude entre a biruta e o ambiente.
+- Até 100 leituras por envio (a placa manda 48).
+
+**Resposta** (além dos campos de sempre): `"fmt": 3`, `"now"` (a hora do servidor em segundos UTC no instante da resposta: a placa acerta o relógio por ela, e a resposta é assinada), `"log"` (o mesmo diário) e `"ack"`, o **maior `seq` contínuo** que o servidor recebeu desse diário. A placa avança o ponteiro "enviado até" para o `ack` e só então apaga, na prática, o atraso. Leitura que o servidor viu mas descartou (hora absurda) conta para o `ack`, senão a placa a reenviaria para sempre. Uma leitura mais nova mandada antes do atraso fica gravada, mas não puxa o `ack` por cima do buraco.
+
+Reenvios (resposta perdida, ou a placa que religou e voltou ao último ponto salvo) chegam com o mesmo `seq` e são ignorados (`duplicates`), então a chuva nunca conta em dobro. Um `log` diferente do guardado (flash apagada) recomeça a contagem. O envio sem leituras (sinal de vida) também recebe o `ack`.
+
+O envio traz ainda `en` (opcional): os tempos que a placa passou em cada estado desde o último envio bom, para o site calcular o consumo real: `{"s": período em s, "a": ms acordada, "w": ms com o Wi-Fi ligado (contido em `a`), "l": ms em light sleep, "p": despertos por pulso do anemômetro, "r": despertos por basculada, "o": envios bons, "f": falhas}`. O servidor valida (a soma de `a` e `l` não passa do período) e guarda em `energy_log` por 60 dias; `GET /api/stations/:id/energy?days=N` (1 a 30, padrão 7) devolve as linhas.
+
+O envio traz ainda `bk` (inteiro, opcional): quantos envios a placa pulou pelo recuo desde o último bom. O servidor guarda `sync` na estação (`{"at","late","bk"}`: quando, quantas leituras do envio eram atrasadas, e `bk`); o site mostra "em recuo" e "dados atrasados chegando", e o alerta de estação offline espera até 90 min enquanto `bk` > 0.
+
+`GET /api/ota/firmware.bin` aceita `Range: bytes=a-b` e responde `206` com `Content-Range` (a placa retoma o download de onde parou).
+
+Desde a 0.8 o firmware só envia no formato 3. O servidor continua aceitando os formatos antigos (2 e de objetos) de placas 0.5 a 0.7, mas nenhum firmware novo os usa.
 
 - `cfg` é a versão da configuração que a estação tem. O servidor guarda isso: o site mostra **pendente → aplicada**.
 - `fw` é a versão do firmware instalado.
@@ -102,7 +139,7 @@ Para gastar menos rádio, o firmware 0.5 em diante manda o lote **em colunas**: 
 { "ts": 1792282013, "stored": 2, "config": null, "ota": null }
 ```
 
-- `stored`: leituras gravadas. `duplicates` aparece quando parte do lote já estava guardada (reenvio).
+- `stored`: leituras gravadas. `duplicates` aparece quando parte do lote já estava guardada (reenvio). `log` e `ack` só no formato 3 (acima).
 
 - `config`: a configuração completa quando `cfg` é diferente da versão do servidor.
 - `ota`: `{ "version", "size", "sha256" }` quando há firmware publicado **com versão diferente** da instalada. A estação baixa em `GET /api/ota/firmware.bin` (mesma credencial), confere o SHA-256 e só então grava.
@@ -114,8 +151,8 @@ Para gastar menos rádio, o firmware 0.5 em diante manda o lote **em colunas**: 
 |---|---|---|
 | `GET /api/stations` | pública | Lista com a última leitura e o resumo de 24 h (`day`). Inclui `cfg_applied`, `last_seen` e `fw_version`. |
 | `GET /api/stations/:id` | pública | Uma estação, com a configuração. |
-| `GET /api/stations/:id/readings?hours=24` | pública | Leituras em ordem de tempo (1 a 720 horas). Até 48 h, leitura a leitura; acima disso, as últimas 24 h leitura a leitura e o resto em médias por hora (marcadas com `"agg":"h"`). `?since=<unix>` devolve só as leituras depois desse instante (até 2000). `&res=raw` força leitura a leitura (exportação, até 30 dias). |
-| `GET /api/stations/:id/daily?days=30&tz=-180` | pública | Um resumo por dia (mín, máx, média, chuva, rajada, pressão), calculado do resumo por hora. `tz` é o fuso em minutos (fusos de meia hora caem na hora cheia). Com `tz=720` o dia D vai de 12 UTC de D−1 a 12 UTC de D, a convenção do INMET para a chuva diária; o site usa isso quando a preferência **Início do dia** está em 12 UTC. Até 730 dias. |
+| `GET /api/stations/:id/readings?hours=24` | pública | Leituras em ordem de tempo (1 a 720 horas). Até 48 h, leitura a leitura; acima disso, as últimas 24 h leitura a leitura e o resto em médias por hora (marcadas com `"agg":"h"`). `?since=<unix>` devolve só as leituras depois desse instante (até 2000). `&res=raw` força leitura a leitura (exportação, até 30 dias) e traz também as medidas do padrão OMM (`tmin`, `tmax`, `dir_sd`, `gust_dir`, `gust_at`, `rain_rate`, `n`) e `qc` (JSON das medidas suspeitas, por exemplo `{"temp":"s"}`). |
+| `GET /api/stations/:id/daily?days=30&tz=-180` | pública | Um resumo por dia (mín, máx, média, chuva, rajada, pressão), calculado do resumo por hora. Cada dia traz também `tmean` (média das médias horárias das horas válidas), `hum_avg`, `hum_min`, `pres_avg`, `gust_dir`, `gust_ts` (hora da rajada máxima, unix), `rr_max` (mm/h em 1 min), `hours` e `hours_ok` (horas com leitura e horas válidas, com 75 % das leituras esperadas), `qc_s` (leituras suspeitas) e `complete` (24 horas válidas; só então a média diária vale). `tz` é o fuso em minutos (fusos de meia hora caem na hora cheia). Com `tz=720` o dia D vai de 12 UTC de D−1 a 12 UTC de D, a convenção do INMET para a chuva diária; o site usa isso quando a preferência **Início do dia** está em 12 UTC. Até 730 dias. |
 | `GET /api/stations/:id/events?limit=50` | pública | Eventos do firmware (reinícios, atualizações, modo bancada). |
 | `GET /api/stations/:id/firmware` | pública | Firmware publicado e instalado. |
 | `GET /api/layout` | pública | Ordem dos cartões de gráfico e cenário do topo da página da estação: `{ "order": ["temp","hum","wind","pres","rain","windrose"], "scene": "animada" }`. `scene` é `animada`, `foto` ou `diorama`. |
@@ -125,6 +162,14 @@ Para gastar menos rádio, o firmware 0.5 em diante manda o lote **em colunas**: 
 | `POST /api/stations/:id/key` | admin | Gera uma chave nova. A antiga deixa de valer. |
 | `POST /api/stations/:id/claim` | admin | Gera um **código de pareamento** (veja abaixo). |
 | `DELETE /api/stations/:id` | admin | Apaga a estação, as leituras e o firmware. |
+
+### Ficha do local
+
+`PUT /api/stations/:id` aceita `site` (e `GET` o devolve): `h_wind`, `h_temp`, `h_rain` (m acima do solo), `z0` (rugosidade, m), `exposure` (classe 1 a 5), `model_wind`, `model_temp`, `model_rain`, `model_pres` (texto de até 60 caracteres) e `cal_wind`, `cal_temp`, `cal_rain` (data `AAAA-MM-DD`). Valor fora da faixa ou inválido vira vazio. A ficha fica fora da configuração da placa: a estação nunca a recebe.
+
+### Controle de qualidade
+
+O servidor guarda toda leitura válida e marca em `readings.qc` a medida suspeita: salto de mais de 5 °C, 25 % de umidade ou 2 hPa em até 10 min, rajada menor que o vento médio, ou mínima acima (máxima abaixo) da temperatura do período. Na hora, a leitura entra em `qc_s` quando está marcada ou quando temperatura ou pressão ficaram idênticas em 6 ou mais leituras da hora (sensor travado).
 
 ### Criar uma estação
 
@@ -157,7 +202,7 @@ Campos com os limites que o servidor aplica (valores fora da faixa são ajustado
 | `temp_offset` | -10 a 10 (°C somados) | `hum_offset` | -20 a 20 (pontos de umidade) |
 | `pres_offset` | -20 a 20 (hPa somados) | `idle_every` | 1 a 12 |
 
-Os pinos (`pin_*`) seguem as regras de [firmware.md](firmware.md#configuração-remota); `pin_vbat` e `pin_i2c_pwr` são opcionais e 255 significa não usado. Sensores e pinos (`env_sensor`, `has_wind`, `has_vane`, `has_rain` e `pin_*`) só mudam por um administrador: num `PUT` de um dono que não é administrador esses campos são ignorados, como no site.
+Os pinos (`pin_*`) seguem as regras de [firmware.md](firmware.md#configuração-remota); `pin_vbat`, `pin_i2c_pwr` e `pin_vane_pwr` (VCC só da biruta, ligado a cada leitura de direção) são opcionais e 255 significa não usado. Sensores e pinos (`env_sensor`, `has_wind`, `has_vane`, `has_rain` e `pin_*`) só mudam por um administrador: num `PUT` de um dono que não é administrador esses campos são ignorados, como no site.
 
 ## Login com Google, papéis e donos
 

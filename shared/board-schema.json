@@ -19,10 +19,11 @@
     {"key": "charge_above_v",      "fw": "chargeAboveV",      "def": 0,    "min": 0,    "max": 5},
     {"key": "charge_interval_min", "fw": "chargeIntervalMin", "def": 5,    "min": 1,    "max": 60,     "int": true},
     {"key": "send_every",          "fw": "sendEvery",         "def": 3,    "min": 1,    "max": 12,     "int": true},
-    {"key": "continuous_wind",     "fw": "continuousWind",    "def": 0,    "min": 0,    "max": 1,      "int": true},
+    {"key": "continuous_wind",     "fw": "continuousWind",    "def": 1,    "min": 0,    "max": 1,      "int": true},
     {"key": "urgent_gust_kmh",     "fw": "urgentGustKmh",     "def": 0,    "min": 0,    "max": 200,    "int": true},
     {"key": "bench_min",           "fw": "benchMin",          "def": 2,    "min": 0,    "max": 30,     "int": true},
     {"key": "wifi_tx_save",        "fw": "wifiTxSave",        "def": 0,    "min": 0,    "max": 1,      "int": true},
+    {"key": "http_plain",          "fw": "httpPlain",         "def": 0,    "min": 0,    "max": 1,      "int": true},
     {"key": "idle_every",          "fw": "idleEvery",         "def": 1,    "min": 1,    "max": 12,     "int": true},
     {"key": "env_sensor",          "fw": "envSensor",         "def": 1,    "min": 0,    "max": 3,      "int": true},
     {"key": "has_wind",            "fw": "hasWind",           "def": 1,    "min": 0,    "max": 1,      "int": true},
@@ -35,11 +36,12 @@
     {"key": "pin_wind",            "fw": "pinWind", "pin": true, "def": 4, "min": 0, "max": 21, "int": true},
     {"key": "pin_rain",            "fw": "pinRain", "pin": true, "def": 3, "min": 0, "max": 21, "int": true, "pinMax": 5},
     {"key": "pin_vbat",            "fw": "pinVbat", "pin": true, "def": 0, "min": 0, "max": 255, "int": true, "pinMax": 4, "optional": true},
-    {"key": "pin_i2c_pwr",         "fw": "pinI2cPwr", "pin": true, "def": 255, "min": 0, "max": 255, "int": true, "optional": true}
+    {"key": "pin_i2c_pwr",         "fw": "pinI2cPwr", "pin": true, "def": 255, "min": 0, "max": 255, "int": true, "optional": true},
+    {"key": "pin_vane_pwr",        "fw": "pinVanePwr", "pin": true, "def": 255, "min": 0, "max": 255, "int": true, "optional": true}
   ],
   "pins": {
     "usable": [0, 1, 2, 3, 4, 5, 6, 7, 10, 20, 21],
-    "_": "8 e 9 são de boot, 11 a 17 da flash, 18 e 19 da USB. pin_i2c_pwr = 255 quer dizer não usado (VCC dos módulos no 3V3); pin_vbat = 255, sem bateria (só USB). pinMax: chuva só 0-5 (acorda do deep sleep) e bateria só 0-4 (ADC1)."
+    "_": "8 e 9 são de boot, 11 a 17 da flash, 18 e 19 da USB. pin_i2c_pwr = 255 quer dizer não usado (VCC dos módulos no 3V3); pin_vane_pwr = 255, o AS5600 fica ligado o tempo todo (com o pino, o firmware o liga só na hora de ler a direção); pin_vbat = 255, sem bateria (só USB). pinMax: chuva só 0-5 (acorda do deep sleep) e bateria só 0-4 (ADC1)."
   },
   "battery_chems": ["li", "lfp", "lipo", "aa"],
   "battery_curves": {

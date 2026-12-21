@@ -71,7 +71,7 @@ npm run db:local && npm run seed:local && npm run dev
 
 ## Documentation
 
-The detailed documentation is in Portuguese (Brazil), in [docs/](docs/): [first station, step by step with screenshots](docs/guia-primeira-estacao.md), [architecture](docs/arquitetura.md), [hardware](docs/hardware.md), [firmware](docs/firmware.md), [deployment](docs/implantacao.md), [API](docs/api.md), [energy](docs/energia.md), [calibration](docs/calibracao.md), [troubleshooting](docs/solucao-de-problemas.md). Translations are welcome (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+The detailed documentation is in Portuguese (Brazil), in [docs/](docs/): [first station, step by step with screenshots](docs/guia-primeira-estacao.md), [architecture](docs/arquitetura.md), [hardware](docs/hardware.md), [firmware](docs/firmware.md), [deployment](docs/implantacao.md), [API](docs/api.md), [energy](docs/energia.md), [measurement standards (WMO)](docs/padroes-de-medicao.md), [optional circuits](docs/circuitos-opcionais.md), [calibration](docs/calibracao.md), [troubleshooting](docs/solucao-de-problemas.md). Translations are welcome (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 ## Known limits
 

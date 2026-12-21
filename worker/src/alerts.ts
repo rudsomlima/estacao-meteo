@@ -218,7 +218,7 @@ export async function evaluateAfterIngest(env: Env, st: AlertStation, last: Aler
 
 /** Chamada pelo cron: estações que pararam de enviar. */
 export async function evaluateOffline(env: Env) {
-  const { results } = await env.DB.prepare('SELECT id, name, city, config, last_seen, owner_email FROM stations').all<{ id: string; name: string; city: string; config: string; last_seen: number | null; owner_email: string | null }>()
+  const { results } = await env.DB.prepare('SELECT id, name, city, config, last_seen, owner_email, sync FROM stations').all<{ id: string; name: string; city: string; config: string; last_seen: number | null; owner_email: string | null; sync: string | null }>()
   const now = Math.floor(Date.now() / 1000)
   const cache = new Map<string, TgSettings>()
   for (const s of results) {
@@ -230,7 +230,10 @@ export async function evaluateOffline(env: Env) {
     const cfg = parseConfig(s.config)
     // envia em lote: o tempo esperado entre contatos é intervalo × lote
     const expected = cfg.interval_min * Math.max(1, cfg.send_every) * 60
-    const limit = Math.max(tg.rules.offline.min * 60, expected * 2.5)
+    // a placa em recuo (internet ruim) só tenta de hora em hora: não é queda enquanto o último envio informou o recuo
+    let bk = 0
+    try { bk = s.sync ? Number((JSON.parse(s.sync) as { bk?: number }).bk) || 0 : 0 } catch { /* sem informação */ }
+    const limit = Math.max(tg.rules.offline.min * 60, expected * 2.5, bk > 0 ? 5400 : 0)
     if (now - s.last_seen < limit) continue
     const minutes = Math.round((now - s.last_seen) / 60)
     await transition(env, tg, s.id, 'offline', 'offline', () =>

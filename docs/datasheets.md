@@ -24,7 +24,7 @@ Os PDFs não ficam no repositório (são dos fabricantes). Baixe sempre a revis�
 |---|---|---|
 | Endereço I²C | 0x36, fixo | `AS5600_ADDR` em `firmware/src/config.h` |
 | Alimentação | 3,0 a 3,6 V com VDD5V e VDD3V3 juntos, ou 4,5 a 5,5 V | Placa ligada em 3,3 V |
-| Consumo | NOM 6,5 mA; LPM1 3,4; LPM2 1,8; LPM3 1,5 mA. **Não há modo de repouso** | Firmware usa LPM3; `pin_i2c_pwr` corta tudo no deep sleep |
+| Consumo | NOM 6,5 mA; LPM1 3,4; LPM2 1,8; LPM3 1,5 mA. **Não há modo de repouso** | Firmware usa LPM3; `pin_i2c_pwr` corta tudo no deep sleep; `pin_vane_pwr` o liga só na hora de ler (~10 ms de partida, *medir*) |
 | Tempo para ligar | alguns ms (*conferir*) | `i2cPower()` espera 10 ms; `vaneStart()` tenta 5 vezes |
 | Registradores | CONF 0x07-0x08, STATUS 0x0B, RAW ANGLE 0x0C-0x0D | STATUS e ângulo lidos numa transação só |
 | Ímã | **diametral**, recomendado Ø6 × 2,5 mm; campo **vertical (Bz)** de 30 a 90 mT no silício, num círculo de 1 mm de raio; 0,5 a 3 mm de distância, conforme o ímã | Ímã axial 6 × 3 em pé funciona (é magnetizado de lado em relação ao chip); um diametral dá ângulo mais linear |

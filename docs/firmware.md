@@ -85,7 +85,7 @@ Escolhem-se o sensor de ambiente e os GPIOs no **assistente da placa**, com a pl
 | 2 | MS5611 (GY-63) | 0x77 (CSB no GND) ou 0x76; temperatura e pressão, **sem umidade** (o site mostra "—") |
 | 3 | BME280 + MS5611 | BME280 em 0x76 (temperatura e umidade) e MS5611 em 0x77 (pressão) |
 
-Pinos (`pin_sda`, `pin_scl`, `pin_wind`, `pin_rain`, `pin_vbat`), padrão 6, 7, 4, 3, 0. `pin_i2c_pwr` é opcional (255 = não usado, o padrão): o GPIO que alimenta os módulos I²C e é desligado no deep sleep ([hardware.md](hardware.md#alimentação-dos-sensores-pelo-gpio)). Em placa alimentada só pela USB, sem bateria nem divisor, marque **Bateria (ADC)** como *Não usado* (`pin_vbat` = 255; firmware 0.6.3 ou mais novo): o pino solto pode indicar tensão falsa, e a estação dorme 1 hora por achar que a bateria está crítica. Regras, iguais no site, no servidor e no firmware: sem repetir pino; GPIO0 a 7, 10, 20 e 21 (ficam de fora 8 e 9 de boot, 11 a 17 da flash, 18 e 19 da USB); o da chuva precisa acordar do deep sleep (0 a 5); o da bateria precisa ser ADC1 (0 a 4) ou 255 (sem bateria). O servidor responde 422 a um conjunto inválido, e o firmware ignora um conjunto inválido. Mudar um pino reinicia a placa ao receber a configuração. A fiação tem de estar igual ao configurado.
+Pinos (`pin_sda`, `pin_scl`, `pin_wind`, `pin_rain`, `pin_vbat`), padrão 6, 7, 4, 3, 0. `pin_vane_pwr` é opcional (255 = não usado, o padrão): o GPIO que alimenta só o AS5600, ligado a cada leitura de direção ([hardware.md](hardware.md#alimentação-só-da-biruta-modo-contínuo)). `pin_i2c_pwr` é opcional (255 = não usado, o padrão): o GPIO que alimenta os módulos I²C e é desligado no deep sleep ([hardware.md](hardware.md#alimentação-dos-sensores-pelo-gpio)). Em placa alimentada só pela USB, sem bateria nem divisor, marque **Bateria (ADC)** como *Não usado* (`pin_vbat` = 255; firmware 0.6.3 ou mais novo): o pino solto pode indicar tensão falsa, e a estação dorme 1 hora por achar que a bateria está crítica. Regras, iguais no site, no servidor e no firmware: sem repetir pino; GPIO0 a 7, 10, 20 e 21 (ficam de fora 8 e 9 de boot, 11 a 17 da flash, 18 e 19 da USB); o da chuva precisa acordar do deep sleep (0 a 5); o da bateria precisa ser ADC1 (0 a 4) ou 255 (sem bateria). O servidor responde 422 a um conjunto inválido, e o firmware ignora um conjunto inválido. Mudar um pino reinicia a placa ao receber a configuração. A fiação tem de estar igual ao configurado.
 
 ## Medição
 
@@ -243,14 +243,18 @@ Se a direção girar ao contrário, troque `DIR_SIGN` para `-1` em [config.h](..
 | [`power.cpp`](../firmware/src/power.cpp) | Sono (deep sleep, ou acordada com o cabo), nível de bateria com histerese, intervalo. |
 | [`uplink.cpp`](../firmware/src/uplink.cpp) | Decide se é hora de enviar, abre o portal ou conecta, envia e confirma a configuração. |
 | [`state.cpp`](../firmware/src/state.cpp) | O estado do ciclo na memória RTC (sobrevive ao deep sleep). |
+| [`datalog.cpp`](../firmware/src/datalog.cpp) | Diário de leituras: número de sequência, lote na RTC, gravação na flash, ponto de envio. |
+| [`datalog_core.h`](../firmware/src/datalog_core.h) | O anel de setores e o formato do registro (regra pura, testada no computador em `test/test_datalog`). |
 | [`diag.cpp`](../firmware/src/diag.cpp) | Estado do ciclo para os comandos USB `diag` e `body`. |
-| [`wind.cpp`](../firmware/src/wind.cpp) | Pulsos em light sleep, vento e rajada pelo tempo entre pulsos, direção vetorial ponderada pelo vento (sem direção abaixo de 0,5 m/s), chuva. |
+| [`wind.cpp`](../firmware/src/wind.cpp) | Pulsos em light sleep, vento e rajada pelo tempo entre pulsos, direção por vetores unitários sem as amostras de calmaria, σθ, hora e direção da rajada, leitura do ambiente a cada minuto, chuva e sua intensidade. |
+| [`windmath.h`](../firmware/src/windmath.h) | As contas dessas medidas sem Arduino (Yamartino, rajada por anel de pulsos, chuva por minuto, acumulador do ambiente), testadas em `test/test_windmath`. |
+| [`clock.cpp`](../firmware/src/clock.cpp) | Acerto do relógio pela hora do servidor, deriva do oscilador e correção do tempo de sono. |
 | [`sensors.cpp`](../firmware/src/sensors.cpp) | BME280, MS5611, AS5600, bateria, ângulo do norte pela serial. |
 | [`net.cpp`](../firmware/src/net.cpp) | Wi-Fi rápido, portal cativo, envio do lote em colunas, HTTPS validado com as raízes de `roots.h`. |
 | [`auth.cpp`](../firmware/src/auth.cpp) | HMAC-SHA256 (mbedtls) dos pedidos e conferência da resposta do servidor. |
 | [`ota.cpp`](../firmware/src/ota.cpp) | Atualização pelo ar com conferência de tamanho e SHA-256; prova da versão nova e volta automática. |
 | [`guard.cpp`](../firmware/src/guard.cpp) | Vigia da acordada: dorme e tenta de novo se a acordada travar. |
-| [`logic.h`](../firmware/src/logic.h) | Regras puras (pinos, bateria com histerese, intervalo, velocidade do vento), testadas no computador. |
+| [`logic.h`](../firmware/src/logic.h) | Regras puras (pinos, bateria com histerese, intervalo, velocidade do vento, deriva do relógio e alinhamento à fronteira), testadas no computador. |
 | [`usblink.cpp`](../firmware/src/usblink.cpp) | Conversa com o site pela USB (JSON), detecção do computador plugado. |
 | [`bench.cpp`](../firmware/src/bench.cpp) | Página local do modo calibração e teste. |
 | [`events.cpp`](../firmware/src/events.cpp) | Registro de reinícios e atualizações na RTC, enviado com o lote. |
@@ -265,7 +269,8 @@ As regras puras de [`logic.h`](../firmware/src/logic.h) têm testes em [`firmwar
 
 ## Envio dos dados
 
-- **Em colunas (0.5+).** Uma lista por medida em vez de um objeto por leitura: menos bytes, menos tempo de rádio. O servidor confirma com `"fmt": 2` e a estação passa a usar; se recusar, ela volta ao formato antigo. Detalhes em [api.md](api.md#formato-em-colunas-firmware-05).
+- **Em colunas.** Uma lista por medida em vez de um objeto por leitura: menos bytes, menos tempo de rádio. Desde a 0.8 é o único formato que a placa envia (o servidor ainda aceita os antigos). Detalhes em [api.md](api.md#formato-em-colunas-firmware-05).
+- **Formato 3, com diário e confirmação (0.8+).** Cada leitura vai com número de sequência e hora UTC, e o servidor confirma até onde recebeu. Em [api.md](api.md#formato-3-diário-na-placa-e-confirmação-firmware-08).
 - **Uma conexão por acordada.** O envio, a confirmação da configuração e a atualização reaproveitam a mesma conexão TLS: o aperto de mão, que é o trecho mais caro, acontece uma vez.
 - **HTTPS validado.** O certificado do servidor é conferido com as raízes embutidas em [`roots.h`](../firmware/src/roots.h) (as que a Cloudflare usa; gere de novo com `python tools/make_roots.py cacert.pem`). Se a validação falhar, os envios seguem **assinados** (a chave nunca viaja e a resposta é conferida pela assinatura) e a estação registra o evento `tls`, que aparece no diagnóstico do site.
 - **Direção e umidade ausentes.** Sem biruta a direção vai vazia (o site mostra "—"), em vez de repetir a última; o MS5611 manda a umidade vazia.
@@ -281,6 +286,53 @@ Quando o motivo do reinício **não** é o acordar normal do deep sleep (queda d
 
 **Idade das leituras e eventos (desde a 0.6.5).** É contada pelo contador do RTC, que não salta quando o NTP acerta a hora. Antes, a primeira leitura e os eventos anotados logo depois de ligar chegavam ao site com dias de atraso.
 
+## Medidas no padrão OMM (desde a 0.8)
+
+As contas ficam em [`windmath.h`](../firmware/src/windmath.h), sem Arduino, com testes no computador.
+
+- **Vento.** A média escalar sai do período entre pulsos. A **direção média** é a média de vetores unitários (cos, sen) das leituras da biruta, **sem as de calmaria** (vento instantâneo abaixo de 0,5 m/s, quando há anemômetro). O **σθ** (`dsd`) é o desvio-padrão da direção pelo método de Yamartino sobre as mesmas leituras. A **rajada** é a maior média de `gust_window_s` segundos que termina num pulso; guarda-se a hora em que ela terminou (`gat`, segundos desde o início do período) e a **direção** média das leituras dentro dessa janela (`gdir`). A biruta é lida 4 vezes por segundo em medições de até 30 s e 1 vez por segundo nas mais longas.
+- **Temperatura e umidade (só no modo contínuo).** Dentro da medição de vento, o sensor de ambiente é lido **uma vez por minuto** (no meio de cada minuto): o ambiente é iniciado uma vez por período e depois só se dispara a medição (BME280 forçado; MS5611 com OSR 4096). A leitura gravada é a média do período; `tmin` e `tmax` são os extremos dos valores de 1 min. No modo janela (uma leitura por ciclo) `tmin` e `tmax` vão vazios. O ponto de orvalho não é calculado na placa (o servidor o tira da temperatura e da umidade).
+- **Chuva.** Além do total, a placa guarda o maior número de basculadas dentro de um mesmo minuto (contadas pelo uptime, na RAM RTC, também durante o deep sleep). A intensidade (`rr`, mm/h) é esse máximo × `mm_per_tip` × 60. Funciona nos dois modos.
+- **Completude (`n`).** Percentual do que se esperava e foi medido: a pior entre as leituras da biruta que responderam e as leituras de 1 min do ambiente (no modo janela, a leitura única).
+
+### Relógio
+
+- **Hora pelo servidor.** A resposta de cada envio assinado traz `now` (UTC); a placa soma metade do tempo do pedido e, se a diferença para o relógio dela passar de 1 s, acerta o relógio. O NTP continua no boot a frio (o certificado só valida com o relógio certo), mas só se a hora ainda não estiver certa.
+- **Deriva do oscilador.** O oscilador RC interno adianta ou atrasa. A cada acerto com pelo menos 1 h desde o anterior a placa estima a deriva em ppm (limitada a ±5 %), mistura com a estimativa anterior e **corrige o tempo de sono** (`sleepFor`). Fica na RAM RTC e na NVS (no máximo uma gravação por dia).
+- **Ciclos alinhados.** Com a hora certa, o próximo despertar mira o próximo múltiplo de `interval_min` em UTC (:00, :10, :20...) e, no modo contínuo, o período termina nessa fronteira (o primeiro pode sair mais curto). Sem hora, segue como antes. No modo contínuo o envio acontece entre períodos, então o vento deixa de ser medido por alguns segundos a cada ciclo (a diferença entre o intervalo e o período medido).
+- **Carimbo.** Cada leitura leva `ts` em UTC (fim do período). Antes do primeiro acerto, `ts` = 0 mais o uptime e o número da energização; o primeiro acerto converte as pendentes da mesma energização.
+
+## Diário de leituras (desde a 0.8)
+
+Antes, as leituras esperavam o envio numa lista de 12 posições na memória RTC (cerca de 2 h a cada 10 min), que se perdia numa queda de tensão. Agora cada leitura recebe um **número de sequência** (`seq`) e vai para dois lugares:
+
+1. o **lote na memória RTC** (até 32 leituras), que atravessa o deep sleep;
+2. o **diário na flash**, na partição `spiffs` da tabela de partições padrão (1408 KB que o firmware não usava), tratada como memória bruta, sem sistema de arquivos. O lote é gravado nele a cada 32 leituras (~5 h a cada 10 min), antes de qualquer reinício pedido (OTA, mudança de modo, reinício pelo site ou pela USB) e a cada leitura enquanto a bateria está em economia. Uma queda de energia perde, no pior caso, as leituras que ainda estavam só na RTC.
+
+O diário é um anel de setores de 4 KB; cada setor guarda 102 registros de 40 bytes com CRC e começa com um cabeçalho (marca, id do diário, primeiro `seq`). Cabem cerca de 35 900 leituras, **~250 dias a cada 10 min**. Quando enche, apaga o setor mais antigo. Cada setor é apagado uma vez por volta do anel (a cada ~250 dias), então o desgaste da flash é desprezível. Uma queda de energia no meio de uma gravação deixa um registro ou um setor inválido, que o CRC recusa; o resto continua legível.
+
+**Confirmação.** A estação só considera enviada a leitura que o servidor confirmou (`ack`). O ponto "enviado até" fica na RTC e é regravado na memória NVS a cada 100 leituras confirmadas ou a cada 6 h. Depois de uma queda de energia a placa retoma desse ponto: no máximo 100 leituras vão em dobro, e o servidor as ignora pelo `seq`. Se a internet some por dias, o diário acumula e, quando ela volta, a placa esvazia o atraso em até 5 envios por conexão (se a bateria estiver normal ou carregando), com o ponteiro andando a cada confirmação.
+
+**Hora.** Cada leitura leva a hora UTC se a placa já a sabia. As feitas antes do primeiro NTP de uma energização recebem a hora na hora do envio, pelo contador do RTC.
+
+**Cuidados.**
+- **Apagar toda a flash** (`esptool erase_flash`, ou a opção do site) zera o diário e muda o `log`: o servidor começa a contagem de novo e o que a placa tinha guardado e não enviou se perde. Avise isso antes de recomendar o apagamento total.
+- Gravar só o aplicativo (`0x10000`) ou a imagem completa de fábrica (`0x0`) **não** mexe no diário.
+- Uma tabela de partições personalizada sem `spiffs` deixa o diário só na RTC (até 32 leituras, sem sobreviver a uma queda de energia). Nunca mude a tabela de partições: isso obrigaria a gravar a imagem completa e apagaria Wi-Fi e chave.
+- Comando USB `diag`: mostra `unsent` (sem confirmação), `log_id`, `log_seq`, `log_ack`, `log_lo`. O comando `body` mostra o corpo do próximo envio (as mais antigas sem confirmação).
+
+## Contabilidade de energia (desde a 0.8)
+
+[`account.cpp`](../firmware/src/account.cpp) soma, na RAM RTC, o tempo acordado, com o Wi-Fi ligado e em light sleep, os despertos por pulso e por chuva e os envios e falhas desde o último envio bom. Tudo vai no envio (`en`, veja [api.md](api.md)) e o site mostra, no diagnóstico, os **mAh/dia** que esses tempos dão com as correntes de [`energy.ts`](../web/src/lib/energy.ts), ao lado da estimativa do modelo. Os tempos são reais; as correntes ainda são de folha de dados, então o número serve para comparar configurações (Wi-Fi mais longo que o previsto, falhas, recuo), e não como medida de amperímetro. Com a biruta num pino próprio, cada leitura de direção liga o chip por ~10 ms ([`sensors.cpp`](../firmware/src/sensors.cpp), `vaneSample`).
+
+## Internet ruim (desde a 0.8)
+
+- **Envio em blocos.** Cada conexão tem um orçamento de envios: até **10** com a bateria normal (ou carregando) e sinal acima de −75 dBm; **1** na economia, no crítico ou com sinal fraco. Com atraso de mais de 48 leituras e orçamento para esvaziá-lo, o primeiro envio leva só a **leitura mais nova** (o site fica ao vivo) e depois vêm blocos de até 48, do mais antigo para o mais novo. Com orçamento de 1, vai o bloco mais antigo. As regras estão em [`logic.h`](../firmware/src/logic.h) (`blockBudget`).
+- **Recuo progressivo.** Depois de `k` falhas seguidas a placa **pula 2^(k−1) envios devidos** (1, 2, 4, 8...), no máximo o que cabe em 60 min, e continua medindo e guardando no diário. Um envio bom zera o recuo. O boot a frio, o pedido do site (USB) e a rajada urgente (no máximo uma vez por hora) furam o recuo. O portal Wi-Fi depois de falhas segue contando só as tentativas feitas. O envio informa `bk` (quantos envios foram pulados), e o site mostra "em recuo".
+- **Falha rápida do Wi-Fi.** Se o driver informa que o roteador não está no ar (`WL_NO_SSID_AVAIL`) ou que recusou a conexão, a espera termina na hora, e a placa não repete a varredura nem tenta a potência baixa. Isso poupa a maior parte dos ~10 s de rádio de uma falha.
+- **Atualização pelo ar com retomada.** O download usa `Range`: se a conexão cair, a placa continua do byte onde parou (até 6 tentativas, na mesma acordada). Só começa com sinal acima de −75 dBm, bateria normal ou carregando e pelo menos 3 envios bons seguidos. **Retomar numa acordada seguinte não existe** (a gravação em andamento se perde ao dormir); a tentativa recomeça do zero.
+- **CSV do diário.** No modo calibração, o botão **Baixar CSV do diário** (rota `/diario.csv`, também `?desde=<seq>`) baixa o diário da flash, com a hora em UTC (ISO 8601). Serve quando a internet ficou fora por muito tempo e dá para ir até a estação com o celular.
+
 ## Atualização pelo ar (OTA)
 
 Gere o binário (`pio run`, arquivo `firmware/.pio/build/esp32c3/firmware.bin`), mude `FW_VERSION` em [config.h](../firmware/src/config.h) **antes** de compilar e publique em *Administração → Firmware* e atribua a versão às estações (a página da estação mostra só a situação, em *Configurações → Firmware pelo ar*). A estação:
@@ -294,6 +346,8 @@ Gere o binário (`pio run`, arquivo `firmware/.pio/build/esp32c3/firmware.bin`),
 ## Envio por HTTP assinado
 
 Se o endereço do site no portal começar com `http://`, a estação não manda a chave: assina cada pedido com HMAC-SHA256 (veja [api.md](api.md#estação-por-http-assinado)) e confere a assinatura da resposta antes de aplicar configuração ou firmware. Precisa do **ID da estação** no portal. Gasta menos energia que o TLS, mas o conteúdo das leituras fica legível na rede. Não vale para dados sensíveis.
+
+**Sem mexer no portal (desde a 0.8.0).** Em *Configurações → Medição e envio*, a opção **Enviar por HTTP assinado, sem TLS** (`http_plain`, desligada por padrão) troca o `https://` do endereço por `http://` só nos envios e na atualização do firmware. Funciona só com a estação já vinculada (com ID). Se o servidor ou o domínio redirecionar o HTTP para HTTPS (a opção "Sempre usar HTTPS" do Cloudflare), a placa percebe o redirecionamento, volta ao HTTPS e não tenta de novo até faltar energia. O endereço `workers.dev` aceita HTTP sem redirecionar. Estimativa: 0,5 a 1 s a menos de Wi-Fi por envio; meça no seu local.
 
 ## Segurança
 

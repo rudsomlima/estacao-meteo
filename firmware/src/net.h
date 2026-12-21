@@ -40,17 +40,21 @@ struct PostResult {
   OtaOffer ota;
   String cmd;        // comando do administrador ("restart"), entregue na resposta
   bool cfgApplied;  // a resposta trouxe uma configuração nova e ela foi aplicada: confirme logo ao servidor
+  bool hasAck;      // o servidor confirmou leituras (`ack`) deste diário (`log`)
+  uint32_t ack, log;
+  uint8_t sent;     // quantas leituras foram no corpo
 };
 
 /**
- * Envia o lote (e os eventos pendentes). Cada leitura vai com a idade em segundos, porque a estação não tem relógio.
+ * Envia as leituras (e os eventos pendentes); cada uma vai com `seq` e hora UTC.
  * Com o endereço em https:// manda a chave no cabeçalho. Com http:// a chave nunca viaja: o pedido vai assinado
  * (HMAC) com um nonce que o servidor troca a cada envio, e a resposta só é aceita se vier assinada.
  */
 PostResult postBatch(const Sample *s, uint8_t n);
 /** O corpo que um envio levaria agora (comando USB "body", para diagnóstico); não envia nada. */
-String previewBody(const Sample *s, uint8_t n, bool columns);
+String previewBody(const Sample *s, uint8_t n);
 
 /** Cabeçalhos de autenticação para outros pedidos (por exemplo, baixar o firmware). `body` vazio para GET. */
 void authHeaders(HTTPClient &http, const String &body);
 bool signedMode();
+String apiBase();        // https:// ou, com `httpPlain`, http:// (pedido assinado sem TLS)

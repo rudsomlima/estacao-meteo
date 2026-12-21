@@ -23,6 +23,7 @@ export const LIMITS: Record<string, [number, number]> = {
   urgent_gust_kmh: [0, 200],
   bench_min: [0, 30],
   wifi_tx_save: [0, 1],
+  http_plain: [0, 1],
   idle_every: [1, 12],
   env_sensor: [0, 3],
   has_wind: [0, 1],
@@ -36,8 +37,9 @@ export const LIMITS: Record<string, [number, number]> = {
   pin_rain: [0, 21],
   pin_vbat: [0, 255],
   pin_i2c_pwr: [0, 255],
+  pin_vane_pwr: [0, 255],
 }
-export const INTEGER_FIELDS = ['interval_min', 'wind_window_s', 'gust_window_s', 'samples', 'wifi_timeout_s', 'slow_factor', 'charge_interval_min', 'send_every', 'continuous_wind', 'urgent_gust_kmh', 'bench_min', 'wifi_tx_save', 'idle_every', 'env_sensor', 'has_wind', 'has_vane', 'has_rain', 'rain_both_edges', 'pin_sda', 'pin_scl', 'pin_wind', 'pin_rain', 'pin_vbat', 'pin_i2c_pwr']
+export const INTEGER_FIELDS = ['interval_min', 'wind_window_s', 'gust_window_s', 'samples', 'wifi_timeout_s', 'slow_factor', 'charge_interval_min', 'send_every', 'continuous_wind', 'urgent_gust_kmh', 'bench_min', 'wifi_tx_save', 'http_plain', 'idle_every', 'env_sensor', 'has_wind', 'has_vane', 'has_rain', 'rain_both_edges', 'pin_sda', 'pin_scl', 'pin_wind', 'pin_rain', 'pin_vbat', 'pin_i2c_pwr', 'pin_vane_pwr']
 export const SCHEMA_DEFAULTS = {
   interval_min: 10,
   wind_window_s: 8,
@@ -57,10 +59,11 @@ export const SCHEMA_DEFAULTS = {
   charge_above_v: 0,
   charge_interval_min: 5,
   send_every: 3,
-  continuous_wind: 0,
+  continuous_wind: 1,
   urgent_gust_kmh: 0,
   bench_min: 2,
   wifi_tx_save: 0,
+  http_plain: 0,
   idle_every: 1,
   env_sensor: 1,
   has_wind: 1,
@@ -74,6 +77,7 @@ export const SCHEMA_DEFAULTS = {
   pin_rain: 3,
   pin_vbat: 0,
   pin_i2c_pwr: 255,
+  pin_vane_pwr: 255,
 }
 export const USABLE_PINS = [0, 1, 2, 3, 4, 5, 6, 7, 10, 20, 21]
 /** Maior GPIO aceito por função: a chuva precisa acordar do deep sleep, a bateria ser ADC1. */

@@ -29,7 +29,9 @@ describe('pinProblem', () => {
   it('recusa pino repetido', () => expect(pinProblem({ ...DEFAULT_CONFIG, pin_rain: DEFAULT_CONFIG.pin_wind })).toMatch(/GPIO4/))
   it('recusa pino de boot', () => expect(pinProblem({ ...DEFAULT_CONFIG, pin_wind: 9 })).toMatch(/GPIO9/))
   it('recusa chuva que não acorda do deep sleep', () => expect(pinProblem({ ...DEFAULT_CONFIG, pin_rain: 10 })).toMatch(/deep sleep/))
-  it('bateria e alimentação I²C podem ficar sem uso', () => expect(pinProblem({ ...DEFAULT_CONFIG, pin_vbat: 255, pin_i2c_pwr: 255 })).toBeNull())
+  it('bateria e alimentação I²C podem ficar sem uso', () => expect(pinProblem({ ...DEFAULT_CONFIG, pin_vbat: 255, pin_i2c_pwr: 255, pin_vane_pwr: 255 })).toBeNull())
+  it('a alimentação da biruta não repete outro pino', () => expect(pinProblem({ ...DEFAULT_CONFIG, pin_vane_pwr: DEFAULT_CONFIG.pin_wind })).toMatch(/GPIO/))
+  it('a alimentação da biruta num pino livre vale', () => expect(pinProblem({ ...DEFAULT_CONFIG, pin_vane_pwr: 5 })).toBeNull())
 })
 
 describe('batteryPct', () => {

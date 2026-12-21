@@ -1,3 +1,4 @@
+import { readingsCsv } from '../lib/csv'
 import { Download, Upload } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useToken } from '../hooks/useToken'
@@ -37,11 +38,8 @@ export default function DataPanel({ stations, source }: { stations: Station[]; s
     try {
       const hours = days * 24
       const rs = source === 'api' ? await fetchReadingsRaw(id, hours) : demoHistory(id, hours)
-      const head = 'data_hora_utc,unix,temperatura_c,umidade_pct,pressao_hpa,vento_ms,rajada_ms,direcao_graus,chuva_mm,bateria_v,sinal_dbm'
-      const lines = rs.map((r) =>
-        [new Date(r.ts * 1000).toISOString(), r.ts, r.temp, r.hum, r.pres, r.wind, r.gust, r.dir, r.rain, r.vbat, r.rssi].join(','))
-      download(`${id}-${days}d.csv`, [head, ...lines].join('\n'), 'text/csv')
-      setMsg({ ok: true, text: `${rs.length} leituras exportadas (unidades do sistema: m/s, °C, mm, hPa).` })
+      download(`${id}-${days}d.csv`, readingsCsv(rs), 'text/csv')
+      setMsg({ ok: true, text: `${rs.length} leituras exportadas (hora em UTC, ISO 8601; unidades no nome de cada coluna: m/s, °C, mm, hPa).` })
     } catch {
       setMsg({ ok: false, text: 'Não foi possível exportar.' })
     }

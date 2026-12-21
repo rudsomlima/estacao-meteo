@@ -1,4 +1,5 @@
 #include "usblink.h"
+#include "datalog.h"
 #include <ArduinoJson.h>
 #include <WiFi.h>
 #include "bench.h"
@@ -122,6 +123,7 @@ bool usbHandleLine(const String &line) {
     reply(d);
     Console.flush();
     delay(300);
+    logFlush();
     ESP.restart();
   } else if (cmd == "scan") {
     // redes Wi-Fi por perto, para o site oferecer uma lista em vez de pedir o nome da rede
@@ -157,6 +159,7 @@ bool usbHandleLine(const String &line) {
     if (restart) {
       Console.flush();
       delay(300);
+      logFlush();
       ESP.restart();
     }
     usbSendNow = true;  // sem reiniciar: sai da espera, mede e envia já
@@ -170,8 +173,8 @@ bool usbHandleLine(const String &line) {
     c["dir_offset"] = cfg.dirOffset; c["slow_below_v"] = cfg.slowBelowV; c["slow_factor"] = cfg.slowFactor; c["critical_v"] = cfg.criticalV;
     c["charge_above_v"] = cfg.chargeAboveV; c["charge_interval_min"] = cfg.chargeIntervalMin; c["bench_min"] = cfg.benchMin;
     c["send_every"] = cfg.sendEvery; c["continuous_wind"] = cfg.continuousWind; c["urgent_gust_kmh"] = cfg.urgentGustKmh;
-    c["wifi_tx_save"] = cfg.wifiTxSave; c["env_sensor"] = cfg.envSensor; c["has_wind"] = cfg.hasWind; c["has_vane"] = cfg.hasVane; c["has_rain"] = cfg.hasRain; c["rain_both_edges"] = cfg.rainBoth; c["pin_sda"] = cfg.pinSda; c["pin_scl"] = cfg.pinScl;
-    c["pin_wind"] = cfg.pinWind; c["pin_rain"] = cfg.pinRain; c["pin_vbat"] = cfg.pinVbat; c["pin_i2c_pwr"] = cfg.pinI2cPwr; c["version"] = cfg.version;
+    c["wifi_tx_save"] = cfg.wifiTxSave; c["http_plain"] = cfg.httpPlain; c["env_sensor"] = cfg.envSensor; c["has_wind"] = cfg.hasWind; c["has_vane"] = cfg.hasVane; c["has_rain"] = cfg.hasRain; c["rain_both_edges"] = cfg.rainBoth; c["pin_sda"] = cfg.pinSda; c["pin_scl"] = cfg.pinScl;
+    c["pin_wind"] = cfg.pinWind; c["pin_rain"] = cfg.pinRain; c["pin_vbat"] = cfg.pinVbat; c["pin_i2c_pwr"] = cfg.pinI2cPwr; c["pin_vane_pwr"] = cfg.pinVanePwr; c["version"] = cfg.version;
     diagFill(d["state"].to<JsonObject>());
     d["vbat"] = batteryVolts();
     d["simvbat"] = simVbat;
@@ -189,7 +192,7 @@ bool usbHandleLine(const String &line) {
     JsonDocument d;
     d["ok"] = true;
     d["n"] = n;
-    d["body"] = previewBody(list, n, in["columns"] | true);
+    d["body"] = previewBody(list, n);
     reply(d);
   } else if (cmd == "nettest") {
     // conecta ao Wi-Fi e faz um GET (sem mandar dados da estação), validando o certificado se for https:// — diagnóstico
@@ -242,6 +245,7 @@ bool usbHandleLine(const String &line) {
     reply(d);
     Console.flush();
     delay(200);
+    logFlush();
     ESP.restart();
   } else {
     fail("comando");
