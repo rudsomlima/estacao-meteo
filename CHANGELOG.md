@@ -4,7 +4,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). A
 
 ## Firmware 0.9.0, API e site (2026-12-21, chave do divisor e placa impressa)
 
-Ainda não publicado. Não há migração do D1.
+Publicado em https://estacao-meteo.rudsomlima.workers.dev (versão do Worker `bff6a58a`). Não há migração do D1.
 
 ### Novo
 
