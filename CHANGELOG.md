@@ -4,6 +4,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). A
 
 ## Firmware 0.8.0 e API (2026-12-20, diário na flash e envio com confirmação)
 
+Publicado em https://estacao-meteo.rudsomlima.workers.dev (versão do Worker `ff021bbc`), com a migração 0007 aplicada ao D1.
+
 ### Novo
 
 - Firmware: diário de leituras na partição `spiffs` da flash (sem hardware novo). Cabe ~250 dias a cada 10 min; o lote da memória RTC passa de 12 para 32 leituras e é gravado na flash a cada 32, antes de reiniciar e com a bateria em economia.

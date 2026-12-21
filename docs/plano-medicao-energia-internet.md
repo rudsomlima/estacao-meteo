@@ -590,3 +590,9 @@ Cada sessão termina com as verificações, a tabela de andamento atualizada e u
 **Verificações.** `gen_schema.py --check` e `check_contract.py` (37 campos); `pio test -e native` e `pio run` (flash 91,6 %); API `check` e `test`; site `build` e `test`; `check_links.py` e `git diff --check`.
 
 **Não feito (depende de bancada ou de decisão).** Medir consumo (PPK2/INA219) e atualizar `energy.ts`; comparar uma semana com o INMET; ESP-NOW (D3 sem resposta); D6 (retomada TLS, inviável no core 2.0.17); atualização OTA retomada entre acordadas; prazos TCP/TLS/HTTP separados.
+
+### Publicação (2026-12-20)
+
+- Backup do D1 remoto antes da migração (11 MB, fora do repositório), migração `0007_diario_e_formato_3.sql` aplicada ao D1 remoto (3 886 leituras existentes preservadas) e Worker publicado com `npm run deploy`: versão `ff021bbc-ac0f-4a3a-9c6a-afeae14aa3b4`, https://estacao-meteo.rudsomlima.workers.dev (site e `/api/layout` respondem 200).
+- Conferido no ar: a estação `usina` (firmware 0.8.0, placa da COM8) passou a receber `ack` (78 leituras com `seq` guardadas, sem atraso nem recuo).
+- Commit `c89cc31` no branch `revisao-geral`, enviado ao GitHub. Não houve merge em `main`.
