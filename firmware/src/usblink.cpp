@@ -174,7 +174,7 @@ bool usbHandleLine(const String &line) {
     c["charge_above_v"] = cfg.chargeAboveV; c["charge_interval_min"] = cfg.chargeIntervalMin; c["bench_min"] = cfg.benchMin;
     c["send_every"] = cfg.sendEvery; c["continuous_wind"] = cfg.continuousWind; c["urgent_gust_kmh"] = cfg.urgentGustKmh;
     c["wifi_tx_save"] = cfg.wifiTxSave; c["http_plain"] = cfg.httpPlain; c["env_sensor"] = cfg.envSensor; c["has_wind"] = cfg.hasWind; c["has_vane"] = cfg.hasVane; c["has_rain"] = cfg.hasRain; c["rain_both_edges"] = cfg.rainBoth; c["pin_sda"] = cfg.pinSda; c["pin_scl"] = cfg.pinScl;
-    c["pin_wind"] = cfg.pinWind; c["pin_rain"] = cfg.pinRain; c["pin_vbat"] = cfg.pinVbat; c["pin_i2c_pwr"] = cfg.pinI2cPwr; c["pin_vane_pwr"] = cfg.pinVanePwr; c["version"] = cfg.version;
+    c["pin_wind"] = cfg.pinWind; c["pin_rain"] = cfg.pinRain; c["pin_vbat"] = cfg.pinVbat; c["pin_i2c_pwr"] = cfg.pinI2cPwr; c["pin_vane_pwr"] = cfg.pinVanePwr; c["pin_vbat_en"] = cfg.pinVbatEn; c["version"] = cfg.version;
     diagFill(d["state"].to<JsonObject>());
     d["vbat"] = batteryVolts();
     d["simvbat"] = simVbat;

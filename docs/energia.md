@@ -82,7 +82,7 @@ O firmware só chega ao consumo da tabela se a placa não gastar sozinha. Numa E
 
 - **LED de energia:** ~1 mA o tempo todo, quase tanto quanto o resto da estação inteira. Retire o LED (ou o resistor dele).
 - **Regulador ME6211:** ~40 µA em repouso. Troque por um de baixa corrente quiescente e pico de pelo menos 500 mA (RT9080, HT7833), ou use um conversor buck de corrente quiescente baixíssima (TPS62840 e parecidos).
-- **Divisor da bateria de 10 kΩ:** 200 µA. Use 1 MΩ.
+- **Divisor da bateria de 10 kΩ ligado direto:** ~210 µA. Use a [chave de MOSFET](hardware.md#divisor-da-bateria) (menos de 1 µA com o divisor de 10 kΩ) ou, sem ela, resistores de 1 MΩ (2 µA).
 - **Pull-up baixo na saída do DRV5032:** não precisa; se usar, 1 MΩ.
 - **AS5600:** além dos 1,5 mA, a plaquinha pode ter um LED. Use `pin_i2c_pwr` ou `pin_vane_pwr`.
 - **Cabo USB num computador:** a placa não dorme enquanto ele estiver ali (para a porta continuar disponível). Em campo, sem cabo ou só com carregador, ela segue o ciclo de baixo consumo.
@@ -91,7 +91,7 @@ Meta de deep sleep depois dessas trocas: **20 µA ou menos** no modo janela. Me�
 
 ### LiFePO4 direto no 3V3, sem regulador
 
-A faixa de 3,0 a 3,6 V de uma célula LiFePO4 serve ao ESP32-C3 (3,0 a 3,6 V), ao BME280, ao MS5611, ao AS5600 (modo 3,3 V) e ao DRV5032. Sem regulador some a perda dele, e a célula aguenta melhor calor, frio e ciclos, o que é mais seguro ao ar livre. Cuidados:
+A faixa de 3,0 a 3,6 V de uma célula LiFePO4 serve ao ESP32-C3 (3,0 a 3,6 V), ao BME280, ao AS5600 (modo 3,3 V) e ao DRV5032. Sem regulador some a perda dele, e a célula aguenta melhor calor, frio e ciclos, o que é mais seguro ao ar livre. Cuidados:
 
 - carregador próprio de LiFePO4, com corte em 3,6 V; um carregador de Li-ion (4,2 V) **estraga a célula**;
 - nunca carregar abaixo de 0 °C (vale também para a Li-ion);

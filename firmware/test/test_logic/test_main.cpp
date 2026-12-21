@@ -5,7 +5,12 @@
 void setUp() {}
 void tearDown() {}
 
-static void pinos_padrao_valem() { TEST_ASSERT_TRUE(pinsValid(SCH_DEF_pin_sda, SCH_DEF_pin_scl, SCH_DEF_pin_wind, SCH_DEF_pin_rain, SCH_DEF_pin_vbat, SCH_DEF_pin_i2c_pwr, SCH_DEF_pin_vane_pwr)); }
+static void pinos_padrao_valem() { TEST_ASSERT_TRUE(pinsValid(SCH_DEF_pin_sda, SCH_DEF_pin_scl, SCH_DEF_pin_wind, SCH_DEF_pin_rain, SCH_DEF_pin_vbat, SCH_DEF_pin_i2c_pwr, SCH_DEF_pin_vane_pwr, SCH_DEF_pin_vbat_en)); }
+static void chave_do_divisor() {
+  TEST_ASSERT_TRUE(pinsValid(6, 7, 4, 3, 0, 10, 5, 1));          // os pinos da placa impressa (pcb/)
+  TEST_ASSERT_FALSE(pinsValid(6, 7, 4, 3, 0, 10, 5, 0));         // repete a bateria
+  TEST_ASSERT_FALSE(pinsValid(6, 7, 4, 3, 0, 10, 5, 8));         // pino de boot
+}
 static void pino_repetido_e_recusado() { TEST_ASSERT_FALSE(pinsValid(6, 7, 4, 4, 0, PIN_NONE, PIN_NONE)); }
 static void pino_de_boot_e_recusado() { TEST_ASSERT_FALSE(pinsValid(6, 7, 9, 3, 0, PIN_NONE, PIN_NONE)); }
 static void chuva_precisa_acordar() { TEST_ASSERT_FALSE(pinsValid(6, 7, 4, 10, 0, PIN_NONE, PIN_NONE)); }
@@ -87,6 +92,7 @@ int main() {
   RUN_TEST(chuva_precisa_acordar);
   RUN_TEST(bateria_precisa_ser_adc1);
   RUN_TEST(opcionais_sem_uso);
+  RUN_TEST(chave_do_divisor);
   RUN_TEST(pino_da_biruta);
   RUN_TEST(sda_nao_pode_ficar_sem_uso);
   RUN_TEST(bateria_histerese);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { cleanConfig, pinProblem } from '../src/config'
 import { summarize, type Raw } from '../src/hourly'
-import { batteryPct, DEFAULT_CONFIG } from '../src/shared'
+import { batteryPct, DEFAULT_CONFIG, parseConfig } from '../src/shared'
 
 describe('cleanConfig', () => {
   it('prende nos limites do esquema e arredonda os inteiros', () => {
@@ -32,6 +32,16 @@ describe('pinProblem', () => {
   it('bateria e alimentação I²C podem ficar sem uso', () => expect(pinProblem({ ...DEFAULT_CONFIG, pin_vbat: 255, pin_i2c_pwr: 255, pin_vane_pwr: 255 })).toBeNull())
   it('a alimentação da biruta não repete outro pino', () => expect(pinProblem({ ...DEFAULT_CONFIG, pin_vane_pwr: DEFAULT_CONFIG.pin_wind })).toMatch(/GPIO/))
   it('a alimentação da biruta num pino livre vale', () => expect(pinProblem({ ...DEFAULT_CONFIG, pin_vane_pwr: 5 })).toBeNull())
+  it('os pinos da placa impressa valem', () => expect(pinProblem({ ...DEFAULT_CONFIG, pin_i2c_pwr: 10, pin_vane_pwr: 5, pin_vbat_en: 1 })).toBeNull())
+  it('a chave do divisor não repete outro pino', () => expect(pinProblem({ ...DEFAULT_CONFIG, pin_vbat_en: DEFAULT_CONFIG.pin_vbat })).toMatch(/GPIO0/))
+})
+
+describe('parseConfig', () => {
+  it('sensor de ambiente de uma opção que deixou de existir vira BME280', () => {
+    expect(parseConfig(JSON.stringify({ env_sensor: 2 })).env_sensor).toBe(1)
+    expect(parseConfig(JSON.stringify({ env_sensor: 3 })).env_sensor).toBe(1)
+    expect(parseConfig(JSON.stringify({ env_sensor: 0 })).env_sensor).toBe(0)
+  })
 })
 
 describe('batteryPct', () => {

@@ -82,10 +82,8 @@ Escolhem-se o sensor de ambiente e os GPIOs no **assistente da placa**, com a pl
 |---|---|---|
 | 0 | nenhum | só o sinal de vida (bateria e Wi-Fi) a cada intervalo |
 | 1 | BME280 | 0x76 ou 0x77; temperatura, umidade e pressão |
-| 2 | MS5611 (GY-63) | 0x77 (CSB no GND) ou 0x76; temperatura e pressão, **sem umidade** (o site mostra "—") |
-| 3 | BME280 + MS5611 | BME280 em 0x76 (temperatura e umidade) e MS5611 em 0x77 (pressão) |
 
-Pinos (`pin_sda`, `pin_scl`, `pin_wind`, `pin_rain`, `pin_vbat`), padrão 6, 7, 4, 3, 0. `pin_vane_pwr` é opcional (255 = não usado, o padrão): o GPIO que alimenta só o AS5600, ligado a cada leitura de direção ([hardware.md](hardware.md#alimentação-só-da-biruta-modo-contínuo)). `pin_i2c_pwr` é opcional (255 = não usado, o padrão): o GPIO que alimenta os módulos I²C e é desligado no deep sleep ([hardware.md](hardware.md#alimentação-dos-sensores-pelo-gpio)). Em placa alimentada só pela USB, sem bateria nem divisor, marque **Bateria (ADC)** como *Não usado* (`pin_vbat` = 255; firmware 0.6.3 ou mais novo): o pino solto pode indicar tensão falsa, e a estação dorme 1 hora por achar que a bateria está crítica. Regras, iguais no site, no servidor e no firmware: sem repetir pino; GPIO0 a 7, 10, 20 e 21 (ficam de fora 8 e 9 de boot, 11 a 17 da flash, 18 e 19 da USB); o da chuva precisa acordar do deep sleep (0 a 5); o da bateria precisa ser ADC1 (0 a 4) ou 255 (sem bateria). O servidor responde 422 a um conjunto inválido, e o firmware ignora um conjunto inválido. Mudar um pino reinicia a placa ao receber a configuração. A fiação tem de estar igual ao configurado.
+Pinos (`pin_sda`, `pin_scl`, `pin_wind`, `pin_rain`, `pin_vbat`), padrão 6, 7, 4, 3, 0. `pin_vbat_en` é opcional (255 = não usado, o padrão; 1 na [placa impressa](../pcb/README.md)): o GPIO que liga o MOSFET do divisor da bateria só na hora de medir ([hardware.md](hardware.md#divisor-da-bateria)). `pin_vane_pwr` é opcional (255 = não usado, o padrão): o GPIO que alimenta só o AS5600, ligado a cada leitura de direção ([hardware.md](hardware.md#alimentação-só-da-biruta-modo-contínuo)). `pin_i2c_pwr` é opcional (255 = não usado, o padrão): o GPIO que alimenta os módulos I²C e é desligado no deep sleep ([hardware.md](hardware.md#alimentação-dos-sensores-pelo-gpio)). Em placa alimentada só pela USB, sem bateria nem divisor, marque **Bateria (ADC)** como *Não usado* (`pin_vbat` = 255; firmware 0.6.3 ou mais novo): o pino solto pode indicar tensão falsa, e a estação dorme 1 hora por achar que a bateria está crítica. Regras, iguais no site, no servidor e no firmware: sem repetir pino; GPIO0 a 7, 10, 20 e 21 (ficam de fora 8 e 9 de boot, 11 a 17 da flash, 18 e 19 da USB); o da chuva precisa acordar do deep sleep (0 a 5); o da bateria precisa ser ADC1 (0 a 4) ou 255 (sem bateria). O servidor responde 422 a um conjunto inválido, e o firmware ignora um conjunto inválido. Mudar um pino reinicia a placa ao receber a configuração. A fiação tem de estar igual ao configurado.
 
 ## Medição
 
@@ -94,9 +92,9 @@ Pinos (`pin_sda`, `pin_scl`, `pin_wind`, `pin_rain`, `pin_vbat`), padrão 6, 7, 
 | **Velocidade média** | `wind_offset + k_wind × voltas/s`, com as voltas/s tiradas do tempo entre o primeiro e o último pulso (se cobrem menos de meia janela, pulsos ÷ segundos). 1 pulso por volta (3 ímãs em arco); rotor parado marca 0. |
 | **Rajada** | Maior número de voltas por segundo numa janela de `gust_window_s` segundos (padrão 3 s), medido pelo tempo entre pulsos, para sair contínua em vez de em degraus. |
 | **Direção** | AS5600 amostrado 4 vezes por segundo (janelas curtas) ou 1 vez por segundo (longas). **Média vetorial** de vetores unitários, para que 350° e 10° deem 0°, e não 180°; cada leitura pesa o vento daquele instante. Com anemômetro e vento abaixo de 0,5 m/s, a direção não é informada. É a direção **de onde o vento vem**. |
-| **Temperatura, umidade, pressão** | BME280 em modo forçado (o recomendado pela Bosch para estação meteorológica: sem filtro, sem aquecer o sensor) ou MS5611, média de `samples` leituras. Depois somam-se as correções `temp_offset`, `hum_offset` (umidade presa entre 0 e 100 %) e `pres_offset`. A pressão enviada é a do nível da estação; o site a reduz ao nível do mar com a altitude cadastrada. |
+| **Temperatura, umidade, pressão** | BME280 em modo forçado (o recomendado pela Bosch para estação meteorológica: sem filtro, sem aquecer o sensor), média de `samples` leituras. Depois somam-se as correções `temp_offset`, `hum_offset` (umidade presa entre 0 e 100 %) e `pres_offset`. A pressão enviada é a do nível da estação; o site a reduz ao nível do mar com a altitude cadastrada. |
 | **Chuva** | Basculadas × `mm_per_tip`. A placa acompanha o nível do pino e acorda na mudança; com `rain_both_edges`, cada mudança é uma basculada. |
-| **Bateria** | ADC com média de 16 leituras, vezes `VBAT_DIV`. |
+| **Bateria** | ADC com média de 16 leituras, vezes `VBAT_DIV`. Com `pin_vbat_en`, liga a chave do divisor, espera 5 ms, lê e desliga. |
 
 ## Configuração remota
 
@@ -216,7 +214,7 @@ Uma página local com as leituras ao vivo (vento, rajada, direção e ângulo br
 
 **Como acessar (o Wi-Fi conhecido tem prioridade).** A estação primeiro conecta à rede Wi-Fi que já tem salva e a página abre nela: `http://estacao-xxxx.local` ou o IP (o site mostra o link). **Só se não conseguir conectar** ela cria a própria rede, **`EstacaoCalib-XXXX`, aberta e sem senha** (até 3 aparelhos): conecte o celular nela e a página abre sozinha, ou vá a `http://192.168.4.1`. Essa rede não tem internet. Como não há senha nem login, não deixe o modo aberto sem necessidade.
 
-**Todos os sensores valem no teste.** Mesmo que a configuração tenha desligado o anemômetro (`has_wind`) ou o sensor de ambiente (`env_sensor` = 0), a página conta os pulsos e procura o BME280 e o MS5611. É para descobrir o que responde; a configuração não muda. Os pinos continuam os configurados (padrão: anemômetro no GPIO4).
+**Todos os sensores valem no teste.** Mesmo que a configuração tenha desligado o anemômetro (`has_wind`) ou o sensor de ambiente (`env_sensor` = 0), a página conta os pulsos e procura o BME280. É para descobrir o que responde; a configuração não muda. Os pinos continuam os configurados (padrão: anemômetro no GPIO4). No modo, os módulos I²C, a biruta e o divisor da bateria ficam **ligados direto**, sem o liga e desliga que economiza energia.
 
 **LED.** Com o LED da placa (GPIO8, o da SuperMini; outra placa: `-DPIN_LED=` e `-DLED_ACTIVE_LOW=` no `platformio.ini`), o estado é visível sem tela: **pisca devagar (1 s)** com o portal Wi-Fi aberto, **pisca rápido** no modo calibração e teste, **três piscadas** quando a placa vê o toque no BOOT, e **apagado** no resto do tempo.
 
@@ -249,7 +247,7 @@ Se a direção girar ao contrário, troque `DIR_SIGN` para `-1` em [config.h](..
 | [`wind.cpp`](../firmware/src/wind.cpp) | Pulsos em light sleep, vento e rajada pelo tempo entre pulsos, direção por vetores unitários sem as amostras de calmaria, σθ, hora e direção da rajada, leitura do ambiente a cada minuto, chuva e sua intensidade. |
 | [`windmath.h`](../firmware/src/windmath.h) | As contas dessas medidas sem Arduino (Yamartino, rajada por anel de pulsos, chuva por minuto, acumulador do ambiente), testadas em `test/test_windmath`. |
 | [`clock.cpp`](../firmware/src/clock.cpp) | Acerto do relógio pela hora do servidor, deriva do oscilador e correção do tempo de sono. |
-| [`sensors.cpp`](../firmware/src/sensors.cpp) | BME280, MS5611, AS5600, bateria, ângulo do norte pela serial. |
+| [`sensors.cpp`](../firmware/src/sensors.cpp) | BME280, AS5600, bateria, alimentação dos módulos, ângulo do norte pela serial. |
 | [`net.cpp`](../firmware/src/net.cpp) | Wi-Fi rápido, portal cativo, envio do lote em colunas, HTTPS validado com as raízes de `roots.h`. |
 | [`auth.cpp`](../firmware/src/auth.cpp) | HMAC-SHA256 (mbedtls) dos pedidos e conferência da resposta do servidor. |
 | [`ota.cpp`](../firmware/src/ota.cpp) | Atualização pelo ar com conferência de tamanho e SHA-256; prova da versão nova e volta automática. |
@@ -273,7 +271,7 @@ As regras puras de [`logic.h`](../firmware/src/logic.h) têm testes em [`firmwar
 - **Formato 3, com diário e confirmação (0.8+).** Cada leitura vai com número de sequência e hora UTC, e o servidor confirma até onde recebeu. Em [api.md](api.md#formato-3-diário-na-placa-e-confirmação-firmware-08).
 - **Uma conexão por acordada.** O envio, a confirmação da configuração e a atualização reaproveitam a mesma conexão TLS: o aperto de mão, que é o trecho mais caro, acontece uma vez.
 - **HTTPS validado.** O certificado do servidor é conferido com as raízes embutidas em [`roots.h`](../firmware/src/roots.h) (as que a Cloudflare usa; gere de novo com `python tools/make_roots.py cacert.pem`). Se a validação falhar, os envios seguem **assinados** (a chave nunca viaja e a resposta é conferida pela assinatura) e a estação registra o evento `tls`, que aparece no diagnóstico do site.
-- **Direção e umidade ausentes.** Sem biruta a direção vai vazia (o site mostra "—"), em vez de repetir a última; o MS5611 manda a umidade vazia.
+- **Direção e umidade ausentes.** Sem biruta a direção vai vazia (o site mostra "—"), em vez de repetir a última; sem resposta do BME280, temperatura, umidade e pressão vão vazias.
 - **Sinal de vida espaçado (`idle_every`).** Uma estação sem sensor manda bateria e sinal a cada `idle_every` leituras, em vez de a cada leitura, para economizar bateria.
 
 ## Diagnóstico
@@ -291,7 +289,7 @@ Quando o motivo do reinício **não** é o acordar normal do deep sleep (queda d
 As contas ficam em [`windmath.h`](../firmware/src/windmath.h), sem Arduino, com testes no computador.
 
 - **Vento.** A média escalar sai do período entre pulsos. A **direção média** é a média de vetores unitários (cos, sen) das leituras da biruta, **sem as de calmaria** (vento instantâneo abaixo de 0,5 m/s, quando há anemômetro). O **σθ** (`dsd`) é o desvio-padrão da direção pelo método de Yamartino sobre as mesmas leituras. A **rajada** é a maior média de `gust_window_s` segundos que termina num pulso; guarda-se a hora em que ela terminou (`gat`, segundos desde o início do período) e a **direção** média das leituras dentro dessa janela (`gdir`). A biruta é lida 4 vezes por segundo em medições de até 30 s e 1 vez por segundo nas mais longas.
-- **Temperatura e umidade (só no modo contínuo).** Dentro da medição de vento, o sensor de ambiente é lido **uma vez por minuto** (no meio de cada minuto): o ambiente é iniciado uma vez por período e depois só se dispara a medição (BME280 forçado; MS5611 com OSR 4096). A leitura gravada é a média do período; `tmin` e `tmax` são os extremos dos valores de 1 min. No modo janela (uma leitura por ciclo) `tmin` e `tmax` vão vazios. O ponto de orvalho não é calculado na placa (o servidor o tira da temperatura e da umidade).
+- **Temperatura e umidade (só no modo contínuo).** Dentro da medição de vento, o sensor de ambiente é lido **uma vez por minuto** (no meio de cada minuto): o ambiente é iniciado uma vez por período e depois só se dispara a medição (BME280 em modo forçado). A leitura gravada é a média do período; `tmin` e `tmax` são os extremos dos valores de 1 min. No modo janela (uma leitura por ciclo) `tmin` e `tmax` vão vazios. O ponto de orvalho não é calculado na placa (o servidor o tira da temperatura e da umidade).
 - **Chuva.** Além do total, a placa guarda o maior número de basculadas dentro de um mesmo minuto (contadas pelo uptime, na RAM RTC, também durante o deep sleep). A intensidade (`rr`, mm/h) é esse máximo × `mm_per_tip` × 60. Funciona nos dois modos.
 - **Completude (`n`).** Percentual do que se esperava e foi medido: a pior entre as leituras da biruta que responderam e as leituras de 1 min do ambiente (no modo janela, a leitura única).
 

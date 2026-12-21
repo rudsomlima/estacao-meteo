@@ -2,7 +2,7 @@
 export interface Reading {
   ts: number // unix, segundos
   temp: number // °C
-  hum: number // % (NaN quando o sensor não mede umidade, como o MS5611)
+  hum: number // % (NaN quando a leitura veio sem umidade)
   pres: number // hPa (nível da estação)
   wind: number // m/s, média da janela
   gust: number // m/s, maior média curta dentro da janela
@@ -46,7 +46,7 @@ export interface StationConfig {
   urgent_gust_kmh: number // 0 = desligado; acima disso envia na hora
   bench_min: number // minutos do modo bancada ao ligar (0 = desligado)
   idle_every?: number // sem leitura de sensor: sinal de vida a cada N leituras
-  env_sensor?: number // 0 nenhum, 1 BME280, 2 MS5611 (GY-63), 3 BME280 + MS5611
+  env_sensor?: number // 0 nenhum, 1 BME280
   has_wind?: number // 0 = sem anemômetro: vento e rajada não existem (e o servidor ignora o que a placa mandar)
   has_vane?: number // 0 = sem biruta: direção do vento não existe
   has_rain?: number // 0 = sem pluviômetro: chuva não existe
@@ -57,6 +57,7 @@ export interface StationConfig {
   pin_vbat?: number
   pin_i2c_pwr?: number // VCC dos módulos I²C, desligado no deep sleep
   pin_vane_pwr?: number // VCC só do AS5600 (biruta): ligado na hora de ler a direção; 255 = ligado sempre
+  pin_vbat_en?: number // MOSFET que liga o divisor da bateria só na hora de medir; 255 = divisor sempre ligado
   http_plain?: number // 1 = envia por HTTP assinado, sem TLS (gasta menos; o conteúdo fica legível na rede)
   wifi_tx_save?: number // 1 = a estação reduz sozinha a potência de transmissão do Wi-Fi quando o sinal é bom
   battery_chem: BatteryChem

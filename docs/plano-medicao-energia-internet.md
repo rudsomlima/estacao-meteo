@@ -145,8 +145,7 @@ Referências: OMM-Nº 8 (Guia de Instrumentos e Métodos de Observação, o "Gui
 
 ### F1.3 Temperatura e umidade a cada 60 s ([`sensors.cpp`](../firmware/src/sensors.cpp), [`wind.cpp`](../firmware/src/wind.cpp))
 - **Só no modo contínuo:** dentro do laço de `windMeasure`, um tique de 60 s lê o sensor de ambiente uma vez.
-- Nova função `readEnvQuick()`, que não chama `bme.begin()` a cada leitura: inicializa uma vez por ciclo (ou depois de religar a alimentação I²C) e faz só `takeForcedMeasurement()`. No MS5611, uma conversão OSR 4096.
-- **Valor de 1 min:** com a leitura a cada 60 s, cada leitura é o valor do minuto. Acumular no período: média, mínimo e máximo de T; média de UR; média de P.
+- Nova função `readEnvQuick()`, que não chama `bme.begin()` a cada leitura: inicializa uma vez por ciclo (ou depois de religar a alimentação I²C) e faz só `takeForcedMeasurement()`.- **Valor de 1 min:** com a leitura a cada 60 s, cada leitura é o valor do minuto. Acumular no período: média, mínimo e máximo de T; média de UR; média de P.
 - O ponto de orvalho é calculado par a par (T e UR do mesmo minuto) e o período guarda a média e o mínimo dele (para a geada). Opcional: pode ficar só no servidor, a partir de T e UR médios. Prefira par a par no firmware se couber no registro.
 - **Modo janela:** como hoje (uma leitura). `tmin` e `tmax` vão vazios (NaN) e o servidor usa `temp`.
 - Novos campos em `Sample`: `tmin`, `tmax` (°C) e `envN` (leituras válidas).
@@ -330,7 +329,7 @@ Implementado em F3.4. Registrar no manual de energia que, com internet ruim, é 
 
 ### F4.4 Piso do hardware (só manuais: [`hardware.md`](hardware.md), [`energia.md`](energia.md)) [as recomendações de troca dependem de D4]
 - A SuperMini tem LED de energia (~1 mA) e regulador ME6211 (~40 µA em repouso). Recomendar tirar o LED e trocar o regulador por um de baixa corrente em repouso e pico ≥ 500 mA (RT9080, HT7833), ou usar um conversor buck de corrente quiescente baixíssima (TPS62840 e parecidos).
-- **LiFePO4 direto no 3V3, sem regulador:** a faixa de 3,0–3,6 V serve ao ESP32-C3 (3,0–3,6 V), ao BME280, ao MS5611, ao AS5600 (modo 3,3 V) e ao DRV5032. A célula aguenta melhor calor, frio e ciclos e é mais segura ao ar livre. Cuidados:
+- **LiFePO4 direto no 3V3, sem regulador:** a faixa de 3,0–3,6 V serve ao ESP32-C3 (3,0–3,6 V), ao BME280, ao AS5600 (modo 3,3 V) e ao DRV5032. A célula aguenta melhor calor, frio e ciclos e é mais segura ao ar livre. Cuidados:
   - carregador próprio de LiFePO4 com corte em 3,6 V;
   - nunca carregar abaixo de 0 °C;
   - `critical_v` em torno de 3,0 V;

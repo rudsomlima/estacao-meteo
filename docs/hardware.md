@@ -6,7 +6,7 @@ Tudo o que é preciso para montar uma estação: lista de materiais, ligações,
 
 ![Diagrama de ligação](img/ligacao.svg)
 
-> O diagrama mostra o BME280. Para o MS5611 (GY-63), veja [Módulos I²C](#módulos-i²c-endereços-e-ligação): a ligação é a mesma, mudam só o módulo e o endereço.
+> Há uma **placa de circuito impresso** pronta para mandar fabricar, com conectores para todos os módulos: veja [`pcb/`](../pcb/README.md).
 
 ## Lista de materiais
 
@@ -14,12 +14,14 @@ Tudo o que é preciso para montar uma estação: lista de materiais, ligações,
 |---|---|---|
 | 1 | **ESP32-C3** (módulo nu ou placa SuperMini) | Placas de desenvolvimento têm LED e regulador que gastam centenas de µA em sono. Para campo, remova o LED de energia ou use o módulo nu. |
 | 1 | **BME280** (temperatura, umidade, pressão) | Módulo de 3,3 V. Confira se é BME280 mesmo, e não BMP280, que não mede umidade. Endereço 0x76 (SDO em GND) ou 0x77. |
-| 0 ou 1 | **GY-63 com MS5611** (pressão e temperatura) | Opcional: no lugar do BME280 (se não precisar de umidade) ou junto com ele, para uma pressão mais precisa. Veja [Escolha do sensor de ambiente](#escolha-do-sensor-de-ambiente). |
 | 1 | **Módulo AS5600** (direção) | Ângulo magnético, I²C **0x36**, com um ímã 6 × 3 (comum, em pé, ou diametral). |
 | 1 | **DRV5032FADBZR** (anemômetro) | Veja [o sensor Hall](#o-sensor-hall). |
 | 1 | **DRV5032FADBZR** (pluviômetro) | O mesmo do anemômetro. |
 | 5 | Ímãs de neodímio 6 × 3 mm | 1 na biruta, 3 no rotor do anemômetro e 1 na báscula do pluviômetro. |
-| 2 | Resistor de 1 MΩ | Divisor da bateria. |
+| 2 | Resistor de 10 kΩ, 1 % | Divisor da bateria (marcação `1002` ou `01C`). |
+| 2 | Resistor de 100 kΩ | Chave do divisor (marcação `1003` ou `01D`). |
+| 1 | MOSFET canal P em SOT-23 (AO3401, SI2301) | Liga o divisor à bateria. Veja [Divisor da bateria](#divisor-da-bateria). |
+| 1 | MOSFET canal N em SOT-23 (2N7002) | Comanda o canal P a partir do ESP32. |
 | 2 | Capacitor de 100 nF | Um junto de cada DRV5032. |
 | 1 | Capacitor de 100 nF | Filtro do ADC da bateria. |
 | 1 | Capacitor de 470 µF | Perto do ESP32, para os picos do Wi-Fi. |
@@ -45,14 +47,15 @@ Padrão do projeto (o site muda qualquer um deles na página da estação, em o 
 
 | Sinal | Pino do ESP32-C3 | Vai para |
 |---|---|---|
-| 3V3 | 3V3 | VCC do BME280, do MS5611, do AS5600 e dos Halls |
+| 3V3 | 3V3 | VCC do BME280, do AS5600 e dos Halls |
 | GND | GND | GND de tudo |
-| SDA | **GPIO6** | SDA do BME280, do MS5611 e do AS5600 |
-| SCL | **GPIO7** | SCL do BME280, do MS5611 e do AS5600 |
+| SDA | **GPIO6** | SDA do BME280 e do AS5600 |
+| SCL | **GPIO7** | SCL do BME280 e do AS5600 |
 | Vento | **GPIO4** | OUT do DRV5032 do anemômetro |
 | Chuva | **GPIO3** | OUT do DRV5032 do pluviômetro. Acorda do deep sleep. |
-| Bateria | **GPIO0** (ADC) | Meio do divisor 1 MΩ + 1 MΩ, com 100 nF para o GND |
-| Alimentação I²C (opcional) | não usado; sugerido **GPIO10** | VCC do AS5600, do BME280 e do MS5611, no lugar do 3V3. Veja abaixo. |
+| Bateria | **GPIO0** (ADC) | Meio do [divisor da bateria](#divisor-da-bateria), com 100 nF para o GND |
+| Chave do divisor (opcional) | não usado; sugerido **GPIO1** | Gate do MOSFET canal N que liga o divisor só na hora de medir. |
+| Alimentação I²C (opcional) | não usado; sugerido **GPIO10** | VCC do AS5600 e do BME280, no lugar do 3V3. Veja abaixo. |
 | Alimentação da biruta (opcional) | não usado; sugerido **GPIO5** | VCC só do AS5600, no lugar do 3V3 (modo contínuo, firmware 0.8). Veja abaixo. |
 | Portal | GPIO9 (BOOT) | Botão da placa. Nos primeiros 6 s depois de ligar ou de um RESET: toque rápido pede o modo calibração e teste (no Wi-Fi conhecido; sem ele, na rede aberta EstacaoCalib-XXXX); segurado por 2 s abre o portal Wi-Fi. LED (GPIO8, o da SuperMini): pisca devagar no portal, rápido na calibração. Não segure BOOT durante o reset: isso coloca o ESP32-C3 no modo de gravação. |
 
@@ -62,10 +65,12 @@ Por que esses pinos: só GPIO0 a GPIO5 acordam o ESP32-C3 do deep sleep, GPIO0 a
 
 O AS5600 não tem modo de repouso: ligado no 3V3, ele gasta cerca de 1,5 mA também com a placa em deep sleep, mais que todo o resto ([energia.md](energia.md)). Para cortar esse gasto:
 
-1. Ligue o **VCC** do AS5600, do BME280 e do MS5611 a um GPIO livre (sugerido: **GPIO10**) em vez do 3V3. Os Halls continuam no 3V3: o do pluviômetro precisa acordar a placa.
+1. Ligue o **VCC** do AS5600 e do BME280 a um GPIO livre (sugerido: **GPIO10**) em vez do 3V3. Os Halls continuam no 3V3: o do pluviômetro precisa acordar a placa.
 2. No assistente da placa, em *Sensores e pinos*, escolha esse GPIO em **Alimentação I²C** (o padrão é *Não usado*).
 
-O firmware liga o pino ao acordar, espera 10 ms e só então inicia o I²C; antes do deep sleep desliga o barramento e prende o pino em nível baixo. Os três módulos juntos pedem menos de 10 mA, dentro do que um GPIO fornece.
+O firmware liga o pino ao acordar, espera 10 ms e só então inicia o I²C; antes do deep sleep desliga o barramento e prende o pino em nível baixo. Os dois módulos juntos pedem menos de 10 mA, dentro do que um GPIO fornece.
+
+No **modo calibração e teste** nada é desligado: os módulos I²C, a biruta e o divisor da bateria ficam ligados direto enquanto a página está no ar, o que permite medir as tensões com o multímetro.
 
 - **Todos os módulos do barramento** devem sair desse pino. Um módulo que fique no 3V3 mantém SDA e SCL em nível alto pelos pull-ups dele e alimenta os outros por dentro dos pinos, o que gasta corrente e pode danificar os chips.
 - Confira com um multímetro de µA o consumo em deep sleep depois da mudança ([como medir](energia.md)).
@@ -77,7 +82,7 @@ No modo contínuo a placa nunca entra em deep sleep, então cortar a alimentaç�
 
 1. Ligue o **VCC do AS5600** a um GPIO livre (sugerido **GPIO5**; 255 = não usado). O GND, o SDA e o SCL continuam como estavam. **Não precisa de MOSFET nem de transistor**: o chip puxa 6,5 mA ao ligar, bem dentro do que um GPIO do ESP32-C3 fornece (~20 mA).
 2. No assistente da placa, em *Sensores e pinos*, escolha esse GPIO em **Alimentação da biruta**. O pino não pode repetir nenhum outro (inclusive o da alimentação I²C).
-3. O BME280 e o MS5611 ficam no 3V3 (ou na alimentação I²C), porque são lidos a cada minuto.
+3. O BME280 fica no 3V3 (ou na alimentação I²C), porque é lido a cada minuto.
 
 Cuidados:
 - **Corrente de fuga pelo barramento.** Com o VCC do AS5600 desligado, os pull-ups dos outros módulos mantêm SDA e SCL em 3,3 V, e o chip pode se alimentar por dentro dos pinos (diodos de proteção). Meça com um multímetro de µA em série com o 3V3 da placa, com a biruta desligada: o consumo extra deve ser desprezível (alguns µA). Se não for, passe o SDA e o SCL do AS5600 por um chaveador ou use só a alimentação I²C inteira.
@@ -97,50 +102,19 @@ Se a sua placa ou a sua caixa pedem outra fiação, escolha os pinos no site e *
 
 Duas funções não podem usar o mesmo pino. Ao receber uma mudança de pino a placa reinicia sozinha, e só depois a medição passa a usar os pinos novos. Exemplo para liberar o GPIO6 e o GPIO7 (por exemplo, para outro uso na placa): SDA no GPIO5 e SCL no GPIO10. Nesse caso o pluviômetro continua no GPIO3 e o anemômetro no GPIO4.
 
-## Escolha do sensor de ambiente
-
-Na página da estação, em *Configurações da estação → Placa e sensores → Sensor de ambiente*:
-
-| Opção | Mede | Quando usar |
-|---|---|---|
-| **BME280** (padrão) | temperatura, umidade, pressão | Uso geral. Um módulo só. |
-| **MS5611 (GY-63)** | temperatura, pressão (resolução de cerca de 0,012 hPa) | Quando a umidade não interessa, ou para variação de pressão e altitude com mais precisão. O site mostra "—" na umidade. |
-| **BME280 + MS5611** | umidade e temperatura do BME280, pressão do MS5611 | O melhor dos dois. Cada módulo num endereço diferente. |
-| **Nenhum** | nada | Placa de bancada ou sem sensor: só manda o sinal de vida (bateria e Wi-Fi). |
-
 ## Módulos I²C: endereços e ligação
 
-![Ligação dos módulos de ambiente](img/ligacao-i2c.svg)
+![Ligação dos módulos I²C](img/ligacao-i2c.svg)
 
-Os três módulos usam os mesmos quatro fios (3V3, GND, SDA, SCL) e se distinguem pelo **endereço I²C**:
+Os dois módulos usam os mesmos quatro fios (3V3, GND, SDA, SCL) e se distinguem pelo **endereço I²C**:
 
 | Módulo | Chip | Endereço | Como escolher |
 |---|---|---|---|
 | BME280 | Bosch BME280 | **0x76** ou 0x77 | SDO no GND = 0x76; SDO no 3V3 = 0x77. CSB no 3V3 (modo I²C). |
-| GY-63 | MS5611 | **0x77** ou 0x76 | CSB no GND = 0x77; CSB no 3V3 = 0x76. PS no 3V3 (modo I²C). SDO solto. |
 | AS5600 | AS5600 | **0x36** (fixo) | Não muda. DIR no GND; OUT e PGO soltos. |
 
-### Passo a passo do GY-63 (MS5611)
-
-1. Desligue a alimentação. Ligue **VCC** ao 3V3 do ESP32 (o módulo aceita 3 a 5 V, mas use 3,3 V para casar com o nível lógico do ESP32).
-2. **GND** ao GND.
-3. **SCL** ao pino SCL do ESP32 (GPIO7 no padrão) e **SDA** ao pino SDA (GPIO6).
-4. Confira os jumpers do módulo: **PS** em nível alto (3V3) para o modo I²C (a maioria dos GY-63 já vem assim) e **CSB** em GND para o endereço 0x77. Deixe **SDO** sem ligar.
-5. No site, em o assistente da placa (*Sensores e pinos*), escolha **MS5611 (GY-63)** (ou **BME280 + MS5611**, se os dois estiverem ligados) e salve.
-6. Na próxima conexão, a placa recebe a configuração. Na página da estação a pressão e a temperatura aparecem no envio seguinte. Se não aparecer, veja a [solução de problemas](solucao-de-problemas.md#leituras-estranhas).
-
-### Os dois juntos (BME280 + MS5611)
-
-- O BME280 em **0x76** (SDO no GND) e o MS5611 em **0x77** (CSB no GND). Nunca os dois no mesmo endereço.
-- Dois ou três módulos com pull-up de 10 kΩ cada em paralelo dão um pull-up equivalente de uns 3 kΩ, que está dentro do que o I²C a 100 kHz aceita. Se usar cabos longos (mais de 30 cm) ou mais módulos, remova os resistores de pull-up de alguns módulos, ou diminua o comprimento do cabo.
-- Mantenha os fios do barramento curtos e longe de cabos de potência. Um cabo de 4 fios trançado em pares (SDA com GND, SCL com GND) reduz ruído.
-
-### Cuidados com o MS5611
-
-- É **sensível à luz**: o furo do sensor expõe o gel. Deixe-o dentro do abrigo de radiação, sem luz direta, como o BME280.
-- Não é à prova d'água: proteja da chuva e da condensação (ventilação sem respingo).
-- A leitura é a do **nível da estação**, como a do BME280, e não é convertida para o nível do mar.
-- Não mede umidade. Com "MS5611" sozinho, o ponto de orvalho e a sensação térmica não aparecem no site.
+- Numa placa sem sensor de ambiente, escolha **Nenhum** em *Sensores e pinos*: a estação manda só o sinal de vida (bateria e Wi-Fi).
+- Mantenha os fios do barramento curtos (até uns 30 cm com os pull-ups dos módulos) e longe de cabos de potência. Um cabo de 4 fios trançado em pares (SDA com GND, SCL com GND) reduz ruído.
 
 ## Ligações da estação inteira
 
@@ -148,13 +122,40 @@ Os três módulos usam os mesmos quatro fios (3V3, GND, SDA, SCL) e se distingue
 
 ### Divisor da bateria
 
+O divisor fica ligado à bateria **só na hora de medir**. Assim ele não gasta nada no sono e pode usar resistores de 10 kΩ, comuns, de 1 % e que o ADC do ESP32-C3 lê bem (com 1 MΩ a fonte é fraca demais para o conversor).
+
 ```
-BAT+ ──[ 1 MΩ ]──┬──[ 1 MΩ ]── GND
-                 ├── GPIO0
-                 └──[ 100 nF ]── GND
+              Q1 canal P (AO3401, SI2301)
+BAT+ ──┬────── S            D ──[ 10 kΩ ]──┬──[ 10 kΩ ]── GND
+       │              G                    ├── GPIO0
+       └──[ 100 kΩ ]──┤                    └──[ 100 nF ]── GND
+                      │
+                      D
+GPIO1 ──┬──────────── G   Q2 canal N (2N7002)
+        │             S ── GND
+        └──[ 100 kΩ ]── GND
 ```
 
-A relação é 2,0 (`VBAT_DIV`). Com 1 MΩ o divisor consome 2 µA, o que importa em deep sleep. A tensão do divisor tem que ficar abaixo de ~3,1 V no ADC: para 4,2 V de bateria cheia dá 2,1 V, sem problema. Para tensões maiores, troque os resistores e o `VBAT_DIV`.
+- **GPIO1 em nível baixo** (ou solto, no sono e no boot): Q2 aberto, o resistor de 100 kΩ puxa o gate de Q1 para a bateria e o divisor fica desligado.
+- **GPIO1 em nível alto:** Q2 conduz, puxa o gate de Q1 para o GND e o divisor é ligado. O firmware espera 5 ms (`VBAT_SETTLE_MS` em [`config.h`](../firmware/src/config.h)), lê e desliga.
+- **No modo calibração e teste** a chave fica ligada direto.
+- Consumo: ligado, cerca de 250 µA (210 µA do divisor e 42 µA do resistor de gate) por alguns milissegundos; desligado, só a fuga dos MOSFETs (abaixo de 1 µA).
+- No assistente da placa, em *Sensores e pinos*, escolha **GPIO1** em **Chave do divisor da bateria**. Sem isso a chave nunca liga e a estação mostra "sem bateria".
+- **Não** troque Q1 por um canal N no lado do GND: com o divisor aberto, o GPIO0 ficaria na tensão da bateria (4,2 V), acima do que o ESP32-C3 aguenta.
+
+A relação é 2,0 (`VBAT_DIV`). A tensão no ADC tem que ficar abaixo de ~3,1 V: 4,2 V de bateria cheia dá 2,1 V.
+
+**Sem os MOSFETs** o circuito antigo continua valendo: 1 MΩ + 1 MΩ direto da bateria, 100 nF no GPIO0 (2 µA o tempo todo) e *Chave do divisor* em *Não usado*.
+
+#### Aproveitando peças de placa-mãe
+
+| Peça | Onde achar | Como conferir |
+|---|---|---|
+| Q2, canal N | 2N7002 em SOT-23, muito comum (marcações como `702`, `7002`, `72K`, `12W`) | Multímetro em teste de diodo: ponta vermelha no pino 2 (S) e preta no pino 3 (D) marca ~0,6 V. |
+| Q1, canal P | SOT-23 perto de chaves de 3V3/5 V e da USB (AO3401 `A19T`, SI2301 `A1SHB`); mais raro que o canal N | Invertido: ponta vermelha no pino 3 (D) e preta no pino 2 (S) marca ~0,6 V. |
+| 10 kΩ e 100 kΩ | Espalhados pela placa, quase sempre 1 % | Meça fora da placa; escolha dois de 10 kΩ com valores iguais. |
+
+Pinos do SOT-23, com o lado de um pino só para cima: **1 = gate** (embaixo à esquerda), **2 = source** (embaixo à direita), **3 = dreno** (em cima). As marcações variam entre fabricantes, então confirme sempre com o multímetro. Os MOSFETs grandes do regulador da CPU são canal N de encapsulamento largo e não servem aqui. Resistores 0402 não têm marcação e são difíceis de soldar à mão: prefira os 0603 ou maiores.
 
 ## Alimentação
 

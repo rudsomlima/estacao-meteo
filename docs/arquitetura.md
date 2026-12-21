@@ -61,7 +61,7 @@ sequenceDiagram
 - **Lote para economizar.** O Wi-Fi é o maior gasto de energia. Medir a cada 10 min e enviar a cada 30 reduz o consumo médio de ≈ 0,52 para ≈ 0,20 mA (estimativa).
 - **Configuração baixada, não empurrada.** A estação dorme, então ela pergunta a cada envio se há versão nova. Não precisa de conexão aberta. Quando a placa está no cabo, o site a entrega direto pela USB.
 - **Papéis em vez de uma senha só.** Quem não entrou só vê; o dono altera as estações dele; o administrador cadastra estações e placas. O `ADMIN_TOKEN` ficou para scripts e é assinado, nunca enviado.
-- **Sensor e pinos são configuração.** Trocar o sensor de ambiente (BME280, MS5611, os dois, nenhum) ou um GPIO não exige regravar o firmware; as regras do ESP32-C3 são conferidas no site, no servidor e na placa.
+- **Sensor e pinos são configuração.** Ligar ou desligar o sensor de ambiente (BME280) ou trocar um GPIO não exige regravar o firmware; as regras do ESP32-C3 são conferidas no site, no servidor e na placa.
 - **Chave por estação, guardada como hash.** Vazou uma? Gera outra sem mexer nas demais. O banco nunca tem chaves em claro.
 - **Um Worker só.** O mesmo Worker serve o site (`web/dist`) e a API, sem CORS e com um único deploy.
 - **Resumo por hora.** `readings_hourly` guarda médias, mínimas, máximas, chuva e rajada de cada hora. A lista de estações, o calendário e o histórico longo leem as horas (e a última leitura guardada na própria estação), não as leituras brutas: no plano gratuito o banco cobra por linha lida.

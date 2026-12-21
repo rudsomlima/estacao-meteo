@@ -54,15 +54,6 @@ A TI vende variantes com outra amostragem e outro tipo de saída. Uma variante m
 | Modo | forçado: mede e volta a dormir (~0,1 µA dormindo) | `firmware/src/sensors.cpp` |
 | I²C | até 3,4 MHz | Barramento a 400 kHz |
 
-## MS5611 (TE Connectivity) · pressão (opcional)
-
-- Página e datasheet: <https://www.te.com/en/product-MS561101BA03-50.html>
-
-| Parâmetro | Valor | Onde o projeto usa |
-|---|---|---|
-| Endereço I²C | 0x77 (CSB no GND) ou 0x76 | `env_sensor` 2 ou 3 |
-| I²C | até 400 kHz | Barramento a 400 kHz |
-
 ## Velocidade do barramento
 
 O firmware usa **400 kHz** (modo rápido; os três chips aceitam). Com cabo longo até a biruta, pull-ups fracos ou leituras falhando (`AS5600 nao respondeu`), encurte o cabo (até cerca de 1 m) ou use pull-ups de 4,7 kΩ. Se não bastar, volte a 100 kHz em `Wire.setClock` no `firmware/src/main.cpp`.

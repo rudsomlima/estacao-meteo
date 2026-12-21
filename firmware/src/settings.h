@@ -26,12 +26,12 @@ struct Settings {
   uint8_t  sendEvery     = SCH_DEF_send_every;       // envia a cada N leituras (lote)
   uint8_t  continuousWind = SCH_DEF_continuous_wind;      // 1 = conta o vento o ciclo todo em light sleep (exige Hall de baixa corrente)
   uint8_t  urgentGustKmh = SCH_DEF_urgent_gust_kmh;       // 0 = desligado; acima disso envia na hora
-  uint8_t  envSensor     = SCH_DEF_env_sensor;       // 0 nenhum, 1 BME280, 2 MS5611 (GY-63), 3 BME280 (temperatura e umidade) + MS5611 (pressão)
+  uint8_t  envSensor     = SCH_DEF_env_sensor;       // 0 nenhum, 1 BME280
   uint8_t  hasWind       = SCH_DEF_has_wind;       // 0 = sem anemômetro (rotor) instalado: não mede velocidade/rajada (evita ruído de pino solto virar "vento")
   uint8_t  hasVane       = SCH_DEF_has_vane;       // 0 = sem biruta (bússola) instalada: não mede direção
   uint8_t  hasRain       = SCH_DEF_has_rain;       // 0 = sem pluviômetro instalado: não mede
   uint8_t  rainBoth      = SCH_DEF_rain_both_edges;  // 1 = conta também a subida (ímã para sobre o sensor num dos lados)
-  uint8_t  pinSda = DEF_PIN_SDA, pinScl = DEF_PIN_SCL, pinWind = DEF_PIN_WIND, pinRain = DEF_PIN_RAIN, pinVbat = DEF_PIN_VBAT, pinI2cPwr = DEF_PIN_I2C_PWR, pinVanePwr = DEF_PIN_VANE_PWR;
+  uint8_t  pinSda = DEF_PIN_SDA, pinScl = DEF_PIN_SCL, pinWind = DEF_PIN_WIND, pinRain = DEF_PIN_RAIN, pinVbat = DEF_PIN_VBAT, pinI2cPwr = DEF_PIN_I2C_PWR, pinVanePwr = DEF_PIN_VANE_PWR, pinVbatEn = DEF_PIN_VBAT_EN;
   uint8_t  wifiTxSave    = SCH_DEF_wifi_tx_save;       // 1 = reduz sozinha a potência de transmissão do Wi-Fi quando o sinal é bom
   uint8_t  httpPlain     = SCH_DEF_http_plain;         // 1 = envia por HTTP assinado em vez de HTTPS (só com ID da estação)
   uint8_t  idleEvery     = SCH_DEF_idle_every;       // sem leitura de sensor: manda o sinal de vida a cada N ciclos (1 = todo ciclo)
@@ -46,6 +46,7 @@ extern Settings cfg;
 #define PIN_VBAT (cfg.pinVbat)
 #define PIN_I2C_PWR (cfg.pinI2cPwr)
 #define PIN_VANE_PWR (cfg.pinVanePwr)
+#define PIN_VBAT_EN (cfg.pinVbatEn)
 
 // pinsValid e PIN_NONE: logic.h (regras puras, com testes)
 

@@ -69,7 +69,7 @@ X-Sig:     HMAC-SHA256(sha256hex(chave), "<id>|<nonce>|<corpo>")
 | `vbat` | V | 0 a 5 (0 = sem bateria, placa na USB) |
 | `rssi` | dBm | -120 a 0 |
 
-O servidor carimba cada leitura com `agora - age`. Uma leitura solta (sem `batch`) também é aceita. O lote tem de 1 a 24 leituras (até 100 no formato 3). `temp`, `hum`, `pres`, `wind`, `gust`, `dir` e `rain` podem faltar (sensor não instalado ou sem resposta, umidade no MS5611, direção com vento abaixo de 0,5 m/s): vêm ausentes ou `null` e ficam vazios no banco. `vbat` e `rssi` são esperados em toda leitura.
+O servidor carimba cada leitura com `agora - age`. Uma leitura solta (sem `batch`) também é aceita. O lote tem de 1 a 24 leituras (até 100 no formato 3). `temp`, `hum`, `pres`, `wind`, `gust`, `dir` e `rain` podem faltar (sensor não instalado ou sem resposta, direção com vento abaixo de 0,5 m/s): vêm ausentes ou `null` e ficam vazios no banco. `vbat` e `rssi` são esperados em toda leitura.
 
 **Controle de qualidade.** Cada medida é conferida contra a faixa física de [`shared/board-schema.json`](../shared/board-schema.json) (temperatura de -60 a 90 °C, umidade de 0 a 100 %, pressão de 300 a 1100 hPa, vento até 120 m/s, rajada até 150 m/s, direção de 0 a 360°, chuva até 200 mm por leitura, bateria de 0 a 5 V, sinal de -120 a 0 dBm). Uma medida fora da faixa, não numérica ou obrigatória e ausente vira vazia; as outras medidas da mesma leitura são guardadas, e o descarte vira o evento `qc` (`{"discarded":[{"k":"hum","got":140,"age":120}],"stale":0}`), que aparece no diagnóstico da estação. Antes o lote inteiro era recusado, e a estação o reenviava a cada ciclo até descartá-lo. Leituras com mais de 7 dias (`age` > 604800) são descartadas: o carimbo seria um chute.
 
@@ -202,7 +202,7 @@ Campos com os limites que o servidor aplica (valores fora da faixa são ajustado
 | `temp_offset` | -10 a 10 (°C somados) | `hum_offset` | -20 a 20 (pontos de umidade) |
 | `pres_offset` | -20 a 20 (hPa somados) | `idle_every` | 1 a 12 |
 
-Os pinos (`pin_*`) seguem as regras de [firmware.md](firmware.md#configuração-remota); `pin_vbat`, `pin_i2c_pwr` e `pin_vane_pwr` (VCC só da biruta, ligado a cada leitura de direção) são opcionais e 255 significa não usado. Sensores e pinos (`env_sensor`, `has_wind`, `has_vane`, `has_rain` e `pin_*`) só mudam por um administrador: num `PUT` de um dono que não é administrador esses campos são ignorados, como no site.
+Os pinos (`pin_*`) seguem as regras de [firmware.md](firmware.md#configuração-remota); `pin_vbat`, `pin_i2c_pwr`, `pin_vane_pwr` (VCC só da biruta, ligado a cada leitura de direção) e `pin_vbat_en` (chave do divisor da bateria) são opcionais e 255 significa não usado. Sensores e pinos (`env_sensor`, `has_wind`, `has_vane`, `has_rain` e `pin_*`) só mudam por um administrador: num `PUT` de um dono que não é administrador esses campos são ignorados, como no site.
 
 ## Login com Google, papéis e donos
 

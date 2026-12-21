@@ -124,36 +124,44 @@
 <path d="M1090,100 L1090,360" fill="none" stroke="#d62828" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="860" y="455" font-size="11" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >* Opcional: o DRV5032FA tem saída push-pull.</text>
 <text x="860" y="472" font-size="11" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >Coloque 100 nF junto de cada sensor.</text>
-<rect x="780" y="500" width="360" height="170" rx="8" fill="#fffbeb" stroke="#d4a72c" stroke-width="1.4" />
-<text x="960" y="524" font-size="13" fill="#0f172a" text-anchor="middle" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif" >Medição da bateria</text>
-<text x="796" y="594" font-size="12" fill="#ca8a04" text-anchor="end" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" >BAT+</text>
-<path d="M800,590 L835,590" fill="none" stroke="#ca8a04" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-<rect x="835" y="584" width="44" height="12" fill="#fff" stroke="#ca8a04" stroke-width="1.8"/>
-<text x="857" y="578" font-size="11" fill="#ca8a04" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" >1 MΩ</text>
-<path d="M879,590 L940,590" fill="none" stroke="#ca8a04" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="940" cy="590" r="3.6" fill="#ca8a04"/>
-<rect x="940" y="584" width="0" height="0"/>
-<path d="M940,590 L990,590" fill="none" stroke="#ca8a04" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-<rect x="990" y="584" width="44" height="12" fill="#fff" stroke="#ca8a04" stroke-width="1.8"/>
-<text x="1012" y="578" font-size="11" fill="#ca8a04" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" >1 MΩ</text>
-<path d="M1034,590 L1070,590" fill="none" stroke="#ca8a04" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M1070,590 L1070,602" fill="none" stroke="#1f2933" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M1054,602 L1086,602" fill="none" stroke="#1f2933" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M1060,607 L1080,607" fill="none" stroke="#1f2933" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M1065,612 L1075,612" fill="none" stroke="#1f2933" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M940,590 L940,612" fill="none" stroke="#ca8a04" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M926,612 L954,612" fill="none" stroke="#ca8a04" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M926,620 L954,620" fill="none" stroke="#ca8a04" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M940,620 L940,632" fill="none" stroke="#1f2933" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M924,632 L956,632" fill="none" stroke="#1f2933" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M930,637 L950,637" fill="none" stroke="#1f2933" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M935,642 L945,642" fill="none" stroke="#1f2933" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="962" y="620" font-size="11" fill="#ca8a04" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" >100 nF</text>
-<path d="M940,590 L940,560 L740,560" fill="none" stroke="#ca8a04" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M700,440 L740,440 L740,560" fill="none" stroke="#ca8a04" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="740" cy="560" r="3.6" fill="#ca8a04"/>
+<rect x="775" y="492" width="375" height="185" rx="8" fill="#fffbeb" stroke="#d4a72c" stroke-width="1.4" />
+<text x="962" y="514" font-size="13" fill="#0f172a" text-anchor="middle" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif" >Medição da bateria (chave de MOSFET)</text>
+<text x="806" y="569" font-size="12" fill="#ca8a04" text-anchor="end" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" >BAT+</text>
+<path d="M810,565 L835,565" fill="none" stroke="#ca8a04" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="835" y="551" width="52" height="28" rx="4" fill="#fff" stroke="#ca8a04" stroke-width="1.8" />
+<text x="861" y="569" font-size="11" fill="#ca8a04" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" >Q1 P</text>
+<path d="M887,565 L905,565" fill="none" stroke="#ca8a04" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="905" y="559" width="44" height="12" rx="0" fill="#fff" stroke="#ca8a04" stroke-width="1.8" />
+<text x="927" y="553" font-size="11" fill="#ca8a04" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" >10 kΩ</text>
+<path d="M949,565 L1010,565" fill="none" stroke="#ca8a04" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="978" cy="565" r="3.6" fill="#ca8a04"/>
+<rect x="1010" y="559" width="44" height="12" rx="0" fill="#fff" stroke="#ca8a04" stroke-width="1.8" />
+<text x="1032" y="553" font-size="11" fill="#ca8a04" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" >10 kΩ</text>
+<path d="M1054,565 L1085,565" fill="none" stroke="#ca8a04" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1085,565 L1085,577" fill="none" stroke="#1f2933" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1069,577 L1101,577" fill="none" stroke="#1f2933" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1075,582 L1095,582" fill="none" stroke="#1f2933" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1080,587 L1090,587" fill="none" stroke="#1f2933" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="940" y="595" font-size="10" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >100 nF do nó até o GND</text>
+<path d="M861,579 L861,611" fill="none" stroke="#ca8a04" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="835" y="611" width="52" height="28" rx="4" fill="#fff" stroke="#ca8a04" stroke-width="1.8" />
+<text x="861" y="629" font-size="11" fill="#ca8a04" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" >Q2 N</text>
+<path d="M861,639 L861,651" fill="none" stroke="#1f2933" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M845,651 L877,651" fill="none" stroke="#1f2933" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M851,656 L871,656" fill="none" stroke="#1f2933" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M856,661 L866,661" fill="none" stroke="#1f2933" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="898" y="623" font-size="10" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >100 kΩ: gate de Q1 → BAT+</text>
+<text x="898" y="639" font-size="10" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >100 kΩ: gate de Q2 → GND</text>
+<path d="M700,475 L760,475 L760,625 L835,625" fill="none" stroke="#ca8a04" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M760,523 a7,7 0 0 1 0,14" fill="none" stroke="#ca8a04" stroke-width="2.4"/>
+<rect x="758.5" y="524" width="3" height="12" fill="#fff" opacity="0"/>
+<path d="M978,565 L978,530 L740,530" fill="none" stroke="#ca8a04" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M700,440 L740,440 L740,530" fill="none" stroke="#ca8a04" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="740" cy="530" r="3.6" fill="#ca8a04"/>
 <circle cx="700" cy="440" r="3.2" fill="#ca8a04"/>
 <text x="692" y="444" font-size="11" fill="#ca8a04" text-anchor="end" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" >GPIO0 · ADC</text>
+<circle cx="700" cy="475" r="3.2" fill="#ca8a04"/>
+<text x="692" y="479" font-size="11" fill="#ca8a04" text-anchor="end" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" >GPIO1</text>
 <text x="60" y="565" font-size="13" fill="#0f172a" text-anchor="start" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif" >Energia</text>
 <rect x="60" y="580" width="150" height="100" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" />
 <text x="135.0" y="604" font-size="14" fill="#0f172a" text-anchor="middle" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif" >Painel solar</text>
@@ -170,8 +178,8 @@
 <path d="M210,630 L250,630" fill="none" stroke="#d62828" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M440,630 L480,630" fill="none" stroke="#ca8a04" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M630,630 L700,630 L700,700" fill="none" stroke="#ca8a04" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="900" y="655" font-size="11" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >470 µF perto do ESP32:</text>
-<text x="900" y="672" font-size="11" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >o Wi-Fi puxa picos de ~350 mA.</text>
+<text x="900" y="697" font-size="11" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >470 µF perto do ESP32:</text>
+<text x="900" y="713" font-size="11" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >o Wi-Fi puxa picos de ~350 mA.</text>
 <text x="580" y="700" font-size="11" fill="#ca8a04" text-anchor="middle" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" >BAT+</text>
 <path d="M840,735 L1150,735 L1150,100 L1140,100" fill="none" stroke="#d62828" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="1000" y="728" font-size="11" fill="#d62828" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" >3V3 para o trilho do topo</text>

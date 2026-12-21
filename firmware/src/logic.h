@@ -7,16 +7,17 @@ constexpr int PIN_NONE = 255;
 
 /**
  * Pinos aceitáveis no ESP32-C3: o da chuva precisa acordar do deep sleep e o da bateria ser ADC1. Sem repetir pino.
- * Bateria e as alimentações (I²C e só da biruta) são opcionais (255 = não usado). As mesmas regras do site e do servidor.
+ * Bateria, as alimentações (I²C e só da biruta) e a chave do divisor são opcionais (255 = não usado). As mesmas regras do site e
+ * do servidor.
  */
-inline bool pinsValid(int sda, int scl, int wind, int rain, int vbat, int pwr, int vane) {
-  const int p[7] = {sda, scl, wind, rain, vbat, pwr, vane};
-  for (int i = 0; i < 7; i++) {
+inline bool pinsValid(int sda, int scl, int wind, int rain, int vbat, int pwr, int vane, int vben = PIN_NONE) {
+  const int p[8] = {sda, scl, wind, rain, vbat, pwr, vane, vben};
+  for (int i = 0; i < 8; i++) {
     if (i >= 4 && p[i] == PIN_NONE) continue;
     bool ok = false;
     for (uint8_t u : SCH_USABLE_PINS) if (u == p[i]) ok = true;
     if (!ok) return false;
-    for (int j = i + 1; j < 7; j++) if (p[i] == p[j]) return false;
+    for (int j = i + 1; j < 8; j++) if (p[i] == p[j]) return false;
   }
   return rain <= SCH_PIN_RAIN_MAX && (vbat == PIN_NONE || vbat <= SCH_PIN_VBAT_MAX);
 }

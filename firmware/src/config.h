@@ -5,11 +5,13 @@
 // ---------------- pinos (ESP32-C3) ----------------
 // Os pinos dos sensores vêm da configuração (padrões abaixo; o site muda em Sensores e pinos). Só GPIO0-5 acordam do deep sleep.
 // GPIO2, 8 e 9 são pinos de boot, 18 e 19 são da USB, 11-17 da flash.
-constexpr uint8_t DEF_PIN_SDA = SCH_DEF_pin_sda;    // BME280 (0x76), MS5611 (0x77) e AS5600 (0x36)
+constexpr uint8_t DEF_PIN_SDA = SCH_DEF_pin_sda;    // BME280 (0x76) e AS5600 (0x36)
 constexpr uint8_t DEF_PIN_SCL = SCH_DEF_pin_scl;
 constexpr uint8_t DEF_PIN_WIND = SCH_DEF_pin_wind;   // Hall DRV5032FA do anemômetro (saída push-pull, sem pull-up)
 constexpr uint8_t DEF_PIN_RAIN = SCH_DEF_pin_rain;   // Hall DRV5032FA do pluviômetro, acorda do deep sleep
 constexpr uint8_t DEF_PIN_VBAT = SCH_DEF_pin_vbat;   // ADC1, divisor de 2 resistores iguais e 100 nF para o GND
+constexpr uint8_t DEF_PIN_VBAT_EN = SCH_DEF_pin_vbat_en;  // 255 = não usado. Gate do MOSFET que liga o divisor (nível alto = ligado)
+constexpr uint32_t VBAT_SETTLE_MS = 5;   // divisor 10 k + 10 k com 100 nF: constante de 0,5 ms. Com 100 k + 100 k, use 30 ms
 constexpr uint8_t DEF_PIN_VANE_PWR = SCH_DEF_pin_vane_pwr;  // 255 = não usado. VCC só do AS5600: o firmware o liga na hora de ler a direção e desliga em seguida
 constexpr uint32_t VANE_START_MS = 10;   // do VCC do AS5600 ao ângulo válido (folha de dados: ~10 ms; MEDIR na bancada, ver pendencias-de-teste.md)
 constexpr uint8_t DEF_PIN_I2C_PWR = SCH_DEF_pin_i2c_pwr;  // 255 = não usado (VCC no 3V3). VCC dos módulos I²C: alto acordada, baixo no deep sleep (o AS5600 não tem repouso)
@@ -48,7 +50,7 @@ constexpr uint32_t PORTAL_TIMEOUT_S = 180;
 // ---------------- versão ----------------
 // Mude a cada firmware que publicar pelo site: a estação só atualiza quando a versão publicada é DIFERENTE desta.
 #ifndef FW_VERSION
-#define FW_VERSION "0.8.0"
+#define FW_VERSION "0.9.0"
 #endif
 
 // ---------------- limites ----------------

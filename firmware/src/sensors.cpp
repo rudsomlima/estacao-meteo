@@ -12,18 +12,35 @@ static Adafruit_BME280 bme;
 // ---------------- bateria ----------------
 float simVbat = -1;  // >= 0: tensão simulada pelo comando USB "simvbat" (testes); a placa volta ao normal ao reiniciar
 
+static bool sensorsHeld = false;  // modo calibração e teste: tudo ligado direto
+
+/** Liga a chave (MOSFET) do divisor da bateria. Sem o pino (255) o divisor está sempre ligado e nada acontece. */
+static void vbatPower(bool on) {
+  if (PIN_VBAT_EN == PIN_NONE) return;
+  pinMode(PIN_VBAT_EN, OUTPUT);
+  digitalWrite(PIN_VBAT_EN, on ? HIGH : LOW);
+}
+
 float batteryVolts() {
   if (simVbat >= 0) return simVbat;
   if (PIN_VBAT == PIN_NONE) return 0;  // sem bateria: um pino solto daria tensão falsa e a placa dormiria como "crítica"
   analogSetPinAttenuation(PIN_VBAT, ADC_11db);
+  if (!sensorsHeld && PIN_VBAT_EN != PIN_NONE) { vbatPower(true); delay(VBAT_SETTLE_MS); }
   uint32_t mv = 0;
   for (int i = 0; i < 16; i++) { mv += analogReadMilliVolts(PIN_VBAT); delayMicroseconds(200); }
+  if (!sensorsHeld) vbatPower(false);
   return (mv / 16.0f) / 1000.0f * VBAT_DIV;
 }
 
+void sensorsHold(bool on) {
+  sensorsHeld = on;
+  if (on) { i2cPower(true); vanePower(true); vbatPower(true); delay(VANE_START_MS); }
+  else { vanePower(false); vbatPower(false); }
+}
+
 // ---------------- BME280 ----------------
-static bool readBme(uint8_t n, bool only76, Env &e) {
-  if (!(bme.begin(0x76, &Wire) || (!only76 && bme.begin(0x77, &Wire)))) return false;
+static bool readBme(uint8_t n, Env &e) {
+  if (!(bme.begin(0x76, &Wire) || bme.begin(0x77, &Wire))) return false;
   bme.setSampling(Adafruit_BME280::MODE_FORCED, Adafruit_BME280::SAMPLING_X1, Adafruit_BME280::SAMPLING_X1,
                   Adafruit_BME280::SAMPLING_X1, Adafruit_BME280::FILTER_OFF);
   e.t = e.h = e.p = 0;
@@ -38,73 +55,6 @@ static bool readBme(uint8_t n, bool only76, Env &e) {
   return true;
 }
 
-// ---------------- MS5611 (GY-63): pressão e temperatura, sem umidade ----------------
-static uint16_t msC[7];
-
-static bool msCmd(uint8_t a, uint8_t c) { Wire.beginTransmission(a); Wire.write(c); return Wire.endTransmission() == 0; }
-
-static bool msAdc(uint8_t a, uint32_t &v) {
-  Wire.beginTransmission(a); Wire.write((uint8_t)0x00);
-  if (Wire.endTransmission() != 0 || Wire.requestFrom((int)a, 3) != 3) return false;
-  v = (uint32_t)Wire.read() << 16; v |= (uint32_t)Wire.read() << 8; v |= Wire.read();
-  return v != 0;
-}
-
-static bool msInit(uint8_t a) {
-  if (!msCmd(a, 0x1E)) return false;  // reset
-  delay(3);
-  uint16_t any = 0;
-  for (uint8_t i = 0; i < 7; i++) {   // PROM: C1..C6 em 0xA2..0xAC (msC[1..6])
-    Wire.beginTransmission(a); Wire.write((uint8_t)(0xA0 + 2 * i));
-    if (Wire.endTransmission(false) != 0 || Wire.requestFrom((int)a, 2) != 2) return false;
-    msC[i] = (Wire.read() << 8) | Wire.read();
-    any |= msC[i];
-  }
-  return any != 0 && msC[1] != 0;
-}
-
-/** Uma conversão com a compensação de segunda ordem do datasheet. t em °C, p em hPa. */
-static bool msOnce(uint8_t a, float &t, float &p) {
-  uint32_t d1, d2;
-  if (!msCmd(a, 0x48)) return false;  // D1 (pressão), OSR 4096
-  delay(10);
-  if (!msAdc(a, d1)) return false;
-  if (!msCmd(a, 0x58)) return false;  // D2 (temperatura)
-  delay(10);
-  if (!msAdc(a, d2)) return false;
-  const int64_t dT = (int64_t)d2 - ((int64_t)msC[5] << 8);
-  int64_t temp = 2000 + dT * msC[6] / 8388608LL;
-  int64_t off = ((int64_t)msC[2] << 16) + (((int64_t)msC[4] * dT) >> 7);
-  int64_t sens = ((int64_t)msC[1] << 15) + (((int64_t)msC[3] * dT) >> 8);
-  if (temp < 2000) {
-    const int64_t t2 = (dT * dT) >> 31;
-    int64_t off2 = 5 * (temp - 2000) * (temp - 2000) / 2, sens2 = off2 / 2;
-    if (temp < -1500) { off2 += 7 * (temp + 1500) * (temp + 1500); sens2 += 11 * (temp + 1500) * (temp + 1500) / 2; }
-    temp -= t2; off -= off2; sens -= sens2;
-  }
-  const int64_t pr = ((((int64_t)d1 * sens) >> 21) - off) >> 15;  // centésimos de mbar
-  t = temp / 100.0f;
-  p = pr / 100.0f;
-  return p > 300 && p < 1200;
-}
-
-/** addr 0 = tenta 0x77 e depois 0x76. */
-static bool readMs(uint8_t n, uint8_t addr, Env &e) {
-  uint8_t a = addr;
-  if (!a) a = msInit(0x77) ? 0x77 : (msInit(0x76) ? 0x76 : 0);
-  else if (!msInit(a)) a = 0;
-  if (!a) return false;
-  float t = 0, p = 0;
-  uint8_t ok = 0;
-  for (uint8_t i = 0; i < n; i++) {
-    float ti, pi;
-    if (msOnce(a, ti, pi)) { t += ti; p += pi; ok++; }
-  }
-  if (!ok) return false;
-  e.t = t / ok; e.p = p / ok; e.h = NAN;
-  return true;
-}
-
 static void applyCal(Env &e) {
   e.t += cfg.tempOffset;
   if (!isnan(e.h)) e.h = constrain(e.h + cfg.humOffset, 0.0f, 100.0f);
@@ -113,58 +63,31 @@ static void applyCal(Env &e) {
 
 // ---- leitura de 1 min (modo contínuo): inicia o sensor uma vez por período e depois só dispara a medição
 static bool qTried = false, qBme = false;
-static uint8_t qMs = 0;
 
-void envQuickReset() { qTried = false; qBme = false; qMs = 0; }
+void envQuickReset() { qTried = false; qBme = false; }
 
 Env readEnvQuick() {
   Env e{false, NAN, NAN, NAN};
-  const uint8_t k = cfg.envSensor;
-  if (k < 1 || k > 3) return e;
+  if (!cfg.envSensor) return e;
   if (!qTried) {
     qTried = true;
-    if (k == 1 || k == 3) {
-      qBme = bme.begin(0x76, &Wire) || (k == 1 && bme.begin(0x77, &Wire));
-      if (qBme) bme.setSampling(Adafruit_BME280::MODE_FORCED, Adafruit_BME280::SAMPLING_X1, Adafruit_BME280::SAMPLING_X1,
-                                Adafruit_BME280::SAMPLING_X1, Adafruit_BME280::FILTER_OFF);
-    }
-    if (k == 2) qMs = msInit(0x77) ? 0x77 : (msInit(0x76) ? 0x76 : 0);
-    if (k == 3) qMs = msInit(0x77) ? 0x77 : 0;
+    qBme = bme.begin(0x76, &Wire) || bme.begin(0x77, &Wire);
+    if (qBme) bme.setSampling(Adafruit_BME280::MODE_FORCED, Adafruit_BME280::SAMPLING_X1, Adafruit_BME280::SAMPLING_X1,
+                              Adafruit_BME280::SAMPLING_X1, Adafruit_BME280::FILTER_OFF);
   }
-  if (k != 2 && qBme) {
-    if (!bme.takeForcedMeasurement()) return e;
-    e.t = bme.readTemperature();
-    e.h = constrain(bme.readHumidity(), 0.0f, 100.0f);
-    e.p = bme.readPressure() / 100.0f;
-    e.ok = true;
-  }
-  if (k >= 2 && qMs) {
-    float t, p;
-    if (msOnce(qMs, t, p)) {
-      if (k == 2) { e.t = t; e.p = p; e.h = NAN; e.ok = true; }
-      else if (e.ok) e.p = p;   // BME280 (T e UR) com a pressão do MS5611
-    } else if (k == 2) {
-      return e;
-    }
-  }
-  if (e.ok) applyCal(e);
+  if (!qBme || !bme.takeForcedMeasurement()) return e;
+  e.t = bme.readTemperature();
+  e.h = constrain(bme.readHumidity(), 0.0f, 100.0f);
+  e.p = bme.readPressure() / 100.0f;
+  e.ok = true;
+  applyCal(e);
   return e;
 }
 
 Env readEnv(uint8_t samples) {
   Env e{false, NAN, NAN, NAN};
   const uint8_t n = constrain(samples, 1, 32);
-  switch (cfg.envSensor) {
-    case 1: e.ok = readBme(n, false, e); break;
-    case 2: e.ok = readMs(min<uint8_t>(n, 8), 0, e); break;
-    case 3: {  // temperatura e umidade do BME280 (0x76), pressão do MS5611 (0x77)
-      Env ms{false, NAN, NAN, NAN};
-      e.ok = readBme(n, true, e);
-      if (e.ok && readMs(min<uint8_t>(n, 8), 0x77, ms)) e.p = ms.p;
-      break;
-    }
-    default: break;  // 0: sem sensor, só o sinal de vida
-  }
+  if (cfg.envSensor) e.ok = readBme(n, e);   // 0: sem sensor, só o sinal de vida
   if (e.ok) applyCal(e);   // calibração contra uma referência (Configurações > Calibração)
   return e;
 }
@@ -214,7 +137,7 @@ void vanePowerHold() {
 }
 
 bool vaneSample(double &ux, double &uy) {
-  if (PIN_VANE_PWR == PIN_NONE) return vaneVector(ux, uy);
+  if (PIN_VANE_PWR == PIN_NONE || sensorsHeld) return vaneVector(ux, uy);
   vanePower(true);
   delay(VANE_START_MS);
   bool ok = vaneVector(ux, uy);

@@ -66,8 +66,7 @@ export async function adminRequest<T>(method: string, path: string, token: strin
 }
 
 // ---------------- leitura pública ----------------
-// o servidor manda null quando o sensor não mede umidade (MS5611): no site isso é NaN e aparece como "—"
-/** O servidor manda null quando falta a medida (umidade no MS5611, direção sem biruta, hora sem leitura): no site é NaN e aparece como "—". */
+/** O servidor manda null quando falta a medida (sensor sem resposta, direção sem biruta, hora sem leitura): no site é NaN e aparece como "—". */
 export const fixNulls = <T extends object>(r: T): T => {
   const o = { ...r } as Record<string, unknown>
   for (const k of ['temp', 'hum', 'pres', 'wind', 'gust', 'dir', 'rain', 'vbat', 'rssi']) if (k in o && o[k] == null) o[k] = NaN

@@ -24,8 +24,8 @@ function sensorsOf(c: StationConfig, r: Reading) {
     ? { name: 'Sensor de ambiente: nenhum', state: 'off' as const, pin: '—' }
     : {
         name: ENV_SENSORS.find((x) => x.id === env)?.label ?? 'Sensor de ambiente',
-        state: (Number.isFinite(r.temp) && Number.isFinite(r.pres) && (env === 2 || Number.isFinite(r.hum)) ? 'ok' : 'bad') as 'ok' | 'bad',
-        pin: `${i2c} · ${env === 2 ? '0x77' : env === 3 ? '0x76 + 0x77' : '0x76'}`,
+        state: (Number.isFinite(r.temp) && Number.isFinite(r.pres) && Number.isFinite(r.hum) ? 'ok' : 'bad') as 'ok' | 'bad',
+        pin: `${i2c} · 0x76`,
       }
   const hasWind = (c.has_wind ?? 1) === 1
   const hasVane = (c.has_vane ?? 1) === 1
@@ -42,7 +42,7 @@ function sensorsOf(c: StationConfig, r: Reading) {
     hasRain
       ? { name: 'Hall · tanque de chuva', state: (Number.isFinite(r.rain) ? 'ok' : 'bad') as 'ok' | 'bad', pin: `${pin('pin_rain')} (acorda)` }
       : { name: 'Hall · tanque de chuva: não instalado', state: 'off' as const, pin: '—' },
-    { name: 'Divisor da bateria', state: (hasBattery(r.vbat) && r.vbat < 4.5 ? 'ok' : 'off') as 'ok' | 'off', pin: pin('pin_vbat') === 'GPIO255' ? 'não usado' : `${pin('pin_vbat')} (ADC)` },
+    { name: 'Divisor da bateria', state: (hasBattery(r.vbat) && r.vbat < 4.5 ? 'ok' : 'off') as 'ok' | 'off', pin: pin('pin_vbat') === 'GPIO255' ? 'não usado' : `${pin('pin_vbat')} (ADC)${pin('pin_vbat_en') === 'GPIO255' ? '' : ` · chave no ${pin('pin_vbat_en')}`}` },
   ]
 }
 

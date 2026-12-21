@@ -15,7 +15,7 @@ A **low-power ESP32-C3 weather station** designed for battery and solar operatio
 - **Charts** (6 h, 24 h, 7 days), wind rose and trends.
 - **Energy and telemetry:** voltage, Wi-Fi signal, sleep cycle and a **live autonomy estimate**.
 - **Remote configuration:** the station pulls its settings on every upload. Battery chemistry and capacity are set per station (Li-ion, LiFePO4, LiPo, 2×AA).
-- **Environment sensor and pins from the site:** BME280, MS5611 (GY-63), both, or none, and the GPIOs for SDA, SCL, wind, rain and battery, validated against the ESP32-C3 rules on the site, the server and the firmware.
+- **Environment sensor and pins from the site:** BME280 or none, and the GPIOs for SDA, SCL, wind, rain and battery, validated against the ESP32-C3 rules on the site, the server and the firmware.
 - **Config status:** the site shows whether the station has applied the saved version (pending → applied).
 - **Checked data:** sea-level pressure with a 3 h tendency, out-of-range readings dropped by the server (`qc` event), resends not duplicated, and temperature, humidity and pressure offsets.
 - **Self-recovery:** a watchdog puts the board to sleep if a wake cycle hangs, and a failed OTA update rolls back to the previous version.
@@ -55,10 +55,12 @@ npm run db:local && npm run seed:local && npm run dev
 
 | Sensor | ESP32-C3 |
 |---|---|
-| BME280, MS5611 (GY-63) and AS5600 | SDA = GPIO6, SCL = GPIO7 (sensor and pins are chosen on the site) |
+| BME280 and AS5600 | SDA = GPIO6, SCL = GPIO7 (pins are chosen on the site) |
 | Anemometer DRV5032 Hall sensor | GPIO4 |
 | Rain gauge DRV5032 Hall sensor | GPIO3 (wakes from deep sleep) |
-| Battery | GPIO0, 2× 1 MΩ divider |
+| Battery | GPIO0, 2× 10 kΩ divider behind a MOSFET switch on GPIO1 |
+
+A ready-to-order PCB (Gerbers, drill file and BOM) is in [`pcb/`](pcb/README.md).
 
 ![ESP32-C3 SuperMini pinout](docs/img/pinagem.svg)
 

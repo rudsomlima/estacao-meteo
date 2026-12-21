@@ -119,8 +119,7 @@ Testado no computador: as contas (`pio test -e native`, `test_windmath`, 20 caso
 
 - [ ] Vento com anemômetro e biruta: direção média, `dsd` (deve ser pequeno com vento firme de uma direção) e `gdir`/`gat` da rajada (conferir que a direção da rajada bate com a da biruta naquele instante). Girar a biruta devagar numa calmaria e conferir que a direção não é informada.
 - [ ] Biruta lida a 1 Hz nas medições longas (modo contínuo, 10 min): a direção da rajada sai de ~3 leituras. Se ficar ruidosa, pesar subir para 4 Hz (custo: o AS5600 já fica ligado o tempo todo nesse modo).
-- [ ] Temperatura e umidade a cada minuto (modo contínuo): `tmin`/`tmax` aparecem no site/CSV; medir o consumo extra (a estimativa é < 5 µA de média) e conferir que a leitura forçada não esquenta o BME280. Testar também o MS5611 sozinho e o BME280 + MS5611.
-- [ ] Chuva: derramar água em 1 min e conferir `rr` = basculadas × `mm_per_tip` × 60; conferir que chuva durante o deep sleep (modo janela) também entra (o contador de minutos usa o uptime da RTC dentro da interrupção).
+- [ ] Temperatura e umidade a cada minuto (modo contínuo): `tmin`/`tmax` aparecem no site/CSV; medir o consumo extra (a estimativa é < 5 µA de média) e conferir que a leitura forçada não esquenta o BME280.- [ ] Chuva: derramar água em 1 min e conferir `rr` = basculadas × `mm_per_tip` × 60; conferir que chuva durante o deep sleep (modo janela) também entra (o contador de minutos usa o uptime da RTC dentro da interrupção).
 - [ ] Relógio pelo servidor: com o servidor local ou o publicado depois de aplicar a migração, ver `relogio acertado pelo servidor` no log e que um relógio errado de propósito (desligar o NTP) volta a UTC no primeiro envio.
 - [ ] Deriva: deixar 24 h; o log mostra `deriva do relogio: N ppm`; conferir que o ciclo acorda dentro de 1-2 s da fronteira (:00, :10) depois de algumas horas. O servidor só dá a hora em segundos inteiros: a estimativa precisa de pelo menos 1 h entre dois acertos.
 - [ ] Modo contínuo alinhado: o primeiro período depois de ligar sai mais curto (até a próxima fronteira) e o `n` não o marca como incompleto; conferir no site que isso não vira estranheza no gráfico.
@@ -152,6 +151,19 @@ Testado no computador: `pinsValid` com o pino novo, o modelo de energia, a valid
 - [ ] Os tempos de `en`: conferir com o PPK2 que a soma de acordada + light sleep + deep sleep fecha o período, e que o Wi-Fi medido (`w`) bate com o do medidor. Ajustar as correntes de `HW` em `energy.ts` com as medidas.
 - [ ] Anemômetro com a biruta sendo ligada e desligada: o `delay` de 10 ms por leitura (1 por segundo no contínuo; 4 nas medições curtas) não deve perder pulsos do anemômetro. Girar o rotor a ~10 m/s e comparar a contagem com e sem `pin_vane_pwr`.
 - [ ] O pino da biruta fica em nível baixo no deep sleep (modo janela): conferir com o multímetro.
+
+## Chave do divisor e placa impressa: firmware 0.9.0 (2026-12-21)
+
+Testado no computador: `pinsValid` com `pin_vbat_en`, a API, o site, a compilação e as regras geométricas dos arquivos de fabricação. **Nada foi montado nem medido.**
+
+- [ ] Placa impressa: antes de soldar módulos, conferir com o multímetro que não há curto entre 3V3, VBAT e GND; que o conector da bateria tem o + do lado marcado; e que o SuperMini encaixa nos barramentos (15,24 mm entre as fileiras).
+- [ ] Chave do divisor: com `pin_vbat_en` = 1, comparar a tensão mostrada com o multímetro; no sono, o nó do GPIO0 deve ficar em 0 V e o divisor não deve puxar corrente.
+- [ ] No modo calibração, o GPIO0, o VCC dos módulos I²C e o da biruta ficam ligados o tempo todo; ao sair, voltam a desligar.
+- [ ] Tempo de assentamento (`VBAT_SETTLE_MS` = 5 ms): conferir no osciloscópio que o nó já estabilizou na hora da leitura.
+- [ ] Regulador RT9080 na placa: o Wi-Fi conecta com a bateria em 3,5 V sem reiniciar por queda de tensão.
+- [ ] Conectores XH comprados na China: entram nos furos, e a ordem dos pinos do cabo confere com a serigrafia.
+- [ ] Antena: comparar o sinal (dBm) do SuperMini encaixado na placa com o do módulo solto, no mesmo lugar.
+- [ ] Proteção contra bateria invertida (Q3): com a bateria invertida no J1, nada esquenta e não há tensão no 3V3.
 
 ## Padrão OMM no servidor e no site (2026-12-20, sessão 5)
 

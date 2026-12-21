@@ -1,11 +1,19 @@
 #pragma once
 #include "types.h"
 
-/** Tensão da bateria em volts (média de 16 leituras do ADC, já com o divisor). */
+/**
+ * Tensão da bateria em volts (média de 16 leituras do ADC, já com o divisor). Com o pino `pin_vbat_en`, liga a chave de MOSFET do
+ * divisor, espera o nó assentar, lê e desliga.
+ */
 float batteryVolts();
 extern float simVbat;
 
-/** Lê o sensor de ambiente escolhido na configuração (BME280, MS5611 ou os dois). Média de `samples` leituras. */
+/**
+ * Modo calibração e teste: liga e deixa ligados direto os módulos I²C, a biruta e o divisor da bateria, até `sensorsHold(false)`.
+ */
+void sensorsHold(bool on);
+
+/** Lê o BME280, se a configuração o usa. Média de `samples` leituras. */
 Env readEnv(uint8_t samples);
 /** Uma leitura rápida (modo contínuo, a cada minuto): inicia o sensor na primeira chamada depois de `envQuickReset()` e só dispara a medição. */
 Env readEnvQuick();

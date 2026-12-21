@@ -169,31 +169,39 @@ def wiring():
     s.text(860, 455, "* Opcional: o DRV5032FA tem saída push-pull.", 11, C["mute"])
     s.text(860, 472, "Coloque 100 nF junto de cada sensor.", 11, C["mute"])
 
-    # ---- divisor da bateria
-    s.rect(780, 500, 360, 170, "#fffbeb", "#d4a72c", 8, 1.4)
-    s.text(960, 524, "Medição da bateria", 13, anchor="middle", weight="700")
-    bx0, by = 800, 590
-    s.text(bx0 - 4, by + 4, "BAT+", 12, C["vbat"], "end", weight="700", mono=True)
-    s.line([(bx0, by), (835, by)], C["vbat"], 2.4)
-    s.add(f'<rect x="835" y="{by-6}" width="44" height="12" fill="#fff" stroke="{C["vbat"]}" stroke-width="1.8"/>')
-    s.text(857, by - 12, "1 MΩ", 11, C["vbat"], "middle", mono=True)
-    s.line([(879, by), (940, by)], C["vbat"], 2.4, dots=[(940, by)])
-    s.add(f'<rect x="940" y="{by-6}" width="0" height="0"/>')
-    s.line([(940, by), (990, by)], C["vbat"], 2.4)
-    s.add(f'<rect x="990" y="{by-6}" width="44" height="12" fill="#fff" stroke="{C["vbat"]}" stroke-width="1.8"/>')
-    s.text(1012, by - 12, "1 MΩ", 11, C["vbat"], "middle", mono=True)
-    s.line([(1034, by), (1070, by)], C["vbat"], 2.4)
-    gnd(s, 1070, by)
-    # capacitor
-    s.line([(940, by), (940, by + 22)], C["vbat"], 2.4)
-    s.line([(926, by + 22), (954, by + 22)], C["vbat"], 2.6)
-    s.line([(926, by + 30), (954, by + 30)], C["vbat"], 2.6)
-    gnd(s, 940, by + 30)
-    s.text(962, by + 30, "100 nF", 11, C["vbat"], mono=True)
+    # ---- divisor da bateria, ligado por MOSFET só na hora de medir
+    s.rect(775, 492, 375, 185, "#fffbeb", "#d4a72c", 8, 1.4)
+    s.text(962, 514, "Medição da bateria (chave de MOSFET)", 13, anchor="middle", weight="700")
+    by = 565
+    s.text(806, by + 4, "BAT+", 12, C["vbat"], "end", weight="700", mono=True)
+    s.line([(810, by), (835, by)], C["vbat"], 2.4)
+    s.rect(835, by - 14, 52, 28, "#fff", C["vbat"], 4, 1.8)
+    s.text(861, by + 4, "Q1 P", 11, C["vbat"], "middle", mono=True)
+    s.line([(887, by), (905, by)], C["vbat"], 2.4)
+    s.rect(905, by - 6, 44, 12, "#fff", C["vbat"], 0, 1.8)
+    s.text(927, by - 12, "10 kΩ", 11, C["vbat"], "middle", mono=True)
+    s.line([(949, by), (1010, by)], C["vbat"], 2.4, dots=[(978, by)])
+    s.rect(1010, by - 6, 44, 12, "#fff", C["vbat"], 0, 1.8)
+    s.text(1032, by - 12, "10 kΩ", 11, C["vbat"], "middle", mono=True)
+    s.line([(1054, by), (1085, by)], C["vbat"], 2.4)
+    gnd(s, 1085, by)
+    s.text(940, by + 30, "100 nF do nó até o GND", 10, C["mute"])
+    # gate: Q2 puxa o gate de Q1 para o GND
+    s.line([(861, by + 14), (861, by + 46)], C["vbat"], 2.0)
+    s.rect(835, by + 46, 52, 28, "#fff", C["vbat"], 4, 1.8)
+    s.text(861, by + 64, "Q2 N", 11, C["vbat"], "middle", mono=True)
+    gnd(s, 861, by + 74)
+    s.text(898, by + 58, "100 kΩ: gate de Q1 → BAT+", 10, C["mute"])
+    s.text(898, by + 74, "100 kΩ: gate de Q2 → GND", 10, C["mute"])
+    # GPIO1 comanda o gate de Q2
+    gx = ex + ew + 60
+    s.line([(ex + ew, 475), (gx, 475), (gx, by + 60), (835, by + 60)], C["vbat"], 2.0)
+    s.hop(gx, 530, C["vbat"])
     # fio ao GPIO0
-    s.line([(940, by), (940, 560), (ex + ew + 40, 560)], C["vbat"], 2.0)
-    s.line([(ex + ew, 440), (ex + ew + 40, 440), (ex + ew + 40, 560)], C["vbat"], 2.4, dots=[(ex + ew + 40, 560)])
+    s.line([(978, by), (978, 530), (ex + ew + 40, 530)], C["vbat"], 2.0)
+    s.line([(ex + ew, 440), (ex + ew + 40, 440), (ex + ew + 40, 530)], C["vbat"], 2.4, dots=[(ex + ew + 40, 530)])
     pin(s, ex + ew, 440, "GPIO0 · ADC", "r", C["vbat"])
+    pin(s, ex + ew, 475, "GPIO1", "r", C["vbat"])
 
     # ---- cadeia de energia
     s.text(60, 565, "Energia", 13, weight="700")
@@ -204,8 +212,8 @@ def wiring():
     s.line([(210, 630), (250, 630)], C["v33"], 3)
     s.line([(440, 630), (480, 630)], C["vbat"], 3)
     s.line([(630, 630), (700, 630), (700, 700)], C["vbat"], 3)
-    s.text(900, 655, "470 µF perto do ESP32:", 11, C["mute"])
-    s.text(900, 672, "o Wi-Fi puxa picos de ~350 mA.", 11, C["mute"])
+    s.text(900, 697, "470 µF perto do ESP32:", 11, C["mute"])
+    s.text(900, 713, "o Wi-Fi puxa picos de ~350 mA.", 11, C["mute"])
     s.text(580, 700, "BAT+", 11, C["vbat"], "middle", weight="700", mono=True)
     # saída do LDO para o trilho 3V3
     s.line([(840, 735), (1150, 735), (1150, 100), (1140, 100)], C["v33"], 3)
@@ -228,7 +236,7 @@ def architecture():
         for i, ln in enumerate(lines):
             s.text(x + w / 2, y + 52 + i * 18, ln, 12, C["mute"], "middle")
 
-    box(40, 110, 270, 250, "Estação", ["ESP32-C3", "BME280 e/ou MS5611 · AS5600", "Hall do vento · Hall da chuva", "bateria + painel solar", "deep sleep / light sleep", "pinos e sensor configuráveis"], "#e0f2fe", "#0284c7")
+    box(40, 110, 270, 250, "Estação", ["ESP32-C3", "BME280 · AS5600", "Hall do vento · Hall da chuva", "bateria + painel solar", "deep sleep / light sleep", "pinos e sensor configuráveis"], "#e0f2fe", "#0284c7")
     box(470, 110, 270, 250, "Cloudflare Worker", ["POST /api/ingest (lote)", "GET /api/stations · /readings", "PUT /api/stations/:id", "/api/admin/* (administrador)", "/api/live (WebSocket, Hub)", "cron de 5 min: alertas", "serve o site (web/dist)"], "#ecfdf5", "#16a34a")
     box(900, 110, 270, 250, "Navegador", ["React + Vite + Tailwind", "MapLibre: mapa da rede", "figura animada da estação", "gráficos · energia · config", "painel do administrador", "login com Google"], "#f5f3ff", "#7c3aed")
     box(470, 410, 270, 100, "D1 (SQLite)", ["stations · readings · events", "users · releases · settings"], "#fefce8", "#ca8a04")
@@ -329,7 +337,7 @@ def power_modes():
 def pinout():
     s = Svg(1060, 700, "Pinagem do ESP32-C3 SuperMini")
     s.text(40, 40, "Pinagem do ESP32-C3 SuperMini", 24, weight="700")
-    s.text(40, 62, "O que cada pino faz neste projeto (padrão) e o que o chip permite. Confira a serigrafia da sua placa: clones variam.", 13, C["mute"])
+    s.text(40, 62, "Vista de cima (lado dos componentes), USB para cima. Função de cada pino no projeto; confira a serigrafia da sua placa: clones variam.", 13, C["mute"])
 
     bx, by, bw, bh = 400, 110, 260, 480
     s.rect(bx, by, bw, bh, C["esp"], "#0284c7", 14, 2.4)
@@ -341,18 +349,19 @@ def pinout():
     s.text(bx + 130, by + bh - 40, "botão BOOT = GPIO9", 11, C["mute"], "middle", mono=True)
     s.text(bx + 130, by + bh - 22, "(segurar ao ligar abre o portal)", 11, C["mute"], "middle")
 
-    # (nome, cor do ponto, função neste projeto, características)
-    left = [
+    # (nome, cor do ponto, função neste projeto, características). Vista de cima (lado dos componentes), USB para cima:
+    # à esquerda GPIO5 a 21; à direita 5V, GND, 3V3 e GPIO4 a 0
+    right = [
         ("5V", C["v33"], "entrada 5 V (USB ou painel/carregador)", ""),
         ("GND", C["gnd"], "terra comum", ""),
         ("3V3", C["v33"], "saída 3,3 V para os sensores", ""),
         ("GPIO4", C["wind"], "anemômetro (Hall)", "ADC1 · acorda do deep sleep"),
         ("GPIO3", C["rain"], "pluviômetro (Hall)", "ADC1 · acorda do deep sleep"),
         ("GPIO2", "#94a3b8", "livre (evite)", "ADC1 · acorda · pino de boot"),
-        ("GPIO1", "#94a3b8", "livre", "ADC1 · acorda do deep sleep"),
+        ("GPIO1", C["vbat"], "chave do divisor (opcional)", "ADC1 · acorda do deep sleep"),
         ("GPIO0", C["vbat"], "bateria (divisor)", "ADC1 · acorda do deep sleep"),
     ]
-    right = [
+    left = [
         ("GPIO5", "#94a3b8", "livre", "ADC2 · acorda do deep sleep"),
         ("GPIO6", C["sda"], "SDA (I²C)", ""),
         ("GPIO7", C["scl"], "SCL (I²C)", ""),
@@ -388,9 +397,9 @@ def pinout():
 
 # ===================================================================== módulos de ambiente (I2C)
 def i2c_modules():
-    s = Svg(1060, 860, "Ligação dos módulos de ambiente (I2C)")
-    s.text(40, 40, "Módulos de ambiente no barramento I²C", 24, weight="700")
-    s.text(40, 62, "Os sensores compartilham os mesmos 4 fios. O que muda entre eles é o endereço, escolhido com os jumpers de CSB e SDO.", 13, C["mute"])
+    s = Svg(1060, 640, "Ligação dos módulos I2C")
+    s.text(40, 40, "Módulos no barramento I²C", 24, weight="700")
+    s.text(40, 62, "Os dois sensores compartilham os mesmos 4 fios e se distinguem pelo endereço.", 13, C["mute"])
 
     # ESP32-C3
     ex, ey = 40, 110
@@ -404,7 +413,7 @@ def i2c_modules():
         s.text(ex + 160, py + 4, name, 11, col, "end", mono=True)
         s.line([(ex + 170, py), (rx, py)], col, 2.6, dots=[(rx, py)])
         rails[name] = (rx, py, col)
-    rail_bottom = 790
+    rail_bottom = 570
     for name, (rx, py, col) in rails.items():
         s.line([(rx, py), (rx, rail_bottom)], col, 2.6)
     s.text(300, rail_bottom + 22, "SDA", 11, C["sda"], "middle", mono=True)
@@ -437,14 +446,11 @@ def i2c_modules():
     card(110, "BME280", "temperatura · umidade · pressão (módulo de 3,3 V)", "endereço 0x76  (SDO → GND)",
          ["CSB → 3V3    (modo I²C)", "SDO → GND    ⇒ 0x76", "SDO → 3V3    ⇒ 0x77"],
          ["Confira se é BME280 mesmo: o BMP280 não mede umidade."])
-    card(330, "MS5611  ·  módulo GY-63", "pressão e temperatura (sem umidade)", "endereço 0x77  (CSB → GND)",
-         ["PS  → 3V3    (modo I²C; muitos módulos já trazem)", "CSB → GND    ⇒ 0x77", "CSB → 3V3    ⇒ 0x76", "SDO: deixar solto (é do modo SPI)"],
-         ["Sensível à luz: abrigue do sol direto."])
-    card(550, "AS5600", "ângulo da biruta (direção do vento)", "endereço 0x36  (fixo)",
+    card(330, "AS5600", "ângulo da biruta (direção do vento)", "endereço 0x36  (fixo)",
          ["DIR → GND    (ângulo no sentido horário)", "OUT e PGO: deixar soltos"],
          ["Precisa de um ímã diametral, de 0,5 a 3 mm do chip."])
 
-    s.text(40, 840, "Em \"BME280 + MS5611\" o BME280 fica em 0x76 e o MS5611 em 0x77. Dois módulos no mesmo endereço não funcionam.", 12, C["mute"])
+    s.text(40, 620, "Cada módulo tem o seu endereço: dois no mesmo endereço não funcionam.", 12, C["mute"])
     s.save("ligacao-i2c.svg")
 
 

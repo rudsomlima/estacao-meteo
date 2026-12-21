@@ -26,7 +26,7 @@ Achados iniciais: nenhum teste de unidade; firmware sem watchdog nem confirmaç�
 ## Fases
 
 1. **Coerência firmware ↔ site ↔ API.** Esquema único contra `config.h`, `settings.cpp`, `types.ts`, `shared.ts`; teste de contrato do envio (`fmt:2`) e da configuração.
-2. **Firmware.** Ciclo e energia (deep sleep, lote RTC, bateria, brownout, watchdog, desgaste de NVS); sensores (BME280, MS5611, AS5600, DRV5032, pluviômetro); rede (Wi-Fi, TLS, `roots.h`, novas tentativas, idempotência); OTA (confirmação, rollback, espaço); testes nativos da lógica pura.
+2. **Firmware.** Ciclo e energia (deep sleep, lote RTC, bateria, brownout, watchdog, desgaste de NVS); sensores (BME280, AS5600, DRV5032, pluviômetro); rede (Wi-Fi, TLS, `roots.h`, novas tentativas, idempotência); OTA (confirmação, rollback, espaço); testes nativos da lógica pura.
 3. **API.** Ingestão e carimbo por `age`, duplicatas, controle de qualidade; autenticação, papéis, CSRF, limite de taxa; D1 (índices, linhas lidas, `schema.sql` × `migrations/`, retenção); resumo horário (média vetorial, chuva); alertas; erros e cabeçalhos; testes.
 4. **Site — lógica.** Cálculos (ponto de orvalho, pressão ao nível do mar, sensação térmica, tendência de 3 h, unidades, fuso); estado e tempo real; assistente da placa; testes de `lib/`.
 5. **Site — design.** Hierarquia, tokens, estados vazio/carregando/erro, acessibilidade, celular, desempenho (mapa sob demanda, avisos do lint).

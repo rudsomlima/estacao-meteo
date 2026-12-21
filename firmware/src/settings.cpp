@@ -15,7 +15,7 @@ static Preferences prefs;
 #define CFG_U8(X)  X(windWindowS, "wwin") X(gustWindowS, "gwin") X(samples, "samp") X(wifiTimeoutS, "wto") X(chargeIntervalMin, "chint") \
   X(benchMin, "bench") X(slowFactor, "slowf") X(sendEvery, "sendn") X(continuousWind, "cont") X(urgentGustKmh, "urg") X(envSensor, "env") \
   X(hasWind, "hwind") X(hasVane, "hvane") X(hasRain, "hrain") X(rainBoth, "rboth") \
-  X(pinSda, "psda") X(pinScl, "pscl") X(pinWind, "pwind") X(pinRain, "prain") X(pinVbat, "pvbat") X(pinI2cPwr, "pipwr") X(pinVanePwr, "pvpwr") X(wifiTxSave, "txs") X(httpPlain, "hplain") X(idleEvery, "idle")
+  X(pinSda, "psda") X(pinScl, "pscl") X(pinWind, "pwind") X(pinRain, "prain") X(pinVbat, "pvbat") X(pinI2cPwr, "pipwr") X(pinVanePwr, "pvpwr") X(pinVbatEn, "pvben") X(wifiTxSave, "txs") X(httpPlain, "hplain") X(idleEvery, "idle")
 #define CFG_F(X)   X(mmPerTip, "mmtip") X(kWind, "kwind") X(windOffset, "woff") X(dirOffset, "north") X(slowBelowV, "slowv") X(criticalV, "critv") X(chargeAboveV, "chgv") \
   X(tempOffset, "toff") X(humOffset, "hoff") X(presOffset, "poff")
 
@@ -77,6 +77,8 @@ void loadAll() {
   } else {
     loadSettings();
   }
+  // até o 0.8 havia mais opções de sensor de ambiente (2 e 3); o que sobrou delas é o BME280
+  if (cfg.envSensor > 1) cfg.envSensor = 1;
 }
 
 void saveNetwork() {
@@ -97,10 +99,11 @@ bool applyRemoteConfig(JsonObjectConst c) {
   // pinos: só aceita um conjunto válido; qualquer mudança reinicia a placa para religar interrupções e I2C nos pinos novos
   const int sda = c["pin_sda"] | cfg.pinSda, scl = c["pin_scl"] | cfg.pinScl, wind = c["pin_wind"] | cfg.pinWind;
   const int rain = c["pin_rain"] | cfg.pinRain, vbat = c["pin_vbat"] | cfg.pinVbat, pwr = c["pin_i2c_pwr"] | cfg.pinI2cPwr, vane = c["pin_vane_pwr"] | cfg.pinVanePwr;
+  const int vben = c["pin_vbat_en"] | cfg.pinVbatEn;
   bool pinsChanged = false;
-  if (pinsValid(sda, scl, wind, rain, vbat, pwr, vane)) {
-    pinsChanged = sda != cfg.pinSda || scl != cfg.pinScl || wind != cfg.pinWind || rain != cfg.pinRain || vbat != cfg.pinVbat || pwr != cfg.pinI2cPwr || vane != cfg.pinVanePwr;
-    cfg.pinSda = sda; cfg.pinScl = scl; cfg.pinWind = wind; cfg.pinRain = rain; cfg.pinVbat = vbat; cfg.pinI2cPwr = pwr; cfg.pinVanePwr = vane;
+  if (pinsValid(sda, scl, wind, rain, vbat, pwr, vane, vben)) {
+    pinsChanged = sda != cfg.pinSda || scl != cfg.pinScl || wind != cfg.pinWind || rain != cfg.pinRain || vbat != cfg.pinVbat || pwr != cfg.pinI2cPwr || vane != cfg.pinVanePwr || vben != cfg.pinVbatEn;
+    cfg.pinSda = sda; cfg.pinScl = scl; cfg.pinWind = wind; cfg.pinRain = rain; cfg.pinVbat = vbat; cfg.pinI2cPwr = pwr; cfg.pinVanePwr = vane; cfg.pinVbatEn = vben;
   }
   cfg.version = c["version"] | cfg.version;
   saveSettings();

@@ -18,7 +18,7 @@ Estação meteorológica **de baixo consumo com ESP32-C3**, feita para rodar a b
 - **Gráficos** de 6 h, 24 h e 7 dias, rosa dos ventos e tendências.
 - **Energia e telemetria:** tensão, sinal do Wi-Fi, ciclo de sono e **autonomia estimada** que se atualiza enquanto você mexe na configuração.
 - **Configuração remota:** a estação baixa a configuração a cada envio. Bateria definida por estação (Li-ion, LiFePO4, LiPo ou 2× AA, com capacidade).
-- **Sensor de ambiente e pinos pelo site:** BME280, MS5611 (GY-63), os dois, ou nenhum, e os GPIOs de SDA, SCL, vento, chuva e bateria, com as regras do ESP32-C3 conferidas no site, no servidor e no firmware.
+- **Sensor de ambiente e pinos pelo site:** BME280 ou nenhum, e os GPIOs de SDA, SCL, vento, chuva e bateria, com as regras do ESP32-C3 conferidas no site, no servidor e no firmware.
 - **Estado da configuração:** o site mostra se a estação já aplicou a versão salva (pendente → aplicada).
 - **Dados conferidos:** pressão reduzida ao nível do mar com tendência de 3 h, leitura fora da faixa física descartada pelo servidor (evento `qc`), reenvio sem duplicar e calibração por offset de temperatura, umidade e pressão.
 - **Placa que se recupera sozinha:** um vigia põe a placa para dormir se a acordada travar, e uma atualização OTA que falha volta sozinha para a versão anterior.
@@ -92,6 +92,7 @@ Em outro terminal, `cd web && npm run dev` (o Vite encaminha `/api` para o Worke
 | **Colocar a primeira estação no ar, com telas** | [docs/guia-primeira-estacao.md](docs/guia-primeira-estacao.md) |
 | Publicar na Cloudflare (gratuito para uso pequeno) | [docs/implantacao.md](docs/implantacao.md) |
 | Lista de materiais e ligações | [docs/hardware.md](docs/hardware.md) |
+| Mandar fabricar a placa de circuito impresso | [pcb/README.md](pcb/README.md) |
 | Parâmetros dos chips e datasheets | [docs/datasheets.md](docs/datasheets.md) |
 | Instalar os sensores numa cerca | [docs/instalacao-na-cerca.md](docs/instalacao-na-cerca.md) |
 | Gravar o ESP32 e primeiro acesso | [docs/firmware.md](docs/firmware.md) |
@@ -109,14 +110,14 @@ Em outro terminal, `cd web && npm run dev` (o Vite encaminha `/api` para o Worke
 
 | Sensor | ESP32-C3 |
 |---|---|
-| BME280, MS5611 (GY-63) e AS5600 | SDA = GPIO6, SCL = GPIO7 (os pinos e o sensor se escolhem no site) |
+| BME280 e AS5600 | SDA = GPIO6, SCL = GPIO7 (os pinos se escolhem no site) |
 | DRV5032 do anemômetro | GPIO4 |
 | DRV5032 do pluviômetro | GPIO3 (acorda do deep sleep) |
-| Bateria | GPIO0, divisor de 2× 1 MΩ |
+| Bateria | GPIO0, divisor de 2× 10 kΩ com chave de MOSFET no GPIO1 |
 
 ![Pinagem do ESP32-C3 SuperMini](docs/img/pinagem.svg)
 
-Pinagem completa, endereços I²C e o passo a passo do MS5611 estão em [docs/hardware.md](docs/hardware.md#pinagem-do-esp32-c3).
+Pinagem completa, endereços I²C e o circuito do divisor estão em [docs/hardware.md](docs/hardware.md#pinagem-do-esp32-c3).
 
 ## Consumo estimado
 

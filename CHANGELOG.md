@@ -2,6 +2,24 @@
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). As versões do firmware seguem o [SemVer](https://semver.org/lang/pt-BR/).
 
+## Firmware 0.9.0, API e site (2026-12-21, chave do divisor e placa impressa)
+
+Ainda não publicado. Não há migração do D1.
+
+### Novo
+
+- Placa de circuito impresso em [`pcb/`](pcb/README.md): 80 × 60 mm, duas camadas, ESP32-C3 SuperMini em soquete, regulador RT9080, proteção contra bateria invertida, conectores XH para os quatro sensores, jumpers de alimentação, Gerbers prontos para a fábrica, lista de peças e gabarito 1:1. **Ainda não fabricada nem montada.**
+- Firmware, API e site: campo `pin_vbat_en` ("Chave do divisor da bateria", opcional). O GPIO liga o divisor por MOSFET só na hora de medir, e o divisor passa a usar resistores comuns de 10 kΩ. Circuito e peças de sucata em [`docs/hardware.md`](docs/hardware.md#divisor-da-bateria).
+- Firmware: no modo de teste, os módulos I²C, a biruta e o divisor ficam ligados o tempo todo.
+
+### Mudou
+
+- Removido o suporte ao barômetro MS5611. `env_sensor` aceita só 0 (nenhum) e 1 (BME280); estações configuradas com outro valor passam a usar o BME280.
+
+### Corrigido
+
+- O desenho da pinagem do SuperMini (`docs/img/pinagem.svg`) estava espelhado. Quem ligou fios seguindo o desenho deve conferir pela serigrafia da placa.
+
 ## Firmware 0.8.0 e API (2026-12-20, diário na flash e envio com confirmação)
 
 Publicado em https://estacao-meteo.rudsomlima.workers.dev (versão do Worker `ff021bbc`), com a migração 0007 aplicada ao D1.

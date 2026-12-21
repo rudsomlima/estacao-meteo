@@ -479,7 +479,7 @@ async function createStation(env: Env, actor: Actor, raw: Uint8Array) {
 }
 
 /** Campos que só o administrador muda (no assistente da placa, com o cabo): o que está montado e em que pino. */
-export const BOARD_KEYS = ['env_sensor', 'has_wind', 'has_vane', 'has_rain', 'pin_sda', 'pin_scl', 'pin_wind', 'pin_rain', 'pin_vbat', 'pin_i2c_pwr', 'pin_vane_pwr'] as const
+export const BOARD_KEYS = ['env_sensor', 'has_wind', 'has_vane', 'has_rain', 'pin_sda', 'pin_scl', 'pin_wind', 'pin_rain', 'pin_vbat', 'pin_i2c_pwr', 'pin_vane_pwr', 'pin_vbat_en'] as const
 
 async function updateStation(env: Env, id: string, raw: Uint8Array, isAdmin: boolean) {
   const body = parseJson(raw)

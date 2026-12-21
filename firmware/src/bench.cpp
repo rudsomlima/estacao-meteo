@@ -234,7 +234,7 @@ static const char *i2cName(uint8_t a) {
   switch (a) {
     case 0x36: return "AS5600 (direção da biruta)";
     case 0x76: return "BME280 ou BMP280 (ambiente)";
-    case 0x77: return "MS5611 (pressão) ou BME280 com SDO no VCC";
+    case 0x77: return "BME280 ou BMP280 (SDO no VCC)";
     default: return "desconhecido";
   }
 }
@@ -385,6 +385,7 @@ bool benchRun(uint8_t minutes) {
   if (staOk) LOG("Modo calibracao: http://%s.local ou http://%s\n", host, WiFi.localIP().toString().c_str());
 
   ledMode(LED_BENCH);  // pisca rápido enquanto a página está no ar
+  sensorsHold(true);   // no teste tudo fica ligado direto: módulos I²C, biruta e divisor da bateria (dá para medir com o multímetro)
   vaneOk = vaneStart();
   rainAttach();
   rainBase = rtcRainTips;
@@ -456,8 +457,9 @@ bool benchRun(uint8_t minutes) {
     }
     if (now - lastSlow >= 2000) {
       lastSlow = now;
-      if (cfg.envSensor == 0) {  // sem sensor de ambiente na configuração: tenta o BME280 e depois o MS5611
-        for (uint8_t m = 1; m <= 2 && !liveEnvOk; m++) { cfg.envSensor = m; if (readEnv(1).ok) liveEnvOk = true; else cfg.envSensor = 0; }
+      if (cfg.envSensor == 0) {  // sem sensor de ambiente na configuração: procura o BME280 assim mesmo
+        cfg.envSensor = 1;
+        if (!readEnv(1).ok) cfg.envSensor = 0;
       }
       const Env e = readEnv(1);
       liveEnvOk = e.ok;
@@ -475,6 +477,7 @@ bool benchRun(uint8_t minutes) {
   if (apOk) { dns.stop(); WiFi.softAPdisconnect(true); }
   if (mdns) MDNS.end();
   if (PIN_WIND != PIN_NONE) detachInterrupt(digitalPinToInterrupt(PIN_WIND));
+  sensorsHold(false);   // volta ao consumo normal: a biruta e o divisor só ligam na hora de medir
   cfg.envSensor = savedEnv;
   WiFi.mode(staOk ? WIFI_STA : WIFI_OFF);
   apOk = false;

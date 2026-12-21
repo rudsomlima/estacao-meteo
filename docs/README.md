@@ -10,6 +10,7 @@
 | [plano-medicao-energia-internet.md](plano-medicao-energia-internet.md) | Plano: medições no padrão OMM, consumo e internet ruim, com as decisões pendentes |
 | [arquitetura.md](arquitetura.md) | Como as partes se falam e por que foi feito assim |
 | [hardware.md](hardware.md) | Lista de materiais, ligações, alimentação e instalação |
+| [../pcb/README.md](../pcb/README.md) | Placa de circuito impresso: arquivos para a fábrica, lista de peças, montagem e pinos |
 | [firmware.md](firmware.md) | Gravar, primeiro acesso, ciclo de medição, configuração |
 | [energia.md](energia.md) | Consumo, perfis de medição, autonomia, bateria e painel solar, e como medir |
 | [padroes-de-medicao.md](padroes-de-medicao.md) | O que cada medida significa: período, método, resolução, dia e qualidade (padrão OMM) |

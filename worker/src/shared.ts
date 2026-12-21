@@ -25,15 +25,22 @@ export interface Config {
   slow_below_v: Num; slow_factor: Num; critical_v: Num
   charge_above_v: Num; charge_interval_min: Num
   send_every: Num; continuous_wind: Num; rain_both_edges: Num; urgent_gust_kmh: Num; bench_min: Num; wifi_tx_save: Num; http_plain: Num
-  idle_every: Num; env_sensor: Num; has_wind: Num; has_vane: Num; has_rain: Num; pin_sda: Num; pin_scl: Num; pin_wind: Num; pin_rain: Num; pin_vbat: Num; pin_i2c_pwr: Num; pin_vane_pwr: Num
+  idle_every: Num; env_sensor: Num; has_wind: Num; has_vane: Num; has_rain: Num; pin_sda: Num; pin_scl: Num; pin_wind: Num; pin_rain: Num; pin_vbat: Num; pin_i2c_pwr: Num; pin_vane_pwr: Num; pin_vbat_en: Num
   battery_chem: 'li' | 'lfp' | 'lipo' | 'aa'; battery_mah: Num
   version: Num
 }
 
 export const DEFAULT_CONFIG: Config = { ...SCHEMA_DEFAULTS, battery_chem: 'li', version: 1 }
 
-/** Lê a configuração guardada e completa os campos que ela ainda não tem (estações gravadas antes de o campo existir). */
-export const parseConfig = (raw: string): Config => ({ ...DEFAULT_CONFIG, ...(JSON.parse(raw) as Partial<Config>) })
+/**
+ * Lê a configuração guardada e completa os campos que ela ainda não tem (estações gravadas antes de o campo existir). Um sensor de
+ * ambiente fora dos limites (opções que deixaram de existir) vira o BME280.
+ */
+export const parseConfig = (raw: string): Config => {
+  const c: Config = { ...DEFAULT_CONFIG, ...(JSON.parse(raw) as Partial<Config>) }
+  c.env_sensor = Math.min(c.env_sensor, LIMITS.env_sensor[1])
+  return c
+}
 
 export const CHEMS = BATTERY_CHEMS
 export const MAX_BATCH = 24 // leituras por envio nos formatos antigos (objetos e colunas)

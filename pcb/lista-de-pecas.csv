@@ -1,0 +1,28 @@
+﻿Referências;Qtde;Valor;Montar?;Encapsulamento;Função;Termo de busca para comprar
+U1;1;ESP32-C3 SuperMini;sim;2x8, 15,24 mm;Módulo ESP32-C3 SuperMini em 2 barras fêmea 1x8;ESP32-C3 SuperMini development board
+J3;1;BME280;sim;JST XH 2,5 mm 4 vias, vertical (B4B-XH-A);Conector do BME280;XH2.54 4P connector PCB + pre-crimped cable
+J4;1;AS5600;sim;JST XH 2,5 mm 4 vias, vertical (B4B-XH-A);Conector do AS5600 (biruta);XH2.54 4P connector PCB + pre-crimped cable
+J5;1;ANEMOMETRO;sim;JST XH 2,5 mm 3 vias, vertical (B3B-XH-A);Conector do Hall do anemômetro;XH2.54 3P connector PCB + pre-crimped cable
+J6;1;PLUVIOMETRO;sim;JST XH 2,5 mm 3 vias, vertical (B3B-XH-A);Conector do Hall do pluviômetro;XH2.54 3P connector PCB + pre-crimped cable
+J1;1;BATERIA;sim;JST XH 2,5 mm 2 vias, vertical (B2B-XH-A);Entrada da bateria (OUT+ e OUT- do módulo carregador);XH2.54 2P connector PCB + pre-crimped cable
+J2;1;CHAVE;sim;Barra de pinos 1x2, 2,54 mm;Chave liga/desliga (ou um jumper);2.54mm male pin header + jumper cap
+J7;1;MODO;sim;Barra de pinos 1x2, 2,54 mm;Botão externo de modo (em paralelo com o BOOT);2.54mm male pin header
+JP1;1;VCC I2C;sim;Barra de pinos 1x3, 2,54 mm;Jumper: VCC dos módulos I2C pelo 3V3 ou pelo GPIO10;2.54mm male pin header + jumper cap
+JP2;1;VCC BIRUTA;sim;Barra de pinos 1x3, 2,54 mm;Jumper: VCC do AS5600 pelo barramento ou pelo GPIO5;2.54mm male pin header + jumper cap
+JP3;1;3V3;sim;Barra de pinos 1x2, 2,54 mm;Jumper entre o regulador e a placa (tirar para medir corrente ou usar a USB);2.54mm male pin header + jumper cap
+U2;1;RT9080-33GJ5;sim;TSOT-23-5;Regulador 3,3 V 600 mA, Iq 2 uA;RT9080-33GJ5 SOT23-5 (LCSC C841192)
+Q1 Q3;2;AO3401;sim;SOT-23;MOSFET canal P: liga o divisor / MOSFET canal P: proteção contra bateria invertida;AO3401A SOT-23 (ou SI2301)
+Q2;1;2N7002;sim;SOT-23;MOSFET canal N: comanda Q1;2N7002 SOT-23
+R1 R2;2;100k;sim;0805 (aceita 0603);Gate de Q1 para a bateria / Gate de Q2 para o GND (chave desligada no boot e no sono);SMD resistor 0805 100k 1%
+R3 R4;2;10k;sim;0805 (aceita 0603);Divisor da bateria, lado de cima / Divisor da bateria, lado do GND;SMD resistor 0805 10k 1%
+C5 C4;2;100nF;sim;0805;Filtro do ADC da bateria / Desacoplamento do 3V3 junto do ESP32;MLCC 0805 100nF 16V X7R
+C1;1;1uF;sim;0805;Entrada do regulador;MLCC 0805 1uF 16V X7R
+C2;1;10uF;sim;0805;Saída do regulador;MLCC 0805 10uF 16V X7R
+C3;1;470uF 10V;sim;Eletrolítico radial 8 mm, passo 3,5 mm;Reserva para os picos do Wi-Fi;470uF 10V electrolytic capacitor 8x12 low ESR
+R5 R6;2;1k;sim;0805 (aceita 0603);Série na linha do anemômetro (ou um fio) / Série na linha do pluviômetro (ou um fio);SMD resistor 0805 1k 1%
+C6 C7;2;10nF;sim;0805;Filtro da linha do anemômetro / Filtro da linha do pluviômetro;MLCC 0805 10nF 16V X7R
+R7 R8;2;1M;opcional;0805 (aceita 0603);Opcional: pull-up se o cabo do anemômetro romper / Opcional: pull-up se o cabo do pluviômetro romper;SMD resistor 0805 1M 1%
+R9 R10;2;4k7;opcional;0805 (aceita 0603);Opcional: pull-up de SCL (só com cabo longo) / Opcional: pull-up de SDA (só com cabo longo);SMD resistor 0805 4k7 1%
+U1 (soquete);2;1x8;sim;Barra de pinos FÊMEA 1x8, 2,54 mm;Soquete do SuperMini;2.54mm female pin header 8P
+JP1 JP2 JP3 J2;4;jumper;sim;Jumper (shunt) 2,54 mm;Fecha os jumpers (J2 só sem chave);2.54mm jumper cap
+-;1;TP4056;fora da placa;Módulo com proteção (DW01);"Carregador da célula Li-ion; OUT vai no J1";TP4056 charger module with protection Type-C

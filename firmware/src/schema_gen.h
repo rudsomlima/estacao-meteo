@@ -37,6 +37,7 @@ constexpr auto SCH_DEF_pin_rain = 3;
 constexpr auto SCH_DEF_pin_vbat = 0;
 constexpr auto SCH_DEF_pin_i2c_pwr = 255;
 constexpr auto SCH_DEF_pin_vane_pwr = 255;
+constexpr auto SCH_DEF_pin_vbat_en = 255;
 
 /** Campos numéricos comuns (os pinos têm regras próprias): X(chave_json, membro_de_Settings, mínimo, máximo) */
 #define SCHEMA_FIELDS(X) \
@@ -64,7 +65,7 @@ constexpr auto SCH_DEF_pin_vane_pwr = 255;
   X("wifi_tx_save", wifiTxSave, 0.0f, 1.0f) \
   X("http_plain", httpPlain, 0.0f, 1.0f) \
   X("idle_every", idleEvery, 1.0f, 12.0f) \
-  X("env_sensor", envSensor, 0.0f, 3.0f) \
+  X("env_sensor", envSensor, 0.0f, 1.0f) \
   X("has_wind", hasWind, 0.0f, 1.0f) \
   X("has_vane", hasVane, 0.0f, 1.0f) \
   X("has_rain", hasRain, 0.0f, 1.0f) \

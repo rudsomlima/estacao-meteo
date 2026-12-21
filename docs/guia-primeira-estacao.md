@@ -170,7 +170,7 @@ O que você muda em qualquer aba fica pendente numa barra no rodapé, com **Salv
 
 ![Placa, sensores e pinos](img/guia/16-sensores-e-pinos.png)
 
-A **placa** mostrada é a que o firmware suporta (ESP32-C3). O **sensor de ambiente** pode ser BME280, MS5611 (GY-63), os dois, ou nenhum, e os **pinos** (SDA, SCL, vento, chuva, bateria) podem ser trocados. A fiação precisa ficar igual ao que o site mostra. Veja a pinagem em [hardware.md](hardware.md#pinagem-do-esp32-c3).
+A **placa** mostrada é a que o firmware suporta (ESP32-C3). O **sensor de ambiente** pode ser o BME280 ou nenhum, e os **pinos** (SDA, SCL, vento, chuva, bateria) podem ser trocados. A fiação precisa ficar igual ao que o site mostra. Veja a pinagem em [hardware.md](hardware.md#pinagem-do-esp32-c3).
 
 O que vale ajustar logo no começo:
 
