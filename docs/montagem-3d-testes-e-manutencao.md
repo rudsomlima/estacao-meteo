@@ -18,6 +18,8 @@ Use o **modo calibração e teste** (página local que a estação abre pelo bot
 | 4 | Gire o rotor devagar, 10 voltas | 10 pulsos (no monitor serial, a linha de vento mostra a contagem) |
 | 5 | Pare o rotor em várias posições | Nenhum pulso com o rotor parado |
 | 6 | Com **Contar as duas viradas** ligado, vire a báscula 20 vezes | 20 basculadas |
+| 7 | Torre: baixe a placa do módulo no berço e tire de novo 5 vezes | Entra sem força, a lingueta estala, a placa não balança e sai ao empurrar a lingueta |
+| 8 | Torre: varredura I²C do modo calibração, com o módulo ligado | Aparecem o AHT20 (0x38) e o BMP280 (0x76 ou 0x77). Com o sensor 4 escolhido, temperatura, umidade e pressão aparecem no modo calibração e no site |
 
 ## Falhas comuns
 
@@ -33,6 +35,9 @@ Use o **modo calibração e teste** (página local que a estação abre pelo bot
 | Vento forte aparece fraco | Limite do DRV5032 | Veja [o limite](montagem-3d-sensores-e-fiacao.md#por-que-3-ímãs-e-até-que-vento-mede) |
 | Conta metade das basculadas | Opção das duas viradas desligada | Ligue **Contar as duas viradas do pluviômetro** |
 | Conta o dobro ou não conta | Espaçador fora do rebaixo ou sensor colado direto na parede | Use o espaçador 09 com o pino no rebaixo |
+| Torre: a placa não entra no berço | Placa mais espessa que 1,6 mm, ou solda saindo atrás | Meça a espessura e ajuste `PLACA_E`; corte as sobras de solda atrás |
+| Torre: a placa fica solta | Placa mais fina que o suposto | Ajuste `PLACA_E` (o bolso tem 0,3 mm de folga) e gere a peça de novo |
+| Torre: a lingueta trincou | PLA, ou poucas paredes | Imprima em PETG com 3 paredes |
 
 ## Uso externo
 

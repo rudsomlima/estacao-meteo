@@ -85,9 +85,22 @@ Antes, ponha os insertos M3 em todos os furos da base e do funil, como pede o au
 
 No site, ligue **Contar as duas viradas do pluviômetro** e use **0,64 mm** por basculada ([calibração](calibracao.md#3-chuva-por-basculada)).
 
+## Torre do sensor de ambiente
+
+A peça 10 é a torre do abrigo do autor (base redonda de Ø40 com os furos de fio e de parafuso, mais o mastro inclinado), com o topo trocado por um **berço** para o módulo **AHT20 + BMP280** (placa quadrada de cerca de 16,3 mm). Montada, tem **82,7 mm** de altura (a do autor tem 81).
+
+> No site, escolha o sensor de ambiente **AHT20 + BMP280** em *Sensores e pinos* e grave um firmware com esse suporte (veja o [aviso](montagem-3d-pecas-e-materiais.md#montagem-3d-peças-e-materiais)).
+
+1. **Fios.** Solde 4 fios (VDD, SDA, GND, SCL; veja [a fiação](montagem-3d-sensores-e-fiacao.md#módulo-aht20--bmp280-torre-do-sensor-de-ambiente)) **pela face dos componentes**, nos furos do conector, e corte as sobras de solda atrás: a placa tem de encostar lisa no fundo do berço. Deixe uns 10 cm de fio solto.
+2. **Colocar a placa.** Com o conector **para baixo** e os chips **para a frente**, baixe a placa entre o fundo e os dois lábios laterais, pelo topo, até o assento. A rampa do gancho cede e a lingueta **estala** sobre a borda de cima. Os fios saem pelo vão embaixo da placa.
+3. **Cabo.** Passe os fios pelo **furo lateral** (Ø3,6 mm, no lado direito do berço, visto de frente) e desça com eles junto ao mastro. Há uma curva de gotejamento antes da caixa, como nas outras entradas.
+4. **Tirar a placa.** Empurre a ponta da lingueta (acima do gancho) **para trás** com a unha e puxe a placa para cima.
+
+Os dois chips ficam de frente, sem parede na frente deles. Os lábios cobrem só 1,2 mm das bordas laterais, onde não há componente.
+
 ## Instalação
 
-- Disposição, alturas e fixação: [instalação na cerca](instalacao-na-cerca.md). Os suportes de tubo 3/4", o abrigo e a caixa são os do modelo do autor.
+- Disposição, alturas e fixação: [instalação na cerca](instalacao-na-cerca.md). Os suportes de tubo 3/4" e a caixa são os do modelo do autor; a torre do abrigo é a peça 10.
 - Tudo **na vertical**, conferido com nível de bolha: eixo inclinado faz a biruta parar de um lado e o pluviômetro medir errado.
 - Biruta e anemômetro acima de obstáculos; pluviômetro longe de beirais e árvores.
 - Depois de fixar a biruta, [ajuste o norte](calibracao.md).

@@ -46,6 +46,22 @@ Endereço I²C fixo: **0x36**.
 - **Ímã:** o AS5600 foi feito para ímã **diametral** (Ø6 × 2,5 mm). O ímã comum 6 × 3 em pé funciona, porque o campo atravessa o chip de lado, mas o ângulo fica menos linear: se encontrar um diametral, prefira-o. Com o ímã 6 × 3 comum, deixe cerca de **1 mm** entre o ímã e o topo do chip (acima de 1,4 mm o campo já fica fraco). O estado do ímã aparece no [modo calibração e teste](firmware.md#modo-calibração-e-teste-sem-cabo-serial) (`ima fraco`, `ima forte`), junto com o **ganho** do chip, de 0 a 128: perto de 64 é o ideal, mais alto quer dizer ímã longe, mais baixo quer dizer perto.
 - Os números do chip estão em [datasheets.md](datasheets.md#as5600-ams-osram--biruta).
 
+## Módulo AHT20 + BMP280 (torre do sensor de ambiente)
+
+Placa quadrada de cerca de **16,3 × 16,3 mm**, com os 4 furos do conector numa borda, os dois chips na borda oposta e dois furos de fixação no meio. O AHT20 mede temperatura e umidade; o BMP280, temperatura e pressão. Cada um tem seu endereço no mesmo barramento I²C (o AHT20 costuma ser **0x38**; o BMP280, **0x76** ou 0x77, conforme o módulo).
+
+| Furo da placa | Ligação |
+|---|---|
+| VDD | 3V3, ou o pino de **Alimentação I²C** (veja [hardware.md](hardware.md#alimentação-dos-sensores-pelo-gpio)) |
+| GND | GND |
+| SDA | GPIO **6** |
+| SCL | GPIO **7** |
+
+- A ordem impressa na placa é VDD, SDA, GND, SCL: **não** é a ordem do BME280 comum. Confira cada furo pela serigrafia antes de soldar.
+- Solde os fios pela **face dos componentes** e corte as sobras atrás ([montagem](montagem-3d-passo-a-passo.md#torre-do-sensor-de-ambiente)).
+- **Firmware:** escolha **AHT20 + BMP280** em *Sensores e pinos*. Temperatura e umidade vêm do AHT20, a pressão do BMP280; se um dos dois chips não responder, a leitura inteira é descartada e o site mostra "Sensor de ambiente não respondeu". Não precisa de biblioteca: o firmware fala com os chips direto ([firmware.md](firmware.md#sensor-de-ambiente)). Ainda **não testado** com o módulo real.
+- Os dois endereços são conferidos na varredura I²C do [modo calibração e teste](firmware.md#modo-calibração-e-teste-sem-cabo-serial): com o módulo certo ligado, devem aparecer os dois.
+
 ## Ligação à estação
 
 ![Ligação da estação](img/ligacao.svg)

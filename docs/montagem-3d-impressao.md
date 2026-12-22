@@ -12,8 +12,10 @@ Guias da montagem: [1. peças](montagem-3d-pecas-e-materiais.md) · [2. impress�
 | Espessura da placa | 1,6 mm | `PCB_T` |
 | Altura do chip sobre a placa | 1,6 mm | `CHIP_H` |
 | Ímã | Ø6 × 3 mm | `IMA_D`, `IMA_T` (rotor) e o bolso em `make_andorinha.py` (biruta) |
+| Placa do módulo AHT20 + BMP280: largura × altura | 16,3 × 16,3 mm | `PLACA_L`, `PLACA_A` em [torre_ambiente.py](../adaptacao_sensores_v2/fonte/torre_ambiente.py) |
+| Espessura dessa placa | 1,6 mm (**suposto**, não medido) | `PLACA_E` (o bolso leva 0,3 mm de folga, `FOLGA`) |
 
-Depois de mudar, rode `gerar_pecas.py` e `conferir.py` outra vez.
+Depois de mudar, rode `gerar_pecas.py` e `conferir.py` outra vez (a torre 10 também se refaz sozinha com `python fonte/torre_ambiente.py`).
 
 ## Placas prontas para Bambu Lab
 
@@ -43,6 +45,7 @@ Partida: o perfil do sistema indicado em *Process*; mude só o que está na tabe
 | **3. Flecha e lastro** | 02 | 0.20mm Standard | Wall loops **3**; Sparse infill **10 % gyroid**; Top/Bottom shell layers **4 / 3**. No **lastro**, *Add settings* → Sparse infill **100 %**. |
 | **4. Copos** | 07 (os 3 copos) | **0.16mm Optimal** | Wall loops **2** (a parede tem 0,84 mm, duas linhas de 0,42); Sparse infill **50 % gyroid** (só a haste e o encaixe têm miolo); Top/Bottom shell layers **4 / 3**; Detect thin wall **on**; Slow down for overhangs **on**; Seam position **Back**; Support **off** (o copo não precisa);  Brim **No brim** (a boca não tem aba: só um anel de 0,84 mm e a base da haste tocam a mesa; use PEI texturizada limpa com álcool, ou uma camada fina de bastão de cola, e não mexa na mesa durante a primeira hora). Os 3 copos juntos, para saírem com o mesmo peso. |
 | **5. Suportes dos sensores** | 08 × 2, 09 × 2 | **0.12mm Fine** | Wall loops **3**; Sparse infill **100 %**; Support **off**. Vão 2 de cada: as peças são pequenas e fáceis de perder. |
+| **6. Torre do sensor de ambiente** | 10 | **0.16mm Optimal** | Wall loops **3**; Sparse infill **25 % gyroid**; Top/Bottom shell layers **4 / 4**; Support **off** (o berço não tem parede no ar). **Use PETG.** A lingueta de trava tem 1,2 mm e flexiona no sentido que puxa as camadas: com 3 paredes de PETG ela aguenta, mas em PLA tende a trincar. |
 
 Para o **pluviômetro**, imprima as peças pelo arquivo do autor (já vem configurado para Bambu Lab), com a **pausa na camada 18** da báscula descrita abaixo.
 
@@ -84,6 +87,7 @@ Todos os arquivos saem na orientação de impressão.
 O cabeçote (03) tem um **clipe** que flexiona: se ele sair grudado na parede do bolso, passe um estilete na fenda de 0,5 mm antes de flexionar.
 | 08 suporte do anemômetro | Bolso do sensor para cima, sem suporte |
 | 09 espaçador do pluviômetro | Bolso do sensor **na mesa**, pino para cima |
+| 10 torre do sensor de ambiente | Base redonda na mesa, mastro e berço **em pé** |
 
 Se o fatiador tiver **compensação de "pé de elefante"**, ligue (cerca de 0,15 mm): as bocas dos rolamentos encostam na mesa.
 

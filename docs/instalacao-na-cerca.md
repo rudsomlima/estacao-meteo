@@ -20,7 +20,8 @@ Onde e como prender cada instrumento numa cerca de madeira comum, com mourões e
 | 2 suportes de antena de parede, de aço galvanizado, com abraçadeira para o tubo | Prendem o mastro no mourão |
 | Parafusos para madeira (soberba) de aço inox ou galvanizado, 5 × 50 mm ou maiores | Fixação dos suportes |
 | Travessa de tubo ou de perfil de alumínio, cerca de 60 cm | Anemômetro e biruta lado a lado |
-| Suportes do autor para tubo 3/4" (*supporti anemometro e banderuola*), abrigo (*sensors cover*) e caixa (*scatola da palo*) | Impressos em PETG ou ASA |
+| Suportes do autor para tubo 3/4" (*supporti anemometro e banderuola*), e caixa (*scatola da palo*) | Impressos em PETG ou ASA |
+| Torre do sensor de ambiente (peça 10, a *sensors cover* com o berço do módulo) | Impressa em PETG ou ASA |
 | Suporte do pluviômetro (*Mounting*, do modelo de laisch) e uma tábua ou cantoneira nivelada | Pluviômetro no outro mourão |
 | Abraçadeiras de nylon com proteção UV, prensa-cabos e fita de autofusão | Cabos |
 
@@ -33,7 +34,7 @@ Onde e como prender cada instrumento numa cerca de madeira comum, com mourões e
 | **Biruta** | Outra ponta da travessa, a pelo menos 60 cm do anemômetro | Mesma altura | A cauda gira livre, sem bater no mastro nem nos fios |
 | **Caixa da eletrônica** | No mastro, logo abaixo da travessa | Cerca de 2,5 m | Na sombra, prensa-cabos virados para baixo e uma curva de gotejamento em cada fio |
 | **Painel solar** | No mastro, abaixo da caixa | Acima da cerca | Voltado para o **norte**, inclinado pela latitude mais uns 10°, sem sombra ao longo do dia |
-| **Abrigo do BME280** | Num braço de pelo menos 30 cm, no lado **sul** do mastro ou do mourão | **1,5 a 2 m** do chão | Longe da madeira, da caixa e do painel, sobre grama e não sobre concreto |
+| **Abrigo do sensor de ambiente** (torre, peça 10) | Num braço de pelo menos 30 cm, no lado **sul** do mastro ou do mourão | **1,5 a 2 m** do chão | Longe da madeira, da caixa e do painel, sobre grama e não sobre concreto |
 | **Pluviômetro** | **Outro mourão**, a alguns metros do mastro | Boca cerca de 10 a 30 cm acima do topo da cerca | Boca nivelada; nunca embaixo da travessa (a água escorre dela para o funil); longe de árvores e telhados |
 
 No hemisfério sul o sol passa pelo norte: o lado sul do mourão fica na sombra a maior parte do dia, por isso o abrigo vai ali.

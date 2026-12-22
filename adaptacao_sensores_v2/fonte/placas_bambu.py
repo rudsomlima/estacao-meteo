@@ -46,6 +46,10 @@ PLACAS = [
       'detect_thin_wall': '1', 'enable_overhang_speed': '1', 'seam_position': 'back', 'brim_type': 'no_brim', 'brim_width': '0'}, {}),
     ('placa-5_suportes-dos-sensores', [('08_suporte_drv5032_anemometro', 2), ('09_suporte_drv5032_pluviometro', 2)],
      '0.12mm Fine', {'wall_loops': '3', 'sparse_infill_density': '100%', 'sparse_infill_pattern': 'zig-zag'}, {}),
+    # lingueta flexivel de 1,2 mm: precisa de PETG e de 3 paredes; sem suporte (o berco nao tem parede no ar)
+    ('placa-6_torre-do-sensor-de-ambiente', [('10_torre_sensor_ambiente', 1)], '0.16mm Optimal',
+     {'wall_loops': '3', 'sparse_infill_density': '25%', 'sparse_infill_pattern': 'gyroid', 'top_shell_layers': '4',
+      'bottom_shell_layers': '4'}, {}),
 ]
 
 

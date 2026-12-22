@@ -327,3 +327,5 @@ if __name__ == '__main__':
     reg.apply_translation([0, 0, -reg.bounds[0, 2]])
     salva(reg, '09_suporte_drv5032_pluviometro.stl')
     print('suporte anemometro: altura %.1f mm | espacador do pluviometro: %.1f mm' % (H_SUP, ESP_SUP))
+    import torre_ambiente                                        # peca 10: so se origem/ tiver o STL da torre
+    torre_ambiente.main()

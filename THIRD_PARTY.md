@@ -2,7 +2,7 @@
 
 ## Fully optional smart weather station, de PeppeBytes (peças 3D)
 
-A pasta [adaptacao_sensores_v2](adaptacao_sensores_v2/) adapta peças desse modelo, publicado no MakerWorld, para o AS5600 e o DRV5032.
+A pasta [adaptacao_sensores_v2](adaptacao_sensores_v2/) adapta peças desse modelo, publicado no MakerWorld, para o AS5600 e o DRV5032. A torre do sensor de ambiente (peça 10) parte do STL `sensors cover tover.stl` do mesmo modelo, com o topo trocado por um berço para o módulo AHT20 + BMP280; vale a mesma licença e o mesmo cuidado: o STL do autor e a peça gerada **não** vão para o repositório.
 
 - O arquivo do modelo declara a licença **"MakerWorld Exclusive License"**. Leia os termos na página do modelo. O código MIT deste repositório **não** se aplica a ele.
 - Por isso este repositório **não distribui** nenhum `.stl` ou `.3mf`, nem do original nem adaptado. Baixe o modelo do autor e gere as peças, para uso próprio, com `adaptacao_sensores_v2/fonte/gerar_pecas.py`. **Não republique os arquivos gerados.**

@@ -1,6 +1,6 @@
 # Sensores de vento e chuva: peças 3D
 
-Scripts que adaptam dois modelos do MakerWorld para AS5600 e DRV5032FA, com ímãs de 6 × 3 mm: **Fully optional smart weather station** (PeppeBytes, biruta e anemômetro) e **Rain Gauge** (laisch, pluviômetro).
+Scripts que adaptam dois modelos do MakerWorld para AS5600 e DRV5032FA, com ímãs de 6 × 3 mm: **Fully optional smart weather station** (PeppeBytes, biruta e anemômetro) e **Rain Gauge** (laisch, pluviômetro). Também adaptam a torre do abrigo (*sensors cover*, do primeiro modelo) para o módulo **AHT20 + BMP280**.
 
 > **Os arquivos 3D não são distribuídos.** O modelo tem licença própria; baixe-o do autor e gere as peças. Veja [THIRD_PARTY.md](../THIRD_PARTY.md).
 
@@ -12,12 +12,13 @@ Scripts que adaptam dois modelos do MakerWorld para AS5600 e DRV5032FA, com ím�
 
 ## Uso
 
-1. Baixe o `.3mf` dos dois modelos no MakerWorld (é preciso entrar com uma conta) e salve os dois numa pasta `origem/` que você cria aqui. O nome dos arquivos não importa: o script acha as peças pelo nome delas dentro do `.3mf`.
+1. Baixe o `.3mf` dos dois modelos no MakerWorld (é preciso entrar com uma conta) e salve os dois numa pasta `origem/` que você cria aqui. O nome dos arquivos não importa: o script acha as peças pelo nome delas dentro do `.3mf`. Para a **torre do sensor de ambiente** (peça 10), salve também em `origem/` o STL `sensors cover tover.stl` do modelo do autor; sem ele, só a peça 10 deixa de ser gerada.
 2. Rode:
 
 ```bash
 pip install -r requirements.txt
-python fonte/gerar_pecas.py     # cria imprimir/
+python fonte/gerar_pecas.py     # cria imprimir/ (inclui a torre 10, se origem/ tiver o STL dela)
+python fonte/torre_ambiente.py  # só a torre do sensor de ambiente (opcional)
 python fonte/placas_bambu.py A1 # placas para Bambu Lab em imprimir/bambu/ (A1, P1P, P1S ou X1C)
 python fonte/conferir.py        # interferências, encaixes e campo dos ímãs
 pip install cadquery-ocp        # só para o STEP
@@ -51,7 +52,7 @@ Só o próprio Fusion grava `.f3d`, então a peça é reconstruída por um **scr
 |---|---|---|
 | `fonte/` | Os scripts | Sim |
 | `origem/` | Os `.3mf` que você baixou | Não |
-| `imprimir/` | As peças geradas (12 STL e os STEP) | Não |
+| `imprimir/` | As peças geradas (13 STL e os STEP) | Não |
 | `antigos/` | Versões anteriores (GY-273, Hall A3144), só na máquina do autor | Não |
 
 O GitHub não traz `origem/` nem `imprimir/`: as duas são ignoradas pelo `.gitignore` (`*.3mf`, `*.stl`), por causa das licenças dos modelos.
@@ -64,6 +65,7 @@ O GitHub não traz `origem/` nem `imprimir/`: as duas são ignoradas pelo `.giti
 | `comum.py` | Pastas, encaixe do rolamento 608 e busca das peças no `.3mf` |
 | `make_andorinha.py` | Encaixe entre a flecha e o copo, poste e bolso do ímã da biruta |
 | `sot23.py` | Berço do DRV5032 com os fios soldados |
+| `torre_ambiente.py` | Torre do abrigo com o berço do módulo AHT20 + BMP280 (peça 10): lê `origem/sensors cover tover.stl`, corta o mastro, põe o berço com trava por lingueta e furo lateral para o cabo, e confere com uma placa virtual. As medidas da placa ficam no começo do arquivo (`PLACA_*`, `FOLGA`) |
 | `campo.py` | Cálculo do campo dos ímãs e da contagem de pulsos |
 | `conferir.py` | Conferência das montagens |
 | `figuras.py` | Vistas montadas, explodidas, cortes e diagramas |
