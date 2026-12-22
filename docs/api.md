@@ -69,7 +69,7 @@ X-Sig:     HMAC-SHA256(sha256hex(chave), "<id>|<nonce>|<corpo>")
 | `vbat` | V | 0 a 5 (0 = sem bateria, placa na USB) |
 | `rssi` | dBm | -120 a 0 |
 
-O servidor carimba cada leitura com `agora - age`. Uma leitura solta (sem `batch`) também é aceita. O lote tem de 1 a 24 leituras (até 100 no formato 3). `temp`, `hum`, `pres`, `wind`, `gust`, `dir` e `rain` podem faltar (sensor não instalado ou sem resposta, direção com vento abaixo de 0,5 m/s): vêm ausentes ou `null` e ficam vazios no banco. `vbat` e `rssi` são esperados em toda leitura.
+Este é o formato antigo, de objetos; o firmware atual usa o [formato 3](#formato-3-diário-na-placa-e-confirmação-firmware-08). Nele, o servidor carimba cada leitura com `agora - age`. Uma leitura solta (sem `batch`) também é aceita. O lote tem de 1 a 24 leituras (até 100 no formato 3). `temp`, `hum`, `pres`, `wind`, `gust`, `dir` e `rain` podem faltar (sensor não instalado ou sem resposta, direção com vento abaixo de 0,5 m/s): vêm ausentes ou `null` e ficam vazios no banco. `vbat` e `rssi` são esperados em toda leitura.
 
 **Controle de qualidade.** Cada medida é conferida contra a faixa física de [`shared/board-schema.json`](../shared/board-schema.json) (temperatura de -60 a 90 °C, umidade de 0 a 100 %, pressão de 300 a 1100 hPa, vento até 120 m/s, rajada até 150 m/s, direção de 0 a 360°, chuva até 200 mm por leitura, bateria de 0 a 5 V, sinal de -120 a 0 dBm). Uma medida fora da faixa, não numérica ou obrigatória e ausente vira vazia; as outras medidas da mesma leitura são guardadas, e o descarte vira o evento `qc` (`{"discarded":[{"k":"hum","got":140,"age":120}],"stale":0}`), que aparece no diagnóstico da estação. Antes o lote inteiro era recusado, e a estação o reenviava a cada ciclo até descartá-lo. Leituras com mais de 7 dias (`age` > 604800) são descartadas: o carimbo seria um chute.
 
@@ -131,7 +131,7 @@ Desde a 0.8 o firmware só envia no formato 3. O servidor continua aceitando os 
 
 - `cfg` é a versão da configuração que a estação tem. O servidor guarda isso: o site mostra **pendente → aplicada**.
 - `fw` é a versão do firmware instalado.
-- `events` (até 16 por envio, opcional) são registros do firmware. Tipos aceitos: `boot`, `ota_ok`, `ota_fail`, `bench` (`minutes`, `ip`, `ap`; `minutes` 0 = pedido recusado por bateria fraca), `north` (`deg`: ajuste do norte feito no modo bancada; atualiza `dir_offset`), `wind_cal` (`k`, `offset`: calibração do anemômetro feita no modo calibração; atualiza `k_wind` e `wind_offset`, se estiverem nos limites), `info`. Os demais são ignorados.
+- `events` (até 16 por envio, opcional) são registros do firmware. Tipos aceitos: `boot`, `ota_ok`, `ota_fail`, `bench` (`minutes`, `ip`, `ap`; `minutes` 0 = pedido recusado por bateria fraca), `north` (`deg`: ajuste do norte feito no modo calibração e teste; atualiza `dir_offset`), `wind_cal` (`k`, `offset`: calibração do anemômetro feita no modo calibração; atualiza `k_wind` e `wind_offset`, se estiverem nos limites), `info`. Os demais são ignorados.
 
 **Resposta:**
 
@@ -153,7 +153,7 @@ Desde a 0.8 o firmware só envia no formato 3. O servidor continua aceitando os 
 | `GET /api/stations/:id` | pública | Uma estação, com a configuração. |
 | `GET /api/stations/:id/readings?hours=24` | pública | Leituras em ordem de tempo (1 a 720 horas). Até 48 h, leitura a leitura; acima disso, as últimas 24 h leitura a leitura e o resto em médias por hora (marcadas com `"agg":"h"`). `?since=<unix>` devolve só as leituras depois desse instante (até 2000). `&res=raw` força leitura a leitura (exportação, até 30 dias) e traz também as medidas do padrão OMM (`tmin`, `tmax`, `dir_sd`, `gust_dir`, `gust_at`, `rain_rate`, `n`) e `qc` (JSON das medidas suspeitas, por exemplo `{"temp":"s"}`). |
 | `GET /api/stations/:id/daily?days=30&tz=-180` | pública | Um resumo por dia (mín, máx, média, chuva, rajada, pressão), calculado do resumo por hora. Cada dia traz também `tmean` (média das médias horárias das horas válidas), `hum_avg`, `hum_min`, `pres_avg`, `gust_dir`, `gust_ts` (hora da rajada máxima, unix), `rr_max` (mm/h em 1 min), `hours` e `hours_ok` (horas com leitura e horas válidas, com 75 % das leituras esperadas), `qc_s` (leituras suspeitas) e `complete` (24 horas válidas; só então a média diária vale). `tz` é o fuso em minutos (fusos de meia hora caem na hora cheia). Com `tz=720` o dia D vai de 12 UTC de D−1 a 12 UTC de D, a convenção do INMET para a chuva diária; o site usa isso quando a preferência **Início do dia** está em 12 UTC. Até 730 dias. |
-| `GET /api/stations/:id/events?limit=50` | pública | Eventos do firmware (reinícios, atualizações, modo bancada). |
+| `GET /api/stations/:id/events?limit=50` | pública | Eventos do firmware (reinícios, atualizações, modo calibração e teste). |
 | `GET /api/stations/:id/firmware` | pública | Firmware publicado e instalado. |
 | `GET /api/layout` | pública | Ordem dos cartões de gráfico e cenário do topo da página da estação: `{ "order": ["temp","hum","wind","pres","rain","windrose"], "scene": "animada" }`. `scene` é `animada`, `foto` ou `diorama`. |
 | `PUT /api/admin/layout` | admin | Troca a ordem (`order`, as mesmas seis chaves em qualquer posição) e/ou o cenário (`scene`). Pelo menos um dos dois. Salva para todo mundo. |
@@ -197,12 +197,12 @@ Campos com os limites que o servidor aplica (valores fora da faixa são ajustado
 | `k_wind` | 0,05 a 3 | `continuous_wind` | 0 ou 1 |
 | `rain_both_edges` | 0 ou 1 | `wind_offset` | 0 a 2 (m/s, vento de partida) |
 | `dir_offset` | 0 a 359,99 | `urgent_gust_kmh` | 0 a 200 |
-| `battery_mah` | 100 a 100000 | `bench_min` | 0 a 30 (minutos do modo bancada; 0 desliga) |
+| `battery_mah` | 100 a 100000 | `bench_min` | 0 a 30 (minutos do modo calibração ao ligar; 0 desliga) |
 | `battery_chem` | `li`, `lfp`, `lipo`, `aa` | `wifi_tx_save` | 0 ou 1 (reduz a potência do Wi-Fi quando o sinal é bom) |
 | `temp_offset` | -10 a 10 (°C somados) | `hum_offset` | -20 a 20 (pontos de umidade) |
 | `pres_offset` | -20 a 20 (hPa somados) | `idle_every` | 1 a 12 |
 
-Os pinos (`pin_*`) seguem as regras de [firmware.md](firmware.md#configuração-remota); `pin_vbat`, `pin_i2c_pwr`, `pin_vane_pwr` (VCC só da biruta, ligado a cada leitura de direção) e `pin_vbat_en` (chave do divisor da bateria) são opcionais e 255 significa não usado. Sensores e pinos (`env_sensor`, `has_wind`, `has_vane`, `has_rain` e `pin_*`) só mudam por um administrador: num `PUT` de um dono que não é administrador esses campos são ignorados, como no site.
+Os pinos (`pin_*`) seguem as regras de [firmware.md](firmware.md#sensores-e-pinos-env_sensor-pin_); `pin_vbat`, `pin_i2c_pwr`, `pin_vane_pwr` (VCC só da biruta, ligado a cada leitura de direção) e `pin_vbat_en` (chave do divisor da bateria) são opcionais e 255 significa não usado. Sensores e pinos (`env_sensor`, `has_wind`, `has_vane`, `has_rain` e `pin_*`) só mudam por um administrador: num `PUT` de um dono que não é administrador esses campos são ignorados, como no site.
 
 ## Login com Google, papéis e donos
 
@@ -248,7 +248,7 @@ O administrador cadastra a estação e pode já indicar o **dono** (`owner_email
 | `POST /sessions/revoke` | Encerra todas as sessões. |
 | `GET /audit` | Registro de quem fez o quê. |
 
-Bancos antigos precisam das migrações em `worker/migrations/` (0002 login e firmware, 0003 comandos e confirmações, 0004 entrega da configuração, 0005 resumo por hora). Rode cada uma uma vez.
+Bancos antigos precisam das migrações em `worker/migrations/` (0002 login e firmware, 0003 comandos e confirmações, 0004 entrega da configuração, 0005 resumo por hora, 0006 métricas, 0007 diário e formato 3). Rode cada uma uma vez ([implantacao.md](implantacao.md#atualizar)).
 
 ## Telegram por usuário
 
@@ -283,6 +283,7 @@ Para instalar uma estação sem copiar a chave: o administrador gera um código 
 
 O servidor guarda só o SHA-256 do código. O alfabeto não tem 0, O, 1, I nem L, e o código aceita minúsculas, espaço ou hífen. Como a rota é pública, **depois de 20 códigos errados em 10 minutos ela responde `429`** para todo mundo (contador global, para ninguém adivinhar códigos). Use sempre HTTPS: a chave viaja na resposta.
 
+## Firmware pelo ar
 
 O firmware é publicado por **versão** e atribuído a estações no painel do administrador (veja [Administração](#administração-apiadmin-só-administradores): `POST /api/admin/releases` e `/releases/:id/assign`). O acompanhamento por estação fica em `GET /api/admin/rollout`.
 
@@ -290,7 +291,7 @@ O firmware é publicado por **versão** e atribuído a estações no painel do a
 |---|---|---|
 | `GET /api/ota/firmware.bin` | estação | Baixa o firmware atribuído a ela. Cabeçalhos `X-Sha256` e `X-Version`. |
 
-A estação só atualiza depois de enviar leituras com sucesso, só se a versão atribuída for **diferente** da instalada, e confere tamanho e SHA-256. **Não há reversão automática** se o firmware novo travar logo ao iniciar: teste antes numa estação de bancada (`firmware/tools/hwtest/`). O caminho antigo de publicar firmware por estação (`POST`/`DELETE /api/stations/:id/firmware`) foi removido.
+A estação só atualiza depois de enviar leituras com sucesso, só se a versão atribuída for **diferente** da instalada, e confere tamanho e SHA-256. Desde a 0.7.0 a placa **volta sozinha à versão anterior** se a nova falhar na prova ([firmware.md](firmware.md#atualização-pelo-ar-ota)); isso não cobre uma versão que trava antes do `setup()` nem uma que envia mas mede errado, então teste antes numa estação de bancada (`firmware/tools/hwtest/`). O caminho antigo de publicar firmware por estação (`POST`/`DELETE /api/stations/:id/firmware`) foi removido.
 
 ## Alertas no Telegram
 
@@ -338,5 +339,5 @@ cd worker
 cp .dev.vars.example .dev.vars           # ADMIN_TOKEN e TELEGRAM_API (o teste liga um Telegram falso)
 npm run db:reset-local && npm run seed:local   # 6 estações com 7 dias de dados (chaves: dev-key-<id>)
 npm run dev                              # em outro terminal (já usa --test-scheduled)
-npm run smoke                            # 53 verificações; precisa de banco limpo a cada rodada
+npm run smoke                            # teste de ponta a ponta; precisa de banco limpo a cada rodada
 ```

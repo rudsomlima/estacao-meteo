@@ -2,7 +2,7 @@
 
 Passo a passo para quem tem um **ESP32-C3 novo** e quer vê-lo enviando dados no site. Não precisa instalar nada no computador além do navegador. Se você já montou a parte física (sensores, bateria), este guia leva da placa "em branco" até a primeira leitura no mapa.
 
-> As telas abaixo são do site rodando em modo de desenvolvimento, com as estações de exemplo e a conta de administrador de desenvolvimento (**Entrar sem senha**). As telas do aviso "Placa USB detectada" (passo 3) foram tiradas com uma placa simulada e de uma versão anterior do mapa, mas o texto e os botões do aviso são os atuais.
+> As telas abaixo são do site rodando em modo de desenvolvimento, com as estações de exemplo e a conta de administrador de desenvolvimento (**Entrar sem senha**). As telas do aviso de placa USB (passo 3) foram tiradas com uma placa simulada no navegador; o texto e os botões são os do site.
 
 **Tempo estimado:** 10 a 15 minutos, mais o tempo de gravar o firmware.
 
@@ -95,7 +95,7 @@ Há três jeitos de configurar a placa. Use o **Caminho A** se for a primeira ve
 
 Entre como administrador (veja acima) e plugue a placa. O **assistente da placa** aparece no canto da tela, em qualquer página. Na primeira vez com essa placa, autorize-a em **Administração → Site e placas → Abrir o assistente da placa** (o navegador pede a porta serial uma vez):
 
-![Administração: Placa USB](img/guia/04-ajustes-placa-usb.png)
+![Administração: Preparar placa (USB)](img/guia/04-ajustes-placa-usb.png)
 
 O passo a passo, com as ações para uma placa que já existe, está em dois guias curtos:
 
@@ -119,12 +119,12 @@ E, quando a primeira leitura chega:
 
 Serve para mandar a placa a outra pessoa instalar, sem ela precisar de computador, token ou chave. **Só funciona com o site em `https://`**, porque a chave viaja na resposta.
 
-1. **Você**, uma vez, grava a placa com a imagem **Campo** (passo 3.1) e a envia.
+1. **Você**, uma vez, grava o firmware na placa por cabo, com o endereço do seu site já embutido (veja [Gravar o firmware pelo navegador](firmware.md#gravar-o-firmware-pelo-navegador)), e a envia.
 2. **Você** clica em **Adicionar estação** no mapa:
 
    ![Formulário Adicionar estação](img/guia/02-adicionar-estacao.png)
 
-   Preencha nome, cidade, local, bateria (tipo e capacidade em mAh) e o token. Clique em **Criar estação**.
+   Preencha nome, cidade, local (ou **No mapa**), altitude, bateria (tipo e capacidade em mAh) e, se quiser, o e-mail do dono. Se o site não tiver login com Google, o formulário pede também o token de administrador. Clique em **Criar estação**.
 3. O site mostra o **código de pareamento**:
 
    ![Código de pareamento](img/guia/03-codigo-pareamento.png)
@@ -133,7 +133,7 @@ Serve para mandar a placa a outra pessoa instalar, sem ela precisar de computado
 4. **Quem instala**: liga a placa, abre o Wi-Fi **EstacaoMeteo-XXXX** no celular, escolhe a rede do local, digita o código e salva.
 5. A placa troca o código pela chave, e a estação aparece no site.
 
-Para gerar outro código numa estação que já existe: página da estação → **Configurações → Gerar código de pareamento**.
+Para gerar outro código numa estação que já existe: página da estação → **Configurações → Instalação → Gerar código de pareamento**.
 
 ---
 
@@ -159,7 +159,7 @@ O botão **Configurações** (no topo; no celular, o ícone de engrenagem) abre 
 | Aba | O que tem |
 |---|---|
 | **Visão geral** | Se a última configuração já chegou à estação (com o progresso), sensores, tensão, sinal e gráficos de bateria e Wi-Fi. |
-| **Placa e sensores** | Mostra o sensor e os pinos em uso (para mudá-los, use o assistente da placa) e a calibração (chuva por basculada, fator do anemômetro, norte da biruta). |
+| **Placa e sensores** | Mostra o sensor e os pinos em uso (para mudá-los, use o assistente da placa), a ficha do local e a calibração (chuva por basculada, fator do anemômetro, norte da biruta, correções). |
 | **Medição, envio e energia** | Intervalo, janelas, lote de envio, Wi-Fi, bateria e economia, com a estimativa de autonomia mudando enquanto você edita. |
 | **Diagnóstico e firmware** | Reinícios e eventos, firmware instalado e o que está publicado. |
 | **Instalação** | Nome e local, modo calibração, portal Wi-Fi, chave e código de pareamento. |
@@ -170,7 +170,7 @@ O que você muda em qualquer aba fica pendente numa barra no rodapé, com **Salv
 
 ![Placa, sensores e pinos](img/guia/16-sensores-e-pinos.png)
 
-A **placa** mostrada é a que o firmware suporta (ESP32-C3). O **sensor de ambiente** pode ser o BME280 ou nenhum, e os **pinos** (SDA, SCL, vento, chuva, bateria) podem ser trocados. A fiação precisa ficar igual ao que o site mostra. Veja a pinagem em [hardware.md](hardware.md#pinagem-do-esp32-c3).
+A **placa** mostrada é a que o firmware suporta (ESP32-C3). Essa aba só mostra: o **sensor de ambiente** (BME280 ou nenhum) e os **pinos** se trocam no [assistente da placa](placa-existente.md#sensores-e-pinos), com a placa no cabo. Além de SDA, SCL, vento, chuva e bateria, há três pinos opcionais: alimentação dos módulos I²C, alimentação da biruta e chave do divisor da bateria (na [placa impressa](../pcb/README.md), GPIO1). A fiação precisa ficar igual ao que o site mostra. Veja a pinagem em [hardware.md](hardware.md#pinagem-do-esp32-c3) e o [esquema elétrico](hardware.md#esquema-elétrico).
 
 O que vale ajustar logo no começo:
 
@@ -228,7 +228,7 @@ Em **Avançado → Endereço do site**, corrija e configure a placa de novo (o a
 
 ### Perdi a chave / quero recomeçar a placa
 
-Para trocar a chave, configure de novo pelo aviso USB ou gere um código de pareamento para instalar pelo portal. Reconfigurar uma estação existente **gera uma chave nova** e invalida a anterior para todas as placas vinculadas a ela. Para apenas atualizar o firmware de uma placa já configurada, grave o `.bin` do aplicativo em `0x10000` na seção avançada; a imagem completa pode redefinir os dados salvos. Marque **Apagar toda a flash antes** só para remover Wi-Fi, chave, calibração e configuração locais.
+Para trocar a chave, configure de novo pelo aviso USB ou gere um código de pareamento para instalar pelo portal. Reconfigurar uma estação existente **gera uma chave nova** e invalida a anterior para todas as placas vinculadas a ela. Para apenas atualizar o firmware de uma placa já configurada, grave o `.bin` do aplicativo em `0x10000` na seção avançada; a imagem completa pode redefinir os dados salvos. Se a placa já recebeu uma atualização pelo ar, veja [este aviso](firmware.md#gravar-só-o-aplicativo-em-placa-atualizada-pelo-ar). Marque **Apagar toda a flash antes** só para remover Wi-Fi, chave, calibração e configuração locais.
 
 ---
 

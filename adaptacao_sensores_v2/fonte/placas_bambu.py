@@ -20,7 +20,10 @@ MESA, MARGEM, VAO = 256.0, 4.0, 8.0
 
 # ajustes de todas as placas. Suporte desligado: nenhuma peca tem parede no ar (so pontes), e suporte dentro dos
 # assentos do rolamento estragaria o encaixe. Se mudar uma peca, fatie e confira o G-code de novo (veja o manual).
-GERAL = {'enable_support': '0', 'curr_bed_type': 'Textured PEI Plate'}
+# Torre de purga e prevencao de escorrimento desligadas: com um filamento so, nao ha o que purgar, e ligadas elas
+# fazem a A1 ir limpar o bico a cada camada. Os objetos ficam sempre no extrusor/filamento 1.
+GERAL = {'enable_support': '0', 'curr_bed_type': 'Textured PEI Plate', 'enable_prime_tower': '0',
+         'ooze_prevention': '0', 'timelapse_type': '0', 'print_sequence': 'by layer'}
 ESTRUTURA = {'wall_loops': '4', 'sparse_infill_density': '25%', 'sparse_infill_pattern': 'gyroid',
              'top_shell_layers': '5', 'bottom_shell_layers': '4', 'elefant_foot_compensation': '0.15'}
 ROTOR = {'wall_loops': '3', 'sparse_infill_density': '10%'}          # ele gira: mais leve e melhor
@@ -52,7 +55,8 @@ def corpos(stl, m):
         flecha, lastro = sorted((T(c) for c in M(m).decompose()), key=lambda c: -c.volume)
         return [('02_flecha', flecha), ('02_lastro', lastro)]
     if stl.startswith('07'):
-        return [('07_copo_%d' % (k + 1), T(c)) for k, c in enumerate(M(m).decompose())]
+        # os 3 copos saem como UM objeto so (tres cascas soltas): sem troca de objeto, a impressora nao para entre eles
+        return [(stl, m)]
     return [(stl, m)]
 
 

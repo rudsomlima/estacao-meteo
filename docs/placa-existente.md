@@ -16,9 +16,11 @@ O menu mostra a versão da placa e a que o site oferece. Se forem iguais, regrav
 
 Escolha **Atualizar o firmware**. A gravação leva cerca de um minuto; a placa reinicia sozinha e o assistente a procura de novo. Se a placa dormir, aperte RESET.
 
+Confira a versão que o assistente mostra depois. Numa placa que já recebeu uma atualização pelo ar, ela pode continuar a antiga, porque a placa roda a segunda partição do aplicativo: veja [como resolver](firmware.md#gravar-só-o-aplicativo-em-placa-atualizada-pelo-ar).
+
 Em placas **em campo**, prefira a atualização pelo ar (OTA): publique a versão em *Administração → Firmware* e atribua às estações; a placa baixa e confere o SHA-256 no envio seguinte, sem cabo. Veja [firmware.md](firmware.md#atualização-pelo-ar-ota).
 
-A **imagem completa** (`0x0`) só é usada em placa em branco ou para recuperar uma que não responde: ela **apaga** Wi-Fi, chave e configuração guardados na placa. Está em *Administração → Site e placas → Avançado*, junto com a gravação de um `.bin` seu.
+A **imagem completa** (`0x0`) só é usada em placa em branco ou para recuperar uma que não responde: ela **apaga** Wi-Fi, chave e configuração guardados na placa. Está em *Administração → Site e placas → Preparar placa (USB) → Avançado*, junto com a gravação de um `.bin` seu.
 
 O site oferece as duas imagens porque `firmware/tools/make_factory.py` gera `estacao-c3.bin` (completa) e `estacao-c3-app.bin` (só o aplicativo). Depois de mudar o firmware, rode o script de novo, senão o site oferece uma versão velha.
 
@@ -34,7 +36,7 @@ O assistente é o único lugar para mudar o sensor de ambiente, o que está inst
 
 1. Escolha o **sensor de ambiente**: nenhum ou BME280.
 2. Desligue o que **não está instalado**. Sem anemômetro, a velocidade e a rajada somem da página, em vez de mostrar ruído de um pino solto.
-3. Se mudou a fiação, escolha os **pinos**. As regras valem igualmente no site, na API e no firmware (vêm de `shared/board-schema.json`): chuva em GPIO0 a 5, bateria em GPIO0 a 4, sem repetir pino, e ficam de fora 8, 9, 11 a 19.
+3. Se mudou a fiação, escolha os **pinos**. As regras valem igualmente no site, na API e no firmware (vêm de `shared/board-schema.json`): chuva em GPIO0 a 5, bateria em GPIO0 a 4, sem repetir pino, e ficam de fora 8, 9, 11 a 19. Há três pinos opcionais, *Não usado* por padrão: **Alimentação I²C**, **Alimentação da biruta** e **Chave do divisor da bateria** (GPIO1 na [placa impressa](../pcb/README.md)). O botão **Voltar aos pinos padrão** desfaz.
 4. **Salvar e aplicar na placa.** O site grava no servidor e manda a configuração pelo cabo. Mudar um pino reinicia a placa. A fiação precisa estar igual ao que está na tela.
 
 Se a placa não aplicar pelo cabo, a configuração já está no servidor e ela a pega no próximo envio.

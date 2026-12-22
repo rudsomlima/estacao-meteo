@@ -154,7 +154,7 @@ export function ConfigSection({ section, station, source, onChange }: { section:
                 ))}
               </div>
             </Group>
-            <Group id="cfg-bancada" title="Modo bancada">
+            <Group id="cfg-bancada" title="Modo calibração e teste">
               <Sliders fields={GROUPS.bancada} cfg={cfg} set={set} />
             </Group>
           </>

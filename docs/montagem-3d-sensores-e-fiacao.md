@@ -43,14 +43,14 @@ Endereço I²C fixo: **0x36**.
 - O ímã fica a 1 mm do rolamento, que é de aço e pode enfraquecer um pouco o campo: confira o **ganho** na bancada.
 - Se a placa tiver LED, retire-o: ele gasta bateria o tempo todo.
 - No 3V3 o chip fica **sempre alimentado** (cerca de 1,5 mA), o que pesa muito na bateria. Ligue o VCC dos módulos I²C num GPIO e escolha-o em **Alimentação I²C** no assistente: veja [hardware.md](hardware.md#alimentação-dos-sensores-pelo-gpio).
-- **Ímã:** o AS5600 foi feito para ímã **diametral** (Ø6 × 2,5 mm). O ímã comum 6 × 3 em pé funciona, porque o campo atravessa o chip de lado, mas o ângulo fica menos linear: se encontrar um diametral, prefira-o. Com o ímã 6 × 3 comum, deixe cerca de **1 mm** entre o ímã e o topo do chip (acima de 1,4 mm o campo já fica fraco). O estado do ímã aparece na bancada (`ima fraco`, `ima forte`), junto com o **ganho** do chip, de 0 a 128: perto de 64 é o ideal, mais alto quer dizer ímã longe, mais baixo quer dizer perto.
+- **Ímã:** o AS5600 foi feito para ímã **diametral** (Ø6 × 2,5 mm). O ímã comum 6 × 3 em pé funciona, porque o campo atravessa o chip de lado, mas o ângulo fica menos linear: se encontrar um diametral, prefira-o. Com o ímã 6 × 3 comum, deixe cerca de **1 mm** entre o ímã e o topo do chip (acima de 1,4 mm o campo já fica fraco). O estado do ímã aparece no [modo calibração e teste](firmware.md#modo-calibração-e-teste-sem-cabo-serial) (`ima fraco`, `ima forte`), junto com o **ganho** do chip, de 0 a 128: perto de 64 é o ideal, mais alto quer dizer ímã longe, mais baixo quer dizer perto.
 - Os números do chip estão em [datasheets.md](datasheets.md#as5600-ams-osram--biruta).
 
 ## Ligação à estação
 
 ![Ligação da estação](img/ligacao.svg)
 
-Os GPIOs se escolhem no assistente da placa; os da tabela são o padrão ([hardware.md](hardware.md#pinagem-do-esp32-c3)). Mantenha o cabo do I²C em até cerca de 1 m, e use conectores que permitam trocar um instrumento sem refazer soldas.
+Os GPIOs se escolhem no assistente da placa; os da tabela são o padrão ([hardware.md](hardware.md#pinagem-do-esp32-c3)). Mantenha o cabo do I²C em até cerca de 1 m, e use conectores que permitam trocar um instrumento sem refazer soldas. O circuito completo, com os capacitores e o divisor da bateria, está no [esquema elétrico](hardware.md#esquema-elétrico); para não soldar fios no módulo, há a [placa impressa](../pcb/README.md).
 
 ## Por que 3 ímãs, e até que vento mede
 

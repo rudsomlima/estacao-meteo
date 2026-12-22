@@ -81,7 +81,7 @@ Calculadas no site a partir das medidas; não são gravadas.
 
 ## Ficha do local
 
-Na página da estação, em *Configurações → Instalação → Ficha do local*, guarde o que dá sentido às medidas:
+Na página da estação, em *Configurações → Placa e sensores → Ficha do local*, guarde o que dá sentido às medidas:
 
 - **altura** do anemômetro (a OMM pede 10 m em terreno aberto), do sensor de temperatura (1,25 a 2 m) e do pluviômetro;
 - **rugosidade do terreno** `z0` (0,03 m é grama baixa; 0,1 a 0,25 m com arbustos; 0,5 a 1 m em área urbana);

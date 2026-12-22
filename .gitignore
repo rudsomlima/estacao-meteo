@@ -25,3 +25,6 @@ adaptacao_sensores_v2/antigos/
 __pycache__/
 .vitest/
 worker/smoke.out
+
+# banco temporário das capturas de tela (docs/tools/capture_screens.mjs)
+.capturas/

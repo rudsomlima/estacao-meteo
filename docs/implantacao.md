@@ -53,7 +53,7 @@ cd estacao-meteo
 
    O endereço aparece no final, por exemplo `https://estacao-meteo.SEU-USUARIO.workers.dev`.
 
-6. **Criar a primeira estação** no site: botão **Adicionar estação**. Informe nome, local (clique no mapa), tipo e capacidade da bateria e o token de administrador. A **chave do dispositivo** é mostrada uma vez.
+6. **Criar a primeira estação** no site: botão **Adicionar estação**. Informe nome, local (ou **No mapa**), tipo e capacidade da bateria e, se não houver login com Google, o token de administrador. Aparece o **código de pareamento**; a **chave do dispositivo** fica em *Configurar à mão* e é mostrada uma vez.
 
 7. **Gravar o ESP32** e fazer o primeiro acesso: veja [firmware.md](firmware.md). Para mandar a placa a outra pessoa instalar, use o **código de pareamento** (seção *Instalar sem computador*).
 
@@ -95,7 +95,15 @@ git pull
 cd worker && npm ci && npm run deploy
 ```
 
-Mudanças no esquema do banco ficam em `worker/schema.sql`. Para uma instalação existente, aplique as alterações à mão com `wrangler d1 execute`.
+Instalação nova usa `worker/schema.sql` (passo 3). Numa instalação que já existe, `npm run db:remote` **não** acrescenta colunas: rode, **antes do deploy**, as migrações de `worker/migrations/` que ainda faltam (0002 a 0007), uma a uma e uma vez cada:
+
+```bash
+cd worker
+npx wrangler d1 export estacao-meteo --remote --output backup.sql   # backup antes
+npx wrangler d1 execute estacao-meteo --remote --file=migrations/0007_diario_e_formato_3.sql
+```
+
+Uma placa com firmware 0.8 ou mais novo precisa do servidor com a 0007: sem ela não recebe a confirmação e reenvia as mesmas leituras a cada ciclo. O resumo por hora (0005) das leituras antigas é completado sozinho pelo cron.
 
 ## Desenvolvimento local
 
@@ -110,7 +118,7 @@ Sem a API, o site entra em **modo demonstração** com 8 estações simuladas. O
 
 ## Custos e limites
 
-**Login com Google:** o Client ID fica em `GOOGLE_CLIENT_ID` e os administradores em `ADMIN_EMAILS` (ambos em `[vars]` do `wrangler.toml`). No Google Cloud Console, em *Credenciais*, abra o cliente OAuth e acrescente a URL do site (por exemplo `https://estacao-meteo.SEU-USUARIO.workers.dev`) e, para testar localmente, `http://localhost:5173`, em **Origens JavaScript autorizadas**. Sem isso o botão mostra "origin_mismatch". Para atualizar um banco já existente, rode as migrações em `worker/migrations/` que faltarem (0002 a 0005), uma a uma, com `npx wrangler d1 execute estacao-meteo --remote --file=migrations/000X_....sql`. O resumo por hora (0005) das leituras antigas é completado sozinho pelo cron.
+**Login com Google:** o Client ID fica em `GOOGLE_CLIENT_ID` e os administradores em `ADMIN_EMAILS` (ambos em `[vars]` do `wrangler.toml`). No Google Cloud Console, em *Credenciais*, abra o cliente OAuth e acrescente a URL do site (por exemplo `https://estacao-meteo.SEU-USUARIO.workers.dev`) e, para testar localmente, `http://localhost:5173`, em **Origens JavaScript autorizadas**. Sem isso o botão mostra "origin_mismatch".
 
 **Tempo real:** o site recebe avisos por WebSocket (`/api/live`), que usa um Durable Object com SQLite, disponível no plano gratuito. O `wrangler deploy` cria o objeto sozinho (a migração está no `wrangler.toml`). Sem tempo real, escolha *Consulta periódica* em *Administração → Site e placas → Atualização dos dados*; cada aba aberta consultando a cada 5 s gasta cerca de 17 mil requisições por dia por consulta, contra 100 mil do plano gratuito.
 

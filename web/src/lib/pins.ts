@@ -15,7 +15,7 @@ export const PIN_DEFAULTS: Record<PinKey, number> = { pin_sda: SCHEMA_DEFAULTS.p
 export const PIN_NONE = 255
 
 export const PINS: { key: PinKey; label: string; hint: string; optional?: boolean }[] = [
-  { key: 'pin_sda', label: 'SDA (I²C)', hint: 'Dados do BME280 e da bússola (AS5600).' },
+  { key: 'pin_sda', label: 'SDA (I²C)', hint: 'Dados do BME280 e da biruta (AS5600).' },
   { key: 'pin_scl', label: 'SCL (I²C)', hint: 'Clock dos mesmos sensores.' },
   { key: 'pin_wind', label: 'Anemômetro', hint: 'Saída do DRV5032 do rotor (push-pull, sem pull-up).' },
   { key: 'pin_rain', label: 'Pluviômetro', hint: 'Precisa acordar o chip do deep sleep: GPIO0 a 5.' },

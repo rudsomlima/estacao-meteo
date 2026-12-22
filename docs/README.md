@@ -40,8 +40,9 @@ Biruta, anemômetro e pluviômetro (AS5600 e DRV5032, rolamentos **608ZZ**). Lei
 | Figura | Onde está | Como se gera |
 |---|---|---|
 | Diagramas: arquitetura, ligação, ligação I²C, pinagem, perfis de consumo | `img/*.svg` | `python docs/tools/make_diagrams.py`. Edite o script, e não os SVGs. |
-| Telas do site | `img/captura-*.png` e `img/guia/*.png` | `node docs/tools/capture_screens.mjs` com o ambiente de desenvolvimento no ar (`npm run dev`). Precisa do Chrome e de `npm i playwright-core` numa pasta qualquer (veja o cabeçalho do script). |
+| [Esquema elétrico](hardware.md#esquema-elétrico) | `img/esquema.svg` | `python pcb/gerar_esquema.py`. Confere o desenho contra as ligações da placa impressa e para se não baterem. |
+| Telas do site | `img/captura-*.png` e `img/guia/*.png` | `node docs/tools/capture_screens.mjs` contra um banco de exemplo separado (passo a passo no cabeçalho do script). Precisa do Chrome e de `playwright-core`. |
 
 Ao mudar uma tela do site que aparece em um guia, refaça as capturas e confira o texto do guia. `python docs/tools/check_links.py` confere os links entre os documentos.
 
-As telas `guia/06` a `guia/10` (aviso da placa USB) usam uma placa simulada e não são geradas pelo script.
+As telas `guia/06` a `guia/10` (aviso da placa USB) usam uma placa simulada no navegador.

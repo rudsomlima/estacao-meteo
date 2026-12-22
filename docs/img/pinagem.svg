@@ -11,10 +11,10 @@
 <text x="530" y="255" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >RISC-V · Wi-Fi · BLE</text>
 <text x="530" y="550" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" >botão BOOT = GPIO9</text>
 <text x="530" y="568" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >(segurar ao ligar abre o portal)</text>
-<path d="M376,146 L400,146" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="376" cy="146" r="5" fill="#94a3b8"/>
-<text x="362" y="144" font-size="14" fill="#0f172a" text-anchor="end" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" >GPIO5</text>
-<text x="362" y="160" font-size="11" fill="#0f172a" text-anchor="end" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >livre</text>
+<path d="M376,146 L400,146" fill="none" stroke="#0d9488" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="376" cy="146" r="5" fill="#0d9488"/>
+<text x="362" y="144" font-size="14" fill="#0d9488" text-anchor="end" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" >GPIO5</text>
+<text x="362" y="160" font-size="11" fill="#0f172a" text-anchor="end" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >VCC da biruta (opcional)</text>
 <text x="362" y="173" font-size="10" fill="#64748b" text-anchor="end" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >ADC2 · acorda do deep sleep</text>
 <path d="M376,200 L400,200" fill="none" stroke="#1d4ed8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="376" cy="200" r="5" fill="#1d4ed8"/>
@@ -32,12 +32,12 @@
 <path d="M376,362 L400,362" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="376" cy="362" r="5" fill="#94a3b8"/>
 <text x="362" y="360" font-size="14" fill="#0f172a" text-anchor="end" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" >GPIO9</text>
-<text x="362" y="376" font-size="11" fill="#0f172a" text-anchor="end" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >botão BOOT</text>
+<text x="362" y="376" font-size="11" fill="#0f172a" text-anchor="end" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >botão BOOT / modo de teste</text>
 <text x="362" y="389" font-size="10" fill="#64748b" text-anchor="end" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >pino de boot</text>
-<path d="M376,416 L400,416" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="376" cy="416" r="5" fill="#94a3b8"/>
-<text x="362" y="414" font-size="14" fill="#0f172a" text-anchor="end" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" >GPIO10</text>
-<text x="362" y="430" font-size="11" fill="#0f172a" text-anchor="end" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >livre</text>
+<path d="M376,416 L400,416" fill="none" stroke="#0d9488" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="376" cy="416" r="5" fill="#0d9488"/>
+<text x="362" y="414" font-size="14" fill="#0d9488" text-anchor="end" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" >GPIO10</text>
+<text x="362" y="430" font-size="11" fill="#0f172a" text-anchor="end" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >VCC dos módulos I²C (opcional)</text>
 <path d="M376,470 L400,470" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="376" cy="470" r="5" fill="#94a3b8"/>
 <text x="362" y="468" font-size="14" fill="#0f172a" text-anchor="end" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" >GPIO20</text>
@@ -49,7 +49,7 @@
 <path d="M660,146 L684,146" fill="none" stroke="#d62828" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="684" cy="146" r="5" fill="#d62828"/>
 <text x="698" y="144" font-size="14" fill="#d62828" text-anchor="start" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" >5V</text>
-<text x="698" y="160" font-size="11" fill="#0f172a" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >entrada 5 V (USB ou painel/carregador)</text>
+<text x="698" y="160" font-size="11" fill="#0f172a" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >5 V da USB (não usado na placa impressa)</text>
 <path d="M660,200 L684,200" fill="none" stroke="#1f2933" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="684" cy="200" r="5" fill="#1f2933"/>
 <text x="698" y="198" font-size="14" fill="#1f2933" text-anchor="start" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" >GND</text>

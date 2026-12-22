@@ -1,0 +1,645 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 1330" width="1800" height="1330" role="img" aria-label="Esquema elétrico da estação meteorológica">
+<title>Esquema elétrico da estação meteorológica</title>
+<rect width="1800" height="1330" fill="#ffffff"/>
+<rect x="15" y="68" width="1300" height="372" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<rect x="28" y="98" width="410" height="330" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="6 5"/>
+<rect x="1330" y="68" width="455" height="520" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<rect x="560" y="455" width="430" height="575" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<rect x="15" y="455" width="530" height="860" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<rect x="1005" y="605" width="780" height="710" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<path d="M135,170 L200,170" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M135,210 L200,210" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M230,330 L230,370" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M310,330 L310,370" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M340,170 L480,170" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M340,260 L480,260" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M480,260 L480,300" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M480,170 L545,170" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M590,220 L590,240" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M635,170 L690,170" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M740,170 L880,170" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M775,130 L775,170" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M815,170 L815,110" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M800,170 L800,220" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M800,270 L800,285" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M850,170 L850,220" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M850,220 L880,220" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M930,250 L930,285" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M980,170 L1070,170" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1020,170 L1020,220" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1020,270 L1020,285" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1110,170 L1280,170" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1140,170 L1140,220" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1140,270 L1140,285" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1220,170 L1220,220" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1220,270 L1220,285" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1185,130 L1185,170" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1280,170 L1280,135" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1480,120 L1480,150" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1480,150 L1590,150" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1590,150 L1590,195" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1480,150 L1480,165" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1480,225 L1480,240" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1480,240 L1540,240" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1480,240 L1480,300" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1480,390 L1480,405" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1400,345 L1430,345" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1410,345 L1410,385" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1410,445 L1410,455" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1590,285 L1590,310" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1590,375 L1590,420" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1590,420 L1590,455" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1590,420 L1710,420" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1710,420 L1740,420" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1680,420 L1680,455" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1590,515 L1590,530" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1680,515 L1680,530" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1740,420 L1740,385" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M680,640 L640,640" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M640,640 L640,620" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M680,700 L640,700" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M640,700 L640,715" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M680,780 L660,780" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M680,840 L660,840" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M870,565 L895,565" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M870,609 L895,609" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M870,653 L895,653" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M870,697 L895,697" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M870,741 L895,741" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M870,829 L895,829" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M870,873 L895,873" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M130,575 L195,575" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M130,630 L195,630" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M130,685 L195,685" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M195,575 L235,575" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M235,575 L235,560" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M195,630 L235,630" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M290,595 L290,580" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M290,655 L290,685" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M195,685 L340,685" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M400,685 L475,685" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M435,685 L435,715" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M435,765 L435,775" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M130,875 L195,875" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M130,930 L195,930" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M130,985 L195,985" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M195,875 L235,875" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M235,875 L235,860" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M195,930 L235,930" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M290,895 L290,880" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M290,955 L290,985" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M195,985 L340,985" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M400,985 L475,985" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M435,985 L435,1015" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M435,1065 L435,1075" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M90,1180 L195,1180" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M90,1245 L195,1245" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M195,1180 L300,1180" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M195,1245 L260,1245" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M440,1215 L440,1240" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1130,690 L1085,690" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1085,690 L1085,730" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1190,690 L1190,745" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1250,690 L1295,690" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1295,690 L1295,730" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1470,690 L1425,690" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1425,690 L1425,730" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1530,690 L1530,745" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1590,690 L1635,690" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1635,690 L1635,730" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1055,830 L1055,870" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1055,935 L1055,965" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1165,830 L1165,870" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1165,935 L1165,965" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1450,860 L1610,860" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1450,860 L1380,860" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1450,905 L1610,905" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1450,905 L1370,905" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1450,950 L1610,950" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1450,950 L1380,950" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1450,995 L1610,995" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1450,995 L1380,995" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1450,1080 L1610,1080" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1450,1080 L1380,1080" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1450,1125 L1610,1125" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1450,1125 L1370,1125" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1450,1170 L1610,1170" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1450,1170 L1380,1170" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1450,1215 L1610,1215" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1450,1215 L1380,1215" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1610,1260 L1570,1260" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M1570,1260 L1570,1265" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<text x="20" y="30" font-size="22" fill="#0f172a" text-anchor="start" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">Estação Meteo · esquema elétrico</text>
+<text x="20" y="52" font-size="13" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif">Placa de pcb/ com o ESP32-C3 SuperMini, sensores e alimentação. Rótulos azuis com o mesmo nome estão ligados entre si; ligações só onde há ponto de junção.</text>
+<text x="27" y="88" font-size="14" fill="#0f172a" text-anchor="start" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">1. Alimentação</text>
+<text x="40" y="118" font-size="14" fill="#0f172a" text-anchor="start" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">Fora da placa</text>
+<rect x="45" y="145" width="90" height="90" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/>
+<text x="90.0" y="163" font-size="12" fill="#0f172a" text-anchor="middle" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">Painel solar</text>
+<text x="90.0" y="226" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif">5 a 6 V</text>
+<circle cx="135" cy="170" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="127" y="174" font-size="11" fill="#0f172a" text-anchor="end" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">+</text>
+<circle cx="135" cy="210" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="127" y="214" font-size="11" fill="#0f172a" text-anchor="end" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">−</text>
+<rect x="200" y="130" width="140" height="200" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/>
+<text x="270.0" y="148" font-size="12" fill="#0f172a" text-anchor="middle" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">TP4056 com proteção</text>
+<circle cx="200" cy="170" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="208" y="174" font-size="11" fill="#0f172a" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">IN+</text>
+<circle cx="200" cy="210" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="208" y="214" font-size="11" fill="#0f172a" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">IN−</text>
+<circle cx="340" cy="170" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="332" y="174" font-size="11" fill="#0f172a" text-anchor="end" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">OUT+</text>
+<circle cx="340" cy="260" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="332" y="264" font-size="11" fill="#0f172a" text-anchor="end" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">OUT−</text>
+<circle cx="230" cy="330" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="230" y="318" font-size="11" fill="#0f172a" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">B+</text>
+<circle cx="310" cy="330" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="310" y="318" font-size="11" fill="#0f172a" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">B−</text>
+<circle cx="230" cy="370" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<circle cx="310" cy="370" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<path d="M230,370 H262 M262,356 v28 M278,362 v16 M278,370 H310" fill="none" stroke="#7f1d1d" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="256" y="358" font-size="14" fill="#7f1d1d" text-anchor="end" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">+</text>
+<text x="270" y="402" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif">célula Li-ion (1S)</text>
+<rect x="463" y="150" width="34" height="130" rx="6" fill="#fef3c7" stroke="#7f1d1d" stroke-width="1.6"/>
+<text x="480" y="130" font-size="13" fill="#0f172a" text-anchor="middle" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">J1</text>
+<text x="480" y="144" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif">bateria</text>
+<circle cx="480" cy="170" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="480" y="163" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">1 +</text>
+<circle cx="480" cy="260" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="480" y="253" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">2 −</text>
+<path d="M480,300 V308 M469,308 H491 M473,313 H487 M477,318 H483" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="545" cy="170" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="543" y="187" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">3 D</text>
+<circle cx="635" cy="170" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="637" y="187" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">2 S</text>
+<circle cx="590" cy="220" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="604" y="223" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">1 G</text>
+<path d="M545,170 H565 V186 M635,170 H615 V186 M560,186 h16 m8,0 h12 m8,0 h16" fill="none" stroke="#7f1d1d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M566,195 H614 M590,195 V220" fill="none" stroke="#7f1d1d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M565,170 V152 H582 M598,152 H615 V170 M598,144 v16" fill="none" stroke="#7f1d1d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M582,144 L598,152 L582,160 Z" fill="#7f1d1d" stroke="#7f1d1d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="590" y="136" font-size="12" fill="#0f172a" text-anchor="middle" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">Q3 AO3401 (canal P)</text>
+<path d="M590,240 V248 M579,248 H601 M583,253 H597 M587,258 H593" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="590" y="285" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif">protege contra bateria invertida em J1</text>
+<circle cx="690" cy="170" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="686" y="188" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">1</text>
+<circle cx="740" cy="170" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="744" y="188" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">2</text>
+<path d="M690,170 L734,152" fill="none" stroke="#7f1d1d" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="715" y="135" font-size="12" fill="#0f172a" text-anchor="middle" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">J2 chave</text>
+<circle cx="775" cy="130" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<circle cx="775" cy="130" r="7" fill="none" stroke="#7f1d1d" stroke-width="1.6"/>
+<text x="775" y="117" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">TP3 VBAT</text>
+<path d="M815,110 l8,-9 h42 v18 h-42 Z" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="844.0" y="114" font-size="11" fill="#1e3a8a" text-anchor="middle" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">VBAT</text>
+<circle cx="800" cy="220" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<circle cx="800" cy="270" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<path d="M800,220 V241 M800,249 V270" fill="none" stroke="#7f1d1d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M790,241 h20 M790,249 h20" fill="none" stroke="#7f1d1d" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="815" y="243" font-size="12" fill="#0f172a" text-anchor="start" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">C1</text>
+<text x="815" y="257" font-size="11" fill="#64748b" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">1uF</text>
+<path d="M800,285 V293 M789,293 H811 M793,298 H807 M797,303 H803" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="880" y="140" width="100" height="110" rx="6" fill="#fffbeb" stroke="#7f1d1d" stroke-width="1.6"/>
+<text x="930" y="126" font-size="12" fill="#0f172a" text-anchor="middle" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">U2 RT9080-33GJ5</text>
+<text x="930" y="265" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif">regulador 3,3 V</text>
+<circle cx="880" cy="170" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="888" y="174" font-size="10" fill="#0f172a" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">1 VIN</text>
+<circle cx="880" cy="220" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="888" y="224" font-size="10" fill="#0f172a" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">3 EN</text>
+<circle cx="980" cy="170" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="972" y="174" font-size="10" fill="#0f172a" text-anchor="end" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">OUT 5</text>
+<circle cx="980" cy="220" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="972" y="224" font-size="10" fill="#0f172a" text-anchor="end" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">NC 4</text>
+<path d="M975,215 l10,10 M985,215 l-10,10" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="930" cy="250" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="930" y="241" font-size="10" fill="#0f172a" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">2 GND</text>
+<path d="M930,285 V293 M919,293 H941 M923,298 H937 M927,303 H933" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1020" cy="220" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<circle cx="1020" cy="270" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<path d="M1020,220 V241 M1020,249 V270" fill="none" stroke="#7f1d1d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1010,241 h20 M1010,249 h20" fill="none" stroke="#7f1d1d" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1035" y="243" font-size="12" fill="#0f172a" text-anchor="start" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">C2</text>
+<text x="1035" y="257" font-size="11" fill="#64748b" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">10uF</text>
+<path d="M1020,285 V293 M1009,293 H1031 M1013,298 H1027 M1017,303 H1023" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1070" cy="170" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="1070" y="188" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">1</text>
+<circle cx="1110" cy="170" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="1110" y="188" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">2</text>
+<path d="M1070,170 Q1090,150 1110,170" fill="none" stroke="#7f1d1d" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1090" y="138" font-size="12" fill="#0f172a" text-anchor="middle" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">JP3</text>
+<text x="1090" y="152" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif">fechado</text>
+<circle cx="1140" cy="220" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<circle cx="1140" cy="270" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<path d="M1140,220 V241 M1140,249 V270" fill="none" stroke="#7f1d1d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1130,241 h20 M1130,249 h20" fill="none" stroke="#7f1d1d" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1125" y="238" font-size="14" fill="#7f1d1d" text-anchor="middle" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">+</text>
+<text x="1155" y="243" font-size="12" fill="#0f172a" text-anchor="start" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">C3</text>
+<text x="1155" y="257" font-size="11" fill="#64748b" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">470uF 10V</text>
+<circle cx="1220" cy="220" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<circle cx="1220" cy="270" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<path d="M1220,220 V241 M1220,249 V270" fill="none" stroke="#7f1d1d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1210,241 h20 M1210,249 h20" fill="none" stroke="#7f1d1d" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1235" y="243" font-size="12" fill="#0f172a" text-anchor="start" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">C4</text>
+<text x="1235" y="257" font-size="11" fill="#64748b" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">100nF</text>
+<path d="M1140,285 V293 M1129,293 H1151 M1133,298 H1147 M1137,303 H1143" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1220,285 V293 M1209,293 H1231 M1213,298 H1227 M1217,303 H1223" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1185" cy="130" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<circle cx="1185" cy="130" r="7" fill="none" stroke="#7f1d1d" stroke-width="1.6"/>
+<text x="1185" y="117" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">TP2 3V3</text>
+<path d="M1280,135 V125 M1270,125 H1290" fill="none" stroke="#d62828" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1280" y="120" font-size="11" fill="#d62828" text-anchor="middle" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">3V3</text>
+<text x="690" y="345" font-size="12" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif">A célula carrega pelo módulo TP4056, que fica fora da placa. Nunca ligue o painel direto em J1:</text>
+<text x="690" y="363" font-size="12" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif">o regulador aguenta no máximo 5,5 V. JP3 aberto para usar a USB do SuperMini ou medir a corrente.</text>
+<text x="1342" y="88" font-size="14" fill="#0f172a" text-anchor="start" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">2. Divisor da bateria (ligado só ao medir)</text>
+<path d="M1480,120 l-8,-9 h-42 v18 h42 Z" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1451.0" y="124" font-size="11" fill="#1e3a8a" text-anchor="middle" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">VBAT</text>
+<circle cx="1590" cy="195" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="1572" y="203" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">2 S</text>
+<circle cx="1590" cy="285" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="1572" y="285" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">3 D</text>
+<circle cx="1540" cy="240" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="1544" y="232" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">1 G</text>
+<path d="M1590,195 V218 H1574 M1590,285 V262 H1574 M1574,212 v14 m0,7 v14 m0,7 v14" fill="none" stroke="#7f1d1d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1565,216 V264 M1565,240 H1540" fill="none" stroke="#7f1d1d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1590,218 H1608 V232 M1608,248 V262 H1590 M1600,232 h16" fill="none" stroke="#7f1d1d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1600,248 L1608,232 L1616,248 Z" fill="#7f1d1d" stroke="#7f1d1d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1624" y="236" font-size="13" fill="#0f172a" text-anchor="start" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">Q1</text>
+<text x="1624" y="251" font-size="11" fill="#64748b" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">AO3401</text>
+<text x="1624" y="265" font-size="11" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif">canal P</text>
+<circle cx="1480" cy="165" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<circle cx="1480" cy="225" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<path d="M1480,165 L1480,180 M1480,210 L1480,225" fill="none" stroke="#7f1d1d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1474,180 h12 v30 h-12 Z" fill="none" stroke="#7f1d1d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1495" y="193" font-size="12" fill="#0f172a" text-anchor="start" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">R1</text>
+<text x="1495" y="207" font-size="11" fill="#64748b" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">100k</text>
+<circle cx="1480" cy="300" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="1462" y="308" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">3 D</text>
+<circle cx="1480" cy="390" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="1462" y="390" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">2 S</text>
+<circle cx="1430" cy="345" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="1434" y="337" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">1 G</text>
+<path d="M1480,300 V323 H1464 M1480,390 V367 H1464 M1464,317 v14 m0,7 v14 m0,7 v14" fill="none" stroke="#7f1d1d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1455,321 V369 M1455,345 H1430" fill="none" stroke="#7f1d1d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1480,323 H1498 V337 M1498,353 V367 H1480 M1490,337 h16" fill="none" stroke="#7f1d1d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1490,353 L1498,337 L1506,353 Z" fill="#7f1d1d" stroke="#7f1d1d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1514" y="341" font-size="13" fill="#0f172a" text-anchor="start" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">Q2</text>
+<text x="1514" y="356" font-size="11" fill="#64748b" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">2N7002</text>
+<text x="1514" y="370" font-size="11" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif">canal N</text>
+<path d="M1480,405 V413 M1469,413 H1491 M1473,418 H1487 M1477,423 H1483" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1400,345 l-8,-9 h-63 v18 h63 Z" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1360.5" y="349" font-size="11" fill="#1e3a8a" text-anchor="middle" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">VBAT_EN</text>
+<circle cx="1410" cy="385" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<circle cx="1410" cy="445" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<path d="M1410,385 L1410,400 M1410,430 L1410,445" fill="none" stroke="#7f1d1d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1404,400 h12 v30 h-12 Z" fill="none" stroke="#7f1d1d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1425" y="413" font-size="12" fill="#0f172a" text-anchor="start" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">R2</text>
+<text x="1425" y="427" font-size="11" fill="#64748b" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">100k</text>
+<path d="M1410,455 V463 M1399,463 H1421 M1403,468 H1417 M1407,473 H1413" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1590" cy="310" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<circle cx="1590" cy="375" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<path d="M1590,310 L1590,327 M1590,357 L1590,375" fill="none" stroke="#7f1d1d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1584,327 h12 v30 h-12 Z" fill="none" stroke="#7f1d1d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1605" y="340" font-size="12" fill="#0f172a" text-anchor="start" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">R3</text>
+<text x="1605" y="354" font-size="11" fill="#64748b" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">10k</text>
+<circle cx="1590" cy="455" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<circle cx="1590" cy="515" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<path d="M1590,455 L1590,470 M1590,500 L1590,515" fill="none" stroke="#7f1d1d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1584,470 h12 v30 h-12 Z" fill="none" stroke="#7f1d1d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1605" y="483" font-size="12" fill="#0f172a" text-anchor="start" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">R4</text>
+<text x="1605" y="497" font-size="11" fill="#64748b" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">10k</text>
+<circle cx="1680" cy="455" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<circle cx="1680" cy="515" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<path d="M1680,455 V481 M1680,489 V515" fill="none" stroke="#7f1d1d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1670,481 h20 M1670,489 h20" fill="none" stroke="#7f1d1d" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1695" y="483" font-size="12" fill="#0f172a" text-anchor="start" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">C5</text>
+<text x="1695" y="497" font-size="11" fill="#64748b" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">100nF</text>
+<path d="M1590,530 V538 M1579,538 H1601 M1583,543 H1597 M1587,548 H1593" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1680,530 V538 M1669,538 H1691 M1673,543 H1687 M1677,548 H1683" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1710" cy="420" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<circle cx="1710" cy="420" r="7" fill="none" stroke="#7f1d1d" stroke-width="1.6"/>
+<text x="1710" y="407" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">TP4 ADC</text>
+<path d="M1740,385 l-8,-9 h-56 v18 h56 Z" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1704.0" y="389" font-size="11" fill="#1e3a8a" text-anchor="middle" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">VSENSE</text>
+<text x="1345" y="570" font-size="11" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif">VSENSE = metade da bateria (GPIO0). Sem VBAT_EN, o nó fica em 0 V.</text>
+<text x="572" y="475" font-size="14" fill="#0f172a" text-anchor="start" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">3. ESP32-C3 SuperMini (soquete)</text>
+<rect x="680" y="500" width="190" height="500" rx="6" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.6"/>
+<text x="775" y="525" font-size="14" fill="#0f172a" text-anchor="middle" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">U1</text>
+<text x="775" y="542" font-size="12" fill="#0f172a" text-anchor="middle" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif">ESP32-C3 SuperMini</text>
+<circle cx="680" cy="580" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="688" y="584" font-size="11" fill="#0f172a" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">5V</text>
+<path d="M675,575 l10,10 M685,575 l-10,10" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="665" y="584" font-size="10" fill="#64748b" text-anchor="end" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif">USB</text>
+<circle cx="680" cy="640" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="688" y="644" font-size="11" fill="#0f172a" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">3V3</text>
+<path d="M640,620 V610 M630,610 H650" fill="none" stroke="#d62828" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="640" y="605" font-size="11" fill="#d62828" text-anchor="middle" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">3V3</text>
+<circle cx="680" cy="700" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="688" y="704" font-size="11" fill="#0f172a" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">G (GND)</text>
+<path d="M640,715 V723 M629,723 H651 M633,728 H647 M637,733 H643" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="680" cy="780" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="688" y="784" font-size="11" fill="#0f172a" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">GPIO0</text>
+<path d="M660,780 l-8,-9 h-56 v18 h56 Z" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="624.0" y="784" font-size="11" fill="#1e3a8a" text-anchor="middle" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">VSENSE</text>
+<circle cx="680" cy="840" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="688" y="844" font-size="11" fill="#0f172a" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">GPIO1</text>
+<path d="M660,840 l-8,-9 h-63 v18 h63 Z" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="620.5" y="844" font-size="11" fill="#1e3a8a" text-anchor="middle" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">VBAT_EN</text>
+<circle cx="680" cy="900" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="688" y="904" font-size="11" fill="#0f172a" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">GPIO2</text>
+<path d="M675,895 l10,10 M685,895 l-10,10" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="870" cy="565" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="862" y="569" font-size="11" fill="#0f172a" text-anchor="end" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">GPIO3</text>
+<path d="M895,565 l8,-9 h42 v18 h-42 Z" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="924.0" y="569" font-size="11" fill="#1e3a8a" text-anchor="middle" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">RAIN</text>
+<circle cx="870" cy="609" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="862" y="613" font-size="11" fill="#0f172a" text-anchor="end" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">GPIO4</text>
+<path d="M895,609 l8,-9 h42 v18 h-42 Z" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="924.0" y="613" font-size="11" fill="#1e3a8a" text-anchor="middle" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">WIND</text>
+<circle cx="870" cy="653" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="862" y="657" font-size="11" fill="#0f172a" text-anchor="end" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">GPIO5</text>
+<path d="M895,653 l8,-9 h35 v18 h-35 Z" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="920.5" y="657" font-size="11" fill="#1e3a8a" text-anchor="middle" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">IO5</text>
+<circle cx="870" cy="697" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="862" y="701" font-size="11" fill="#0f172a" text-anchor="end" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">GPIO6</text>
+<path d="M895,697 l8,-9 h35 v18 h-35 Z" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="920.5" y="701" font-size="11" fill="#1e3a8a" text-anchor="middle" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">SDA</text>
+<circle cx="870" cy="741" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="862" y="745" font-size="11" fill="#0f172a" text-anchor="end" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">GPIO7</text>
+<path d="M895,741 l8,-9 h35 v18 h-35 Z" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="920.5" y="745" font-size="11" fill="#1e3a8a" text-anchor="middle" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">SCL</text>
+<circle cx="870" cy="785" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="862" y="789" font-size="11" fill="#0f172a" text-anchor="end" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">GPIO8</text>
+<path d="M865,780 l10,10 M875,780 l-10,10" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="870" cy="829" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="862" y="833" font-size="11" fill="#0f172a" text-anchor="end" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">GPIO9</text>
+<path d="M895,829 l8,-9 h42 v18 h-42 Z" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="924.0" y="833" font-size="11" fill="#1e3a8a" text-anchor="middle" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">BOOT</text>
+<circle cx="870" cy="873" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="862" y="877" font-size="11" fill="#0f172a" text-anchor="end" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">GPIO10</text>
+<path d="M895,873 l8,-9 h42 v18 h-42 Z" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="924.0" y="877" font-size="11" fill="#1e3a8a" text-anchor="middle" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">IO10</text>
+<circle cx="870" cy="917" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="862" y="921" font-size="11" fill="#0f172a" text-anchor="end" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">GPIO20</text>
+<path d="M865,912 l10,10 M875,912 l-10,10" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="870" cy="961" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="862" y="965" font-size="11" fill="#0f172a" text-anchor="end" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">GPIO21</text>
+<path d="M865,956 l10,10 M875,956 l-10,10" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="885" y="789" font-size="10" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif">LED da placa</text>
+<text x="27" y="475" font-size="14" fill="#0f172a" text-anchor="start" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">4. Anemômetro, pluviômetro e botão de modo</text>
+<rect x="30" y="535" width="100" height="170" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/>
+<text x="80.0" y="553" font-size="12" fill="#0f172a" text-anchor="middle" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">Anemômetro</text>
+<circle cx="130" cy="575" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="122" y="579" font-size="11" fill="#0f172a" text-anchor="end" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">VCC</text>
+<circle cx="130" cy="630" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="122" y="634" font-size="11" fill="#0f172a" text-anchor="end" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">GND</text>
+<circle cx="130" cy="685" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="122" y="689" font-size="11" fill="#0f172a" text-anchor="end" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">OUT</text>
+<text x="80" y="721" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif">DRV5032 + 100 nF</text>
+<rect x="178" y="555" width="34" height="150" rx="6" fill="#fef3c7" stroke="#7f1d1d" stroke-width="1.6"/>
+<text x="195" y="535" font-size="13" fill="#0f172a" text-anchor="middle" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">J5</text>
+<text x="195" y="549" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif">XH 3 vias</text>
+<circle cx="195" cy="575" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="195" y="568" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">1 3V3</text>
+<circle cx="195" cy="630" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="195" y="623" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">2 GND</text>
+<circle cx="195" cy="685" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="195" y="678" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">3 OUT</text>
+<path d="M235,560 V550 M225,550 H245" fill="none" stroke="#d62828" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="235" y="545" font-size="11" fill="#d62828" text-anchor="middle" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">3V3</text>
+<path d="M235,630 V638 M224,638 H246 M228,643 H242 M232,648 H238" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="290" cy="595" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<circle cx="290" cy="655" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<path d="M290,595 L290,610 M290,640 L290,655" fill="none" stroke="#7f1d1d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M284,610 h12 v30 h-12 Z" fill="none" stroke="#7f1d1d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 3"/>
+<text x="305" y="623" font-size="12" fill="#0f172a" text-anchor="start" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">R7</text>
+<text x="305" y="637" font-size="11" fill="#64748b" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">1M (opc.)</text>
+<path d="M290,580 V570 M280,570 H300" fill="none" stroke="#d62828" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="290" y="565" font-size="11" fill="#d62828" text-anchor="middle" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">3V3</text>
+<circle cx="340" cy="685" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<circle cx="400" cy="685" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<path d="M340,685 H355 M385,685 H400" fill="none" stroke="#7f1d1d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M355,679 h30 v12 h-30 Z" fill="none" stroke="#7f1d1d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="370" y="673" font-size="11" fill="#0f172a" text-anchor="middle" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">R5 1k</text>
+<circle cx="435" cy="715" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<circle cx="435" cy="765" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<path d="M435,715 V736 M435,744 V765" fill="none" stroke="#7f1d1d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M425,736 h20 M425,744 h20" fill="none" stroke="#7f1d1d" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="450" y="738" font-size="12" fill="#0f172a" text-anchor="start" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">C6</text>
+<text x="450" y="752" font-size="11" fill="#64748b" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">10nF</text>
+<path d="M435,775 V783 M424,783 H446 M428,788 H442 M432,793 H438" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M475,685 l8,-9 h42 v18 h-42 Z" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="504.0" y="689" font-size="11" fill="#1e3a8a" text-anchor="middle" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">WIND</text>
+<text x="250" y="703" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">WIND_IN</text>
+<rect x="30" y="835" width="100" height="170" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/>
+<text x="80.0" y="853" font-size="12" fill="#0f172a" text-anchor="middle" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">Pluviômetro</text>
+<circle cx="130" cy="875" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="122" y="879" font-size="11" fill="#0f172a" text-anchor="end" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">VCC</text>
+<circle cx="130" cy="930" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="122" y="934" font-size="11" fill="#0f172a" text-anchor="end" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">GND</text>
+<circle cx="130" cy="985" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="122" y="989" font-size="11" fill="#0f172a" text-anchor="end" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">OUT</text>
+<text x="80" y="1021" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif">DRV5032 + 100 nF</text>
+<rect x="178" y="855" width="34" height="150" rx="6" fill="#fef3c7" stroke="#7f1d1d" stroke-width="1.6"/>
+<text x="195" y="835" font-size="13" fill="#0f172a" text-anchor="middle" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">J6</text>
+<text x="195" y="849" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif">XH 3 vias</text>
+<circle cx="195" cy="875" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="195" y="868" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">1 3V3</text>
+<circle cx="195" cy="930" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="195" y="923" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">2 GND</text>
+<circle cx="195" cy="985" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="195" y="978" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">3 OUT</text>
+<path d="M235,860 V850 M225,850 H245" fill="none" stroke="#d62828" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="235" y="845" font-size="11" fill="#d62828" text-anchor="middle" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">3V3</text>
+<path d="M235,930 V938 M224,938 H246 M228,943 H242 M232,948 H238" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="290" cy="895" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<circle cx="290" cy="955" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<path d="M290,895 L290,910 M290,940 L290,955" fill="none" stroke="#7f1d1d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M284,910 h12 v30 h-12 Z" fill="none" stroke="#7f1d1d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 3"/>
+<text x="305" y="923" font-size="12" fill="#0f172a" text-anchor="start" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">R8</text>
+<text x="305" y="937" font-size="11" fill="#64748b" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">1M (opc.)</text>
+<path d="M290,880 V870 M280,870 H300" fill="none" stroke="#d62828" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="290" y="865" font-size="11" fill="#d62828" text-anchor="middle" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">3V3</text>
+<circle cx="340" cy="985" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<circle cx="400" cy="985" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<path d="M340,985 H355 M385,985 H400" fill="none" stroke="#7f1d1d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M355,979 h30 v12 h-30 Z" fill="none" stroke="#7f1d1d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="370" y="973" font-size="11" fill="#0f172a" text-anchor="middle" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">R6 1k</text>
+<circle cx="435" cy="1015" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<circle cx="435" cy="1065" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<path d="M435,1015 V1036 M435,1044 V1065" fill="none" stroke="#7f1d1d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M425,1036 h20 M425,1044 h20" fill="none" stroke="#7f1d1d" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="450" y="1038" font-size="12" fill="#0f172a" text-anchor="start" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">C7</text>
+<text x="450" y="1052" font-size="11" fill="#64748b" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">10nF</text>
+<path d="M435,1075 V1083 M424,1083 H446 M428,1088 H442 M432,1093 H438" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M475,985 l8,-9 h42 v18 h-42 Z" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="504.0" y="989" font-size="11" fill="#1e3a8a" text-anchor="middle" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">RAIN</text>
+<text x="250" y="1003" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">RAIN_IN</text>
+<rect x="178" y="1160" width="34" height="105" rx="6" fill="#fef3c7" stroke="#7f1d1d" stroke-width="1.6"/>
+<text x="195" y="1140" font-size="13" fill="#0f172a" text-anchor="middle" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">J7</text>
+<text x="195" y="1154" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif">botão (opcional)</text>
+<circle cx="195" cy="1180" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="195" y="1173" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">1 IO9</text>
+<circle cx="195" cy="1245" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="195" y="1238" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">2 GND</text>
+<circle cx="90" cy="1180" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<circle cx="90" cy="1245" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<path d="M90,1180 V1198 M90,1245 V1227 M90,1198 l-16,24 M70,1212 h-14 M56,1202 v20" fill="none" stroke="#7f1d1d" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="80" y="1280" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif">botão externo</text>
+<path d="M300,1180 l8,-9 h42 v18 h-42 Z" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="329.0" y="1184" font-size="11" fill="#1e3a8a" text-anchor="middle" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">BOOT</text>
+<path d="M260,1245 V1253 M249,1253 H271 M253,1258 H267 M257,1263 H263" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="440" cy="1215" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<circle cx="440" cy="1215" r="7" fill="none" stroke="#7f1d1d" stroke-width="1.6"/>
+<text x="440" y="1202" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">TP1 GND</text>
+<path d="M440,1240 V1248 M429,1248 H451 M433,1253 H447 M437,1258 H443" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1017" y="625" font-size="14" fill="#0f172a" text-anchor="start" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">5. Alimentação dos módulos e barramento I²C (BME280 e biruta)</text>
+<circle cx="1130" cy="690" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="1130" y="680" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">1 3V3</text>
+<circle cx="1190" cy="690" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="1190" y="680" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">2 COM</text>
+<circle cx="1250" cy="690" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="1250" y="680" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">3 IO10</text>
+<rect x="1112" y="660" width="156" height="44" rx="6" fill="none" stroke="#7f1d1d" stroke-width="1.6" stroke-dasharray="4 3"/>
+<path d="M1130,696 Q1160,718 1190,696" fill="none" stroke="#7f1d1d" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1190" y="652" font-size="12" fill="#0f172a" text-anchor="middle" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">JP1 · VCC I2C</text>
+<path d="M1075,730 h20" fill="none" stroke="#d62828" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1085" y="746" font-size="11" fill="#d62828" text-anchor="middle" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">3V3</text>
+<path d="M1190,745 l8,-9 h42 v18 h-42 Z" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1219.0" y="749" font-size="11" fill="#1e3a8a" text-anchor="middle" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">VI2C</text>
+<path d="M1295,730 l8,-9 h42 v18 h-42 Z" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1324.0" y="734" font-size="11" fill="#1e3a8a" text-anchor="middle" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">IO10</text>
+<circle cx="1470" cy="690" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="1470" y="680" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">1 VI2C</text>
+<circle cx="1530" cy="690" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="1530" y="680" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">2 COM</text>
+<circle cx="1590" cy="690" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="1590" y="680" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">3 IO5</text>
+<rect x="1452" y="660" width="156" height="44" rx="6" fill="none" stroke="#7f1d1d" stroke-width="1.6" stroke-dasharray="4 3"/>
+<path d="M1470,696 Q1500,718 1530,696" fill="none" stroke="#7f1d1d" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1530" y="652" font-size="12" fill="#0f172a" text-anchor="middle" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">JP2 · VCC BIRUTA</text>
+<path d="M1425,730 l-8,-9 h-42 v18 h42 Z" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1396.0" y="734" font-size="11" fill="#1e3a8a" text-anchor="middle" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">VI2C</text>
+<path d="M1530,745 l8,-9 h49 v18 h-49 Z" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1562.5" y="749" font-size="11" fill="#1e3a8a" text-anchor="middle" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">VVANE</text>
+<path d="M1635,730 l8,-9 h35 v18 h-35 Z" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1660.5" y="734" font-size="11" fill="#1e3a8a" text-anchor="middle" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">IO5</text>
+<text x="1035" y="775" font-size="11" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif">Ligação desenhada nos jumpers: posição inicial (1–2). Em 2–3, o firmware liga e desliga a alimentação pelo GPIO.</text>
+<path d="M1055,830 l8,-9 h42 v18 h-42 Z" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1084.0" y="834" font-size="11" fill="#1e3a8a" text-anchor="middle" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">VI2C</text>
+<circle cx="1055" cy="870" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<circle cx="1055" cy="935" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<path d="M1055,870 L1055,887 M1055,917 L1055,935" fill="none" stroke="#7f1d1d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1049,887 h12 v30 h-12 Z" fill="none" stroke="#7f1d1d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 3"/>
+<text x="1070" y="900" font-size="12" fill="#0f172a" text-anchor="start" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">R9</text>
+<text x="1070" y="914" font-size="11" fill="#64748b" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">4k7 (opc.)</text>
+<path d="M1055,965 l8,-9 h35 v18 h-35 Z" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1080.5" y="969" font-size="11" fill="#1e3a8a" text-anchor="middle" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">SCL</text>
+<path d="M1165,830 l8,-9 h42 v18 h-42 Z" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1194.0" y="834" font-size="11" fill="#1e3a8a" text-anchor="middle" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">VI2C</text>
+<circle cx="1165" cy="870" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<circle cx="1165" cy="935" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<path d="M1165,870 L1165,887 M1165,917 L1165,935" fill="none" stroke="#7f1d1d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1159,887 h12 v30 h-12 Z" fill="none" stroke="#7f1d1d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 3"/>
+<text x="1180" y="900" font-size="12" fill="#0f172a" text-anchor="start" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">R10</text>
+<text x="1180" y="914" font-size="11" fill="#64748b" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">4k7 (opc.)</text>
+<path d="M1165,965 l8,-9 h35 v18 h-35 Z" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1190.5" y="969" font-size="11" fill="#1e3a8a" text-anchor="middle" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">SDA</text>
+<rect x="1433" y="840" width="34" height="175" rx="6" fill="#fef3c7" stroke="#7f1d1d" stroke-width="1.6"/>
+<text x="1450" y="820" font-size="13" fill="#0f172a" text-anchor="middle" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">J3</text>
+<text x="1450" y="834" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif">BME280 · XH 4 vias</text>
+<circle cx="1450" cy="860" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="1450" y="853" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">1 VCC</text>
+<circle cx="1450" cy="905" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="1450" y="898" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">2 GND</text>
+<circle cx="1450" cy="950" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="1450" y="943" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">3 SCL</text>
+<circle cx="1450" cy="995" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="1450" y="988" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">4 SDA</text>
+<rect x="1610" y="820" width="140" height="195" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/>
+<text x="1680.0" y="838" font-size="12" fill="#0f172a" text-anchor="middle" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">Módulo BME280</text>
+<circle cx="1610" cy="860" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="1618" y="864" font-size="11" fill="#0f172a" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">VCC</text>
+<circle cx="1610" cy="905" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="1618" y="909" font-size="11" fill="#0f172a" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">GND</text>
+<circle cx="1610" cy="950" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="1618" y="954" font-size="11" fill="#0f172a" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">SCL</text>
+<circle cx="1610" cy="995" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="1618" y="999" font-size="11" fill="#0f172a" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">SDA</text>
+<path d="M1380,860 l-8,-9 h-42 v18 h42 Z" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1351.0" y="864" font-size="11" fill="#1e3a8a" text-anchor="middle" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">VI2C</text>
+<path d="M1370,905 V913 M1359,913 H1381 M1363,918 H1377 M1367,923 H1373" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1380,950 l-8,-9 h-35 v18 h35 Z" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1354.5" y="954" font-size="11" fill="#1e3a8a" text-anchor="middle" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">SCL</text>
+<path d="M1380,995 l-8,-9 h-35 v18 h35 Z" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1354.5" y="999" font-size="11" fill="#1e3a8a" text-anchor="middle" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">SDA</text>
+<rect x="1433" y="1060" width="34" height="175" rx="6" fill="#fef3c7" stroke="#7f1d1d" stroke-width="1.6"/>
+<text x="1450" y="1040" font-size="13" fill="#0f172a" text-anchor="middle" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">J4</text>
+<text x="1450" y="1054" font-size="11" fill="#64748b" text-anchor="middle" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif">AS5600 · XH 4 vias</text>
+<circle cx="1450" cy="1080" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="1450" y="1073" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">1 VCC</text>
+<circle cx="1450" cy="1125" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="1450" y="1118" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">2 GND</text>
+<circle cx="1450" cy="1170" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="1450" y="1163" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">3 SCL</text>
+<circle cx="1450" cy="1215" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="1450" y="1208" font-size="10" fill="#64748b" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">4 SDA</text>
+<rect x="1610" y="1040" width="140" height="240" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/>
+<text x="1680.0" y="1058" font-size="12" fill="#0f172a" text-anchor="middle" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif">Módulo AS5600</text>
+<circle cx="1610" cy="1080" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="1618" y="1084" font-size="11" fill="#0f172a" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">VCC</text>
+<circle cx="1610" cy="1125" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="1618" y="1129" font-size="11" fill="#0f172a" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">GND</text>
+<circle cx="1610" cy="1170" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="1618" y="1174" font-size="11" fill="#0f172a" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">SCL</text>
+<circle cx="1610" cy="1215" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="1618" y="1219" font-size="11" fill="#0f172a" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">SDA</text>
+<circle cx="1610" cy="1260" r="3" fill="#fff" stroke="#7f1d1d" stroke-width="1.5"/>
+<text x="1618" y="1264" font-size="11" fill="#0f172a" text-anchor="start" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">DIR</text>
+<path d="M1380,1080 l-8,-9 h-49 v18 h49 Z" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1347.5" y="1084" font-size="11" fill="#1e3a8a" text-anchor="middle" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">VVANE</text>
+<path d="M1370,1125 V1133 M1359,1133 H1381 M1363,1138 H1377 M1367,1143 H1373" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1380,1170 l-8,-9 h-35 v18 h35 Z" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1354.5" y="1174" font-size="11" fill="#1e3a8a" text-anchor="middle" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">SCL</text>
+<path d="M1380,1215 l-8,-9 h-35 v18 h35 Z" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1354.5" y="1219" font-size="11" fill="#1e3a8a" text-anchor="middle" font-weight="700" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">SDA</text>
+<path d="M1570,1265 V1273 M1559,1273 H1581 M1563,1278 H1577 M1567,1283 H1573" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1028" y="1030" font-size="11" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif">R9 e R10 (4k7) ficam vazios se os</text>
+<text x="1028" y="1046" font-size="11" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif">módulos já trazem pull-up.</text>
+<text x="1028" y="1076" font-size="11" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif">AS5600: DIR ligado ao GND no próprio</text>
+<text x="1028" y="1092" font-size="11" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif">módulo (ângulo cresce no sentido horário).</text>
+<circle cx="480" cy="170" r="4.2" fill="#15803d"/>
+<circle cx="480" cy="260" r="4.2" fill="#15803d"/>
+<circle cx="850" cy="170" r="4.2" fill="#15803d"/>
+<circle cx="775" cy="170" r="4.2" fill="#15803d"/>
+<circle cx="815" cy="170" r="4.2" fill="#15803d"/>
+<circle cx="800" cy="170" r="4.2" fill="#15803d"/>
+<circle cx="1020" cy="170" r="4.2" fill="#15803d"/>
+<circle cx="1220" cy="170" r="4.2" fill="#15803d"/>
+<circle cx="1140" cy="170" r="4.2" fill="#15803d"/>
+<circle cx="1185" cy="170" r="4.2" fill="#15803d"/>
+<circle cx="1480" cy="150" r="4.2" fill="#15803d"/>
+<circle cx="1480" cy="240" r="4.2" fill="#15803d"/>
+<circle cx="1410" cy="345" r="4.2" fill="#15803d"/>
+<circle cx="1590" cy="420" r="4.2" fill="#15803d"/>
+<circle cx="1710" cy="420" r="4.2" fill="#15803d"/>
+<circle cx="1680" cy="420" r="4.2" fill="#15803d"/>
+<circle cx="195" cy="575" r="4.2" fill="#15803d"/>
+<circle cx="195" cy="630" r="4.2" fill="#15803d"/>
+<circle cx="195" cy="685" r="4.2" fill="#15803d"/>
+<circle cx="290" cy="685" r="4.2" fill="#15803d"/>
+<circle cx="435" cy="685" r="4.2" fill="#15803d"/>
+<circle cx="195" cy="875" r="4.2" fill="#15803d"/>
+<circle cx="195" cy="930" r="4.2" fill="#15803d"/>
+<circle cx="195" cy="985" r="4.2" fill="#15803d"/>
+<circle cx="290" cy="985" r="4.2" fill="#15803d"/>
+<circle cx="435" cy="985" r="4.2" fill="#15803d"/>
+<circle cx="195" cy="1180" r="4.2" fill="#15803d"/>
+<circle cx="195" cy="1245" r="4.2" fill="#15803d"/>
+<circle cx="1450" cy="860" r="4.2" fill="#15803d"/>
+<circle cx="1450" cy="905" r="4.2" fill="#15803d"/>
+<circle cx="1450" cy="950" r="4.2" fill="#15803d"/>
+<circle cx="1450" cy="995" r="4.2" fill="#15803d"/>
+<circle cx="1450" cy="1080" r="4.2" fill="#15803d"/>
+<circle cx="1450" cy="1125" r="4.2" fill="#15803d"/>
+<circle cx="1450" cy="1170" r="4.2" fill="#15803d"/>
+<circle cx="1450" cy="1215" r="4.2" fill="#15803d"/>
+</svg>

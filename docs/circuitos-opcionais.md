@@ -67,7 +67,7 @@ O ESP32-C3 não tem contador de pulsos que funcione dormindo (não tem PCNT nem 
 
 Para cabos de sensor com mais de poucos metros, principalmente numa cerca ou mastro (raios próximos induzem picos de centenas de volts):
 
-- **TVS** (por exemplo SMAJ5.0A ou parecido) e **filtro RC** (1 kΩ em série + 10 nF para o terra) em cada linha de sensor que sai da caixa;
+- **TVS** (por exemplo SMAJ5.0A ou parecido) e **filtro RC** (1 kΩ em série + 10 nF para o terra) em cada linha de sensor que sai da caixa (a [placa impressa](../pcb/README.md) já traz o filtro RC nas linhas do anemômetro e do pluviômetro; o TVS não está nela);
 - **ponto único de terra** (estrela) na caixa, para não criar laços de corrente;
 - cabos blindados com a malha ligada ao terra **só numa ponta**;
 - a caixa e o mastro metálico não devem ficar como o ponto mais alto da cerca sem um para-raios dedicado e aterrado.

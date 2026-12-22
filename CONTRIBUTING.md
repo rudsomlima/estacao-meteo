@@ -33,6 +33,7 @@ python firmware/tools/hwtest/checks.py
 - `cd worker && npm run check && npm test` passam; `npm run smoke` passa com a API rodando.
 - `cd firmware && pio run` compila e `pio test -e native` passa. Se houver uma placa, `python firmware/tools/hwtest/checks.py` passa.
 - Mudou a ligação, a energia ou a arquitetura? Atualize `docs/tools/make_diagrams.py`, rode `python docs/tools/make_diagrams.py` e inclua os SVGs gerados.
+- Mudou a placa impressa? Rode `python pcb/gerar_pcb.py` e `python pcb/gerar_esquema.py` e inclua os arquivos gerados.
 - Mudou uma tela que aparece na documentação? Refaça as capturas com `node docs/tools/capture_screens.mjs` (veja [docs/README.md](docs/README.md#figuras)) e confira o texto do guia.
 - Mudou um valor de configuração? Limites e padrões ficam em `shared/board-schema.json` (rode `python tools/gen_schema.py`). Atualize junto `worker/src/shared.ts`, `web/src/types.ts`, `web/src/components/ConfigPanel.tsx`, `web/src/lib/demo.ts`, `firmware/src/settings.cpp` e `docs/api.md`/`docs/firmware.md`; o `check_contract.py` aponta o que faltar.
 - Evite números de consumo sem fonte. Se medir, diga como.

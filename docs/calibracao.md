@@ -1,6 +1,6 @@
 # Calibração
 
-Cada estação precisa de quatro ajustes. Faça nesta ordem.
+Cada estação precisa de quatro ajustes. Faça nesta ordem. No site, os valores ficam em *Configurações → Placa e sensores → Calibração*.
 
 ## 1. Direção da biruta
 
@@ -45,7 +45,7 @@ Se aparecer velocidade com o vento calmo, há pulso falso: confira a distância 
 
 ## 3. Chuva por basculada
 
-No pluviômetro do projeto (*Rain Gauge*) os padrões já são **Contar as duas viradas do pluviômetro** ligado e **0,64 mm** (estações criadas antes de 0.7.0 tinham 0,2 mm e a opção desligada: confira) (funil de 109 cm², 7 mL por basculada). Para acertar o ponto de virada, ponha 7 mL com uma seringa em cada lado e ajuste o parafuso de calibração até a báscula virar. Depois confira pelo volume:
+No pluviômetro do projeto (*Rain Gauge*: funil de 109 cm², 7 mL por basculada) os padrões já são **0,64 mm** por basculada e **Contar as duas viradas do pluviômetro** ligado (em *Medição, envio e energia*). Estações criadas antes do firmware 0.7.0 tinham 0,2 mm e a opção desligada: confira. Para acertar o ponto de virada, ponha 7 mL com uma seringa em cada lado e ajuste o parafuso de calibração até a báscula virar. Depois confira pelo volume:
 
 1. Despeje devagar um volume conhecido de água no funil (por exemplo, 100 mL) e conte as basculadas até esvaziar.
 2. `mm por basculada = (volume em mL ÷ área do funil em cm²) × 10 ÷ basculadas`.
@@ -61,10 +61,10 @@ O BME280 sai de fábrica calibrado, mas o **abrigo** é o que mais importa: sol 
 
 1. Ponha um termômetro e um higrômetro de referência **dentro do mesmo abrigo**, perto do sensor, por pelo menos um dia inteiro (dia e noite).
 2. Calcule a diferença média (referência − estação) da temperatura e da umidade. Use a média, não uma leitura só: o erro de radiação muda ao longo do dia.
-3. Informe em *Configurações → Calibração*: **Correção da temperatura** (°C) e **Correção da umidade** (pontos). A estação aplica no próximo envio.
+3. Informe em *Configurações → Placa e sensores → Calibração*: **Correção da temperatura** (°C) e **Correção da umidade** (pontos). A estação aplica no próximo envio.
 
 **Pressão.** Compare com a pressão de uma estação oficial próxima (aeroporto ou INMET), que publica a pressão ao nível do mar. O site mostra a da sua estação reduzida ao nível do mar com a altitude cadastrada, por isso **confira primeiro a altitude** (1 m de erro dá ~0,12 hPa). Se a diferença for constante, informe em **Correção da pressão** (hPa).
 
 As correções valem a partir do envio seguinte; as leituras antigas ficam como foram medidas.
 
-A pressão é a do nível da estação. Para a pressão ao nível do mar, use a fórmula barométrica com a altitude da estação (campo *Altitude* na configuração).
+A placa envia a pressão do nível da estação; o site calcula a do nível do mar com a altitude cadastrada (veja [medidas derivadas](padroes-de-medicao.md#medidas-derivadas)).

@@ -6,9 +6,11 @@ Tudo o que é preciso para montar uma estação: lista de materiais, ligações,
 
 ![Diagrama de ligação](img/ligacao.svg)
 
-> Há uma **placa de circuito impresso** pronta para mandar fabricar, com conectores para todos os módulos: veja [`pcb/`](../pcb/README.md).
+> Há uma **placa de circuito impresso** para mandar fabricar, com conectores para todos os módulos: veja [`pcb/`](../pcb/README.md) (ainda nunca fabricada). O circuito inteiro está no [esquema elétrico](#esquema-elétrico).
 
 ## Lista de materiais
+
+Esta lista é a da montagem com fios. Para a placa impressa, a relação de peças (com conectores, regulador e proteções) está em [`pcb/lista-de-pecas.csv`](../pcb/lista-de-pecas.csv).
 
 | Qtde | Item | Observações |
 |---|---|---|
@@ -43,7 +45,7 @@ Ele olha o campo só cerca de 20 vezes por segundo. Por isso o rotor leva 3 ím�
 
 ![Pinagem do ESP32-C3 SuperMini](img/pinagem.svg)
 
-Padrão do projeto (o site muda qualquer um deles na página da estação, em o assistente da placa (*Sensores e pinos*)):
+Padrão do projeto (qualquer um deles se muda no assistente da placa, em *Sensores e pinos*):
 
 | Sinal | Pino do ESP32-C3 | Vai para |
 |---|---|---|
@@ -114,13 +116,17 @@ Os dois módulos usam os mesmos quatro fios (3V3, GND, SDA, SCL) e se distinguem
 | AS5600 | AS5600 | **0x36** (fixo) | Não muda. DIR no GND; OUT e PGO soltos. |
 
 - Numa placa sem sensor de ambiente, escolha **Nenhum** em *Sensores e pinos*: a estação manda só o sinal de vida (bateria e Wi-Fi).
-- Mantenha os fios do barramento curtos (até uns 30 cm com os pull-ups dos módulos) e longe de cabos de potência. Um cabo de 4 fios trançado em pares (SDA com GND, SCL com GND) reduz ruído.
+- Mantenha os fios do barramento curtos (até cerca de 1 m; veja [datasheets.md](datasheets.md#velocidade-do-barramento)) e longe de cabos de potência. Um cabo de 4 fios trançado em pares (SDA com GND, SCL com GND) reduz ruído.
 
-## Ligações da estação inteira
+## Esquema elétrico
 
-![Diagrama de ligação](img/ligacao.svg)
+![Esquema elétrico da estação](img/esquema.svg)
 
-### Divisor da bateria
+É o circuito da [placa impressa](../pcb/README.md), com o painel, o carregador, a célula e os módulos que ficam fora dela. Numa montagem com fios valem as mesmas ligações; os conectores (J), jumpers (JP) e pontos de teste (TP) só existem na placa. As peças marcadas *(opc.)* podem ficar vazias. Para ampliar, [abra a figura](img/esquema.svg).
+
+O esquema é desenhado por [`pcb/gerar_esquema.py`](../pcb/gerar_esquema.py), que só grava o arquivo se os fios desenhados ligarem exatamente os mesmos pinos que a placa.
+
+## Divisor da bateria
 
 O divisor fica ligado à bateria **só na hora de medir**. Assim ele não gasta nada no sono e pode usar resistores de 10 kΩ, comuns, de 1 % e que o ADC do ESP32-C3 lê bem (com 1 MΩ a fonte é fraca demais para o conversor).
 
@@ -147,7 +153,7 @@ A relação é 2,0 (`VBAT_DIV`). A tensão no ADC tem que ficar abaixo de ~3,1 V
 
 **Sem os MOSFETs** o circuito antigo continua valendo: 1 MΩ + 1 MΩ direto da bateria, 100 nF no GPIO0 (2 µA o tempo todo) e *Chave do divisor* em *Não usado*.
 
-#### Aproveitando peças de placa-mãe
+### Aproveitando peças de placa-mãe
 
 | Peça | Onde achar | Como conferir |
 |---|---|---|
@@ -185,7 +191,7 @@ A biruta e o anemômetro partem do modelo **Fully optional smart weather station
 
 - **Altura:** o padrão da OMM é 10 m, em terreno aberto. Em instalações domésticas, quanto mais alto e mais livre de obstáculos, melhor. Em telhados, afaste dos beirais e das chaminés.
 - **Temperatura e umidade:** o BME280 vai **fora da caixa**, dentro do abrigo de radiação, longe de paredes e do calor da eletrônica. Sol direto no sensor dá leitura errada.
-- **Pressão:** a leitura é a do **nível da estação**. Não é convertida para o nível do mar.
+- **Pressão:** a placa envia a do **nível da estação**; o site calcula a do nível do mar pela altitude cadastrada ([padroes-de-medicao.md](padroes-de-medicao.md#medidas-derivadas)).
 - **Norte:** aponte a biruta para o norte geográfico e informe o *ajuste do norte* no site (veja [calibracao.md](calibracao.md)).
 - **Água:** use prensa-cabos, deixe os cabos fazerem uma curva para baixo antes de entrar na caixa, e coloque sílica gel. Teste a vedação antes de subir o mastro.
 - **Raios:** em locais expostos, aterre o mastro e considere protetores de surto.

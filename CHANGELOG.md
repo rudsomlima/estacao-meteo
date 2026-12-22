@@ -2,6 +2,21 @@
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). As versões do firmware seguem o [SemVer](https://semver.org/lang/pt-BR/).
 
+## Esquema elétrico, manuais e textos do site (2026-12-21)
+
+Os textos do site mudam no próximo deploy. O firmware não mudou.
+
+### Novo
+
+- Esquema elétrico do circuito em [`docs/img/esquema.svg`](docs/img/esquema.svg), gerado por `pcb/gerar_esquema.py`, que confere o desenho contra as ligações da placa impressa.
+- Manuais: [problemas conhecidos](docs/pendencias-de-teste.md#problemas-conhecidos) (leituras descartadas depois de um reset; gravação só do aplicativo em placa atualizada pelo ar; configuração antiga marcada como aplicada).
+
+### Mudou
+
+- Manuais, diagramas e capturas de tela atualizados para o diário na flash, o padrão OMM, os pinos opcionais, os menus atuais e o consumo revisto.
+- Site: "modo bancada" passa a "modo calibração e teste" em todas as telas; "veleta" e "bússola" passam a "biruta".
+- `docs/tools/capture_screens.mjs` usa um banco de exemplo separado e uma placa simulada para as telas do assistente.
+
 ## Firmware 0.9.0, API e site (2026-12-21, chave do divisor e placa impressa)
 
 Publicado em https://estacao-meteo.rudsomlima.workers.dev (versão do Worker `bff6a58a`). Não há migração do D1.

@@ -1,6 +1,6 @@
 # Firmware
 
-Firmware do ESP32-C3 em PlatformIO (Arduino). Mede, guarda um lote, envia por HTTPS, baixa a configuração e dorme.
+Firmware do ESP32-C3 em PlatformIO (Arduino). Mede, guarda cada leitura num diário na flash, envia por HTTPS, recebe a configuração e dorme.
 
 ## Compilar e gravar
 
@@ -37,25 +37,24 @@ Para reabrir o portal: ligue a placa (ou aperte RESET) e, **nos primeiros 6 segu
 ```mermaid
 flowchart TD
     A[Acorda] --> B{Modo de vento}
-    B -- janela --> C["Conta pulsos por N s<br/>(light sleep entre pulsos)"]
-    B -- contínuo --> D["Conta pulsos pelo intervalo inteiro<br/>(light sleep)"]
-    C --> E[Lê o BME280]
-    D --> E
-    E --> F[Guarda a leitura no lote na RTC]
-    F --> G{"Lote completo,<br/>rajada urgente<br/>ou primeiro boot?"}
+    B -- "contínuo (padrão)" --> D["Conta pulsos pelo intervalo inteiro<br/>(light sleep); lê o BME280 a cada minuto"]
+    B -- janela --> C["Conta pulsos por N s<br/>(light sleep entre pulsos);<br/>lê o BME280 uma vez"]
+    C --> F["Leitura com número de sequência e hora UTC:<br/>RTC e, a cada 32, diário na flash"]
+    D --> F
+    F --> G{"send_every leituras sem confirmação,<br/>rajada urgente ou primeiro boot?"}
     G -- não --> H{Modo}
-    G -- sim --> I["Liga o Wi-Fi e envia o lote<br/>(cada leitura com a idade)"]
-    I --> J{Servidor tem<br/>configuração nova?}
-    J -- sim --> K[Salva na flash]
-    J -- não --> H
+    G -- sim --> I["Liga o Wi-Fi e envia as leituras<br/>sem confirmação, em blocos"]
+    I --> J["Servidor responde: ack, hora e,<br/>se houver, a configuração nova"]
+    J --> K[Grava o que mudou]
     K --> H
     H -- janela --> L[Deep sleep até o próximo ciclo]
     H -- contínuo --> A
 ```
 
 - **Chuva:** em modo janela cada basculada acorda o chip do deep sleep por GPIO, soma na memória RTC e volta a dormir. Em modo contínuo é contada no próprio light sleep. O valor só é zerado depois que vira leitura.
-- **Falha de Wi-Fi:** as leituras ficam no lote (até 12) e vão no próximo envio. Depois de **3 falhas seguidas** (e de novo após 9, 27 e 81) a estação abre o portal **EstacaoMeteo-XXXX** por 3 minutos para o celular escolher outra rede: é o caso de levar a estação para outro lugar ou trocar a senha do roteador. Com o cabo no computador o portal não abre (configure pelo site).
-- **Reiniciar pelo site:** o administrador pede o reinício; a estação recebe no próximo envio, reinicia e o envio seguinte confirma. Se o lote enche, a mais antiga é descartada e a chuva dela é somada na seguinte, então nada de chuva se perde.
+- **Falha de Wi-Fi:** as leituras ficam guardadas na RTC e no [diário da flash](#diário-de-leituras-desde-a-08) e vão nos próximos envios, com o [recuo progressivo](#internet-ruim-desde-a-08). Depois de **3 falhas seguidas** (e de novo após 9, 27 e 81) a estação abre o portal **EstacaoMeteo-XXXX** por 3 minutos para o celular escolher outra rede: é o caso de levar a estação para outro lugar ou trocar a senha do roteador. Com o cabo no computador o portal não abre (configure pelo site).
+- **Reiniciar pelo site:** o administrador pede o reinício; a estação recebe no próximo envio, reinicia e o envio seguinte confirma.
+- **Sem diário** (partição ausente ou flash com defeito): só o lote da RTC (32 leituras); quando enche, a mais antiga é descartada e a chuva dela é somada na seguinte.
 - **Bateria baixa:** abaixo de *Economizar abaixo de* o intervalo é multiplicado. Abaixo de *Hibernar abaixo de*, dorme 1 h.
 - **Sensor de ambiente sem resposta (ou *Nenhum*):** a leitura é enviada com temperatura, umidade e pressão vazias, e o vento e a chuva seguem normalmente. Sem anemômetro, biruta nem pluviômetro, a placa só manda o sinal de vida (bateria e Wi-Fi).
 
@@ -106,11 +105,17 @@ O ESP32 manda a versão da configuração que tem (`cfg`). Se o servidor tiver u
 | `wind_window_s` | 8 | Tempo de contagem no modo janela. |
 | `gust_window_s` | 3 | Tamanho da janela da rajada. |
 | `samples` | 8 | Amostras do BME280 por leitura. |
-| `send_every` | 3 | Envia a cada N leituras (1 a 12). |
+| `send_every` | 3 | Envia quando há N leituras sem confirmação (1 a 12). |
 | `urgent_gust_kmh` | 0 | Envia na hora se a rajada passar disso (0 desliga). |
 | `wifi_tx_save` | 0 | 1 = reduz sozinha a potência de transmissão do Wi-Fi quando o sinal é bom (veja abaixo). |
-| `continuous_wind` | 0 | 1 = modo contínuo. |
+| `continuous_wind` | 1 | 1 = modo contínuo (padrão OMM: o vento é medido o intervalo inteiro); 0 = janela de `wind_window_s` segundos. |
 | `wifi_timeout_s` | 10 | Tempo máximo para conectar. |
+| `http_plain` | 0 | 1 = envia por HTTP assinado, sem TLS ([abaixo](#envio-por-http-assinado)). |
+| `idle_every` | 1 | Estação sem sensor: envia o sinal de vida a cada N leituras. |
+| `env_sensor` | 1 | Sensor de ambiente (tabela acima). |
+| `has_wind`, `has_vane`, `has_rain` | 1 | Há anemômetro, biruta e pluviômetro. Com 0, a medida vai vazia. |
+| `pin_*` | ver [Sensores e pinos](#sensores-e-pinos-env_sensor-pin_) | GPIOs. |
+| `battery_mah` | 3000 | Capacidade da bateria; só o site usa (autonomia estimada). |
 | `mm_per_tip` | 0,64 | Chuva por basculada do pluviômetro do projeto (funil de 109 cm², 7 mL por basculada). |
 | `rain_both_edges` | 1 | Conta as duas mudanças do sinal (pluviômetro do projeto, em que o ímã para sobre o sensor). 0 para sensor de um pulso por basculada. |
 | `k_wind` | 1,4 | m/s por volta/s do anemômetro, estimado para os copos Ø50 do projeto. Calibre. |
@@ -136,11 +141,20 @@ Sem PlatformIO e sem instalar nada: o site grava o firmware numa placa pelo cabo
 |---|---|---|
 | **Placa nova ou em branco** | assistente da placa ([placa-nova.md](placa-nova.md)) | Grava o firmware completo, cria ou escolhe uma estação, configura Wi-Fi e vínculo e confirma a primeira leitura. |
 | **Placa já responde e está vinculada** | Assistente da placa ([placa-existente.md](placa-existente.md)) | Atualiza Wi-Fi/vínculo ou aplica os ajustes da estação pela USB. Reconfigurar uma estação existente gera uma chave nova e invalida a anterior para todas as placas que a compartilhavam. |
-| **Atualizar somente o aplicativo** | Seção avançada **Atualizar ou recuperar o firmware sem configurar a estação** | Escolha um `.bin` somente do aplicativo e grave em `0x10000` para preservar a configuração. Não escolhe estação nem configura Wi-Fi/chave. |
+| **Atualizar somente o aplicativo** | Seção avançada **Atualizar ou recuperar o firmware sem configurar a estação** | Escolha um `.bin` somente do aplicativo e grave em `0x10000` para preservar a configuração. Não escolhe estação nem configura Wi-Fi/chave. Placa já atualizada pelo ar: veja o [aviso abaixo](#gravar-só-o-aplicativo-em-placa-atualizada-pelo-ar). |
 | **Recuperar ou inicializar a placa** | Assistente para a imagem completa ou imagem completa na seção avançada | Grava bootloader, partições e aplicativo em `0x0`. Pode redefinir dados salvos mesmo sem marcar *Apagar toda a flash*. Use o assistente para também configurar a placa. |
 | **Atualização normal de placas em campo** | Atualização pelo ar (OTA), seção abaixo | Publica uma versão e a placa compatível baixa e verifica o firmware após enviar dados. Não precisa de USB. |
 
 Use **Apagar toda a flash** somente quando quiser uma redefinição completa: isso remove Wi-Fi, chave e configuração local. Para atualizar uma placa existente preservando a configuração, grave apenas o aplicativo em `0x10000`; regravar a imagem completa substitui também bootloader e partições, então não conte com os dados locais. Configuração da estação (sensores, pinos, intervalos e energia) é independente do firmware e fica na página da estação.
+
+#### Gravar só o aplicativo em placa atualizada pelo ar
+
+A flash tem duas partições para o aplicativo, `app0` (`0x10000`) e `app1` (`0x150000`), e um registro (`otadata`, `0xE000`) que diz qual delas usar. Depois de uma [atualização pelo ar](#atualização-pelo-ar-ota) a placa pode estar rodando a `app1`: aí gravar só em `0x10000` (botão **Atualizar o firmware** do assistente, ou a seção avançada) termina sem erro, mas a versão que liga continua a antiga. Confira a versão depois de gravar. Se não mudou:
+
+- grave pelo PlatformIO (`pio run -t upload`), que reescreve também o `otadata`; ou
+- apague só o `otadata` e a placa volta à `app0`: `python -m esptool --chip esp32c3 --port COM5 erase_region 0xE000 0x2000` (troque a porta).
+
+Nenhum dos dois mexe em Wi-Fi, chave, calibração ou diário.
 
 1. Gere a imagem de fábrica (precisa do PlatformIO, uma vez; repita quando mudar o firmware):
 
@@ -150,7 +164,7 @@ Use **Apagar toda a flash** somente quando quiser uma redefinição completa: is
    python tools/make_factory.py --server https://seu-site.workers.dev   # site publicado
    ```
 
-   Isso compila o firmware e escreve `estacao-c3.bin` e `manifest.json` em `web/public/firmware/` (fora do git). O site mostra a versão e a hora em que a imagem foi gerada, para você ver se está desatualizada. Em desenvolvimento (`npm run dev`) a pasta já é servida; para publicar, rode `npm run build`.
+   Isso compila o firmware e escreve `estacao-c3.bin` (imagem completa), `estacao-c3-app.bin` (só o aplicativo) e `manifest.json` em `web/public/firmware/` (fora do git). O site mostra a versão e a hora em que a imagem foi gerada, para você ver se está desatualizada. Em desenvolvimento (`npm run dev`) a pasta já é servida; para publicar, rode `npm run build`.
 2. No site, entre como administrador e abra **Administração → Site e placas → Preparar placa (USB)**. Para uma placa nova, escolha *Nova estação…* ou uma estação cadastrada e informe Wi-Fi, depois toque em *Gravar e deixar a placa pronta*. Para atualizar/reparar apenas o firmware, abra a área avançada e escolha a imagem. Também dá para usar um `.bin` seu (imagem completa em 0x0, ou só o aplicativo em 0x10000).
 3. Terminada a gravação, a placa reinicia sozinha e o site a reconhece (veja abaixo).
 
@@ -161,7 +175,7 @@ Se a placa estiver dormindo (a porta não aparece), o site avisa para apertar RE
 ## Instalar sem computador: código de pareamento
 
 1. Grave a placa uma vez, por cabo, com o endereço do seu site embutido (veja *Gravar o firmware pelo navegador*; o portal deixa de pedi-lo). Envie já gravada para quem vai instalar.
-2. No site, **Adicionar estação** (ou, numa estação existente, *Configurações → Gerar código de pareamento*). O site mostra um código como `K7F-29Q` e um texto pronto para mandar a quem instala.
+2. No site, **Adicionar estação** (ou, numa estação existente, *Configurações → Instalação → Gerar código de pareamento*). O site mostra um código como `K7F-29Q` e um texto pronto para mandar a quem instala.
 3. Quem instala liga a placa, conecta o celular em `EstacaoMeteo-XXXX`, escolhe a rede do local e digita o código. Pronto.
 4. Assim que conecta ao Wi-Fi, a placa troca o código pela chave (`POST /api/claim`) e passa a enviar. Se faltar internet naquele momento, ela guarda o código e tenta de novo nos próximos ciclos. Se o código estiver errado ou vencido, ela o descarta: gere outro e refaça o portal (segure BOOT por 2 s nos primeiros 6 s depois de ligar).
 
@@ -188,7 +202,7 @@ Além de `hello`, `scan`, `provision`, `config` e `restart`, a placa entende (um
 | `{"cmd":"portal"}` | Abre o portal Wi-Fi (3 min) como se o BOOT tivesse sido apertado. |
 | `{"cmd":"bench"}` | Abre o [modo calibração e teste](#modo-calibração-e-teste-sem-cabo-serial) na hora (10 min): conecta ao Wi-Fi conhecido, ou cria `EstacaoCalib-XXXX`, e responde com `ip`/`host` (ou `ap`) antes de abrir. Leva alguns segundos (a conexão ao Wi-Fi). Quando termina, manda `benchDone`. |
 | `{"cmd":"nettest","url":"https://..."}` | Conecta ao Wi-Fi e faz um GET validando o HTTPS, sem mandar dados: diz se a rede e o certificado estão OK. |
-| `{"cmd":"body","columns":true}` | Mostra o corpo que o próximo envio levaria (para conferir o formato), sem enviar. |
+| `{"cmd":"body"}` | Mostra o corpo que o próximo envio levaria (as leituras mais antigas sem confirmação), sem enviar. |
 
 ### Configuração aplicada pelo cabo
 
@@ -197,7 +211,7 @@ Com a placa desta estação ligada ao computador e reconhecida pelo site (painel
 
 A conexão tem três caminhos, do mais rápido ao mais lento: **rápida** (canal, BSSID e IP guardados na memória RTC entre os ciclos de sono; ~0,5 s), **direta** (canal e BSSID do último ponto de acesso guardados na **flash**, usada depois de religar, reiniciar ou atualizar; ~3 s por causa do DHCP) e **varredura de canais** (quando os anteriores falham, com duas tentativas curtas). Só depois entram a potência máxima e a reduzida (8,5 dBm), que algumas placas C3 compactas exigem. A largura de banda é fixa em 20 MHz e, havendo vários roteadores com o mesmo nome, vale o de sinal mais forte.
 
-*Por quê:* na bancada, com a rede da casa em 2,4 e 5 GHz com o mesmo nome (*band steering*) e o 2,4 GHz lotado, a conexão a frio por varredura falhava 1 vez em 4 e outras demoravam 11 a 13 s. Com canal e BSSID guardados, 12 de 12 conexões a frio funcionaram, quase sempre em 3 a 5 s. Se mesmo assim a placa não conectar, veja o motivo em *Configurações → Diagnóstico* (`motivo 39` = o roteador não respondeu a tempo; `202` = senha recusada; `201` = rede não encontrada).
+*Por quê:* na bancada, com a rede da casa em 2,4 e 5 GHz com o mesmo nome (*band steering*) e o 2,4 GHz lotado, a conexão a frio por varredura falhava 1 vez em 4 e outras demoravam 11 a 13 s. Com canal e BSSID guardados, 12 de 12 conexões a frio funcionaram, quase sempre em 3 a 5 s. Se mesmo assim a placa não conectar, veja o motivo em *Configurações → Diagnóstico e firmware* (`motivo 39` = o roteador não respondeu a tempo; `202` = senha recusada; `201` = rede não encontrada).
 
 ## Modo calibração e teste (sem cabo serial)
 
@@ -209,7 +223,7 @@ Uma página local com as leituras ao vivo (vento, rajada, direção e ângulo br
 |---|---|
 | Botão **BOOT** | Ligue a placa ou aperte RESET e, nos primeiros 6 s, dê **um toque rápido** no BOOT (três piscadas do LED confirmam). Não segure ao ligar (modo de gravação). Sem cabo, a página abre assim que a placa conecta ao Wi-Fi; o primeiro envio ao site (com o endereço da página) acontece só quando ela fecha. **Com o cabo no computador, abre direto**, em poucos segundos, sem esperar o envio. |
 | Pelo cabo USB | No site, *Administração → Site e placas → assistente da placa*, com a placa reconhecida: **Modo calibração e teste agora**. O site abre a página da placa numa aba nova (se o navegador permitir pop-ups); sem Wi-Fi, mostra a rede `EstacaoCalib-XXXX`. Equivale ao comando USB `bench`. |
-| Pelo site | *Configurações → Diagnóstico → Abrir o modo calibração e teste* (administrador). A estação recebe o pedido no **próximo envio**, que pode levar até `interval_min × send_every` minutos; o painel mostra pedido, entregue e aberto, e o link da página. Para entrar já, use o cabo USB ou o BOOT. |
+| Pelo site | *Configurações → Diagnóstico e firmware → Abrir o modo calibração e teste* (administrador). A estação recebe o pedido no **próximo envio**, que pode levar até `interval_min × send_every` minutos; o painel mostra pedido, entregue e aberto, e o link da página. Para entrar já, use o cabo USB ou o BOOT. |
 | Ao ligar | `bench_min` maior que 0: depois da primeira leitura enviada, a página abre por esse tempo. |
 
 **Como acessar (o Wi-Fi conhecido tem prioridade).** A estação primeiro conecta à rede Wi-Fi que já tem salva e a página abre nela: `http://estacao-xxxx.local` ou o IP (o site mostra o link). **Só se não conseguir conectar** ela cria a própria rede, **`EstacaoCalib-XXXX`, aberta e sem senha** (até 3 aparelhos): conecte o celular nela e a página abre sozinha, ou vá a `http://192.168.4.1`. Essa rede não tem internet. Como não há senha nem login, não deixe o modo aberto sem necessidade.
@@ -228,7 +242,7 @@ Uma página local com as leituras ao vivo (vento, rajada, direção e ângulo br
 
 Ao ligar com o cabo no computador (boot a frio), o monitor serial espera 10 s por uma tecla (60 s se a placa ainda não está configurada):
 
-- **`n`**: com a biruta apontada para o **norte**, mostra o número a digitar em *Ajuste do norte da biruta* no site. No modo bancada não precisa digitar: o botão **Usar como norte** salva na placa e no site.
+- **`n`**: com a biruta apontada para o **norte**, mostra o número a digitar em *Ajuste do norte da biruta* no site. No modo calibração e teste não precisa digitar: o botão **Usar como norte** salva na placa e no site.
 
 Se a direção girar ao contrário, troque `DIR_SIGN` para `-1` em [config.h](../firmware/src/config.h). Passo a passo completo em [calibracao.md](calibracao.md).
 
@@ -237,6 +251,7 @@ Se a direção girar ao contrário, troque `DIR_SIGN` para `-1` em [config.h](..
 | Arquivo | Função |
 |---|---|
 | [`main.cpp`](../firmware/src/main.cpp) | `setup()` e `loop()`: o que fazer ao acordar e a ordem das fases. |
+| [`account.cpp`](../firmware/src/account.cpp) | Soma os tempos acordado, de Wi-Fi e de light sleep para a [contabilidade de energia](#contabilidade-de-energia-desde-a-08). |
 | [`cycle.cpp`](../firmware/src/cycle.cpp) | Os ciclos (janela e contínuo), medição e lote de leituras. |
 | [`power.cpp`](../firmware/src/power.cpp) | Sono (deep sleep, ou acordada com o cabo), nível de bateria com histerese, intervalo. |
 | [`uplink.cpp`](../firmware/src/uplink.cpp) | Decide se é hora de enviar, abre o portal ou conecta, envia e confirma a configuração. |
@@ -276,7 +291,7 @@ As regras puras de [`logic.h`](../firmware/src/logic.h) têm testes em [`firmwar
 
 ## Diagnóstico
 
-Quando o motivo do reinício **não** é o acordar normal do deep sleep (queda de energia, travamento, watchdog), a estação guarda um evento `boot` com o motivo e um contador, e o manda no próximo envio. O site mostra em *Configurações → Diagnóstico*, junto com atualizações e modo calibração. Reinícios repetidos com a tensão caindo apontam para a bateria ou o regulador.
+Quando o motivo do reinício **não** é o acordar normal do deep sleep (queda de energia, travamento, watchdog), a estação guarda um evento `boot` com o motivo e um contador, e o manda no próximo envio. O site mostra em *Configurações → Diagnóstico e firmware*, junto com atualizações e modo calibração. Reinícios repetidos com a tensão caindo apontam para a bateria ou o regulador.
 
 **Caixa-preta (desde a 0.6.4).** Os eventos acima ficam na memória RTC e se perdem ao tirar a estação da tomada. Por isso a placa também anota na flash, a cada vez que liga, o motivo do reinício, até onde chegou (ligou, mediu, tentou o Wi-Fi, conectou), por quanto tempo ficou ligada e as falhas de Wi-Fi e de envio. No primeiro envio que der certo, as sessões com problema vão ao site; com a placa num computador, elas também saem no monitor serial. Depois de uma queda de tensão, o Wi-Fi começa na potência baixa.
 
@@ -305,7 +320,7 @@ As contas ficam em [`windmath.h`](../firmware/src/windmath.h), sem Arduino, com 
 Antes, as leituras esperavam o envio numa lista de 12 posições na memória RTC (cerca de 2 h a cada 10 min), que se perdia numa queda de tensão. Agora cada leitura recebe um **número de sequência** (`seq`) e vai para dois lugares:
 
 1. o **lote na memória RTC** (até 32 leituras), que atravessa o deep sleep;
-2. o **diário na flash**, na partição `spiffs` da tabela de partições padrão (1408 KB que o firmware não usava), tratada como memória bruta, sem sistema de arquivos. O lote é gravado nele a cada 32 leituras (~5 h a cada 10 min), antes de qualquer reinício pedido (OTA, mudança de modo, reinício pelo site ou pela USB) e a cada leitura enquanto a bateria está em economia. Uma queda de energia perde, no pior caso, as leituras que ainda estavam só na RTC.
+2. o **diário na flash**, na partição `spiffs` da tabela de partições padrão (1408 KB que o firmware não usava), tratada como memória bruta, sem sistema de arquivos. O lote é gravado nele a cada 32 leituras (~5 h a cada 10 min), antes de qualquer reinício pedido (OTA, mudança de modo, reinício pelo site ou pela USB) e a cada leitura enquanto a bateria está em economia. Uma queda de energia ou um reset não planejado perde as leituras que ainda estavam só na RTC e, por um [problema conhecido](pendencias-de-teste.md#problemas-conhecidos), o servidor pode descartar até ~31 das leituras seguintes.
 
 O diário é um anel de setores de 4 KB; cada setor guarda 102 registros de 40 bytes com CRC e começa com um cabeçalho (marca, id do diário, primeiro `seq`). Cabem cerca de 35 900 leituras, **~250 dias a cada 10 min**. Quando enche, apaga o setor mais antigo. Cada setor é apagado uma vez por volta do anel (a cada ~250 dias), então o desgaste da flash é desprezível. Uma queda de energia no meio de uma gravação deixa um registro ou um setor inválido, que o CRC recusa; o resto continua legível.
 
@@ -315,7 +330,7 @@ O diário é um anel de setores de 4 KB; cada setor guarda 102 registros de 40 b
 
 **Cuidados.**
 - **Apagar toda a flash** (`esptool erase_flash`, ou a opção do site) zera o diário e muda o `log`: o servidor começa a contagem de novo e o que a placa tinha guardado e não enviou se perde. Avise isso antes de recomendar o apagamento total.
-- Gravar só o aplicativo (`0x10000`) ou a imagem completa de fábrica (`0x0`) **não** mexe no diário.
+- Gravar só o aplicativo (`0x10000`) ou a imagem completa de fábrica (`0x0`) **não** mexe no diário (a imagem completa apaga Wi-Fi e chave, que ficam na NVS).
 - Uma tabela de partições personalizada sem `spiffs` deixa o diário só na RTC (até 32 leituras, sem sobreviver a uma queda de energia). Nunca mude a tabela de partições: isso obrigaria a gravar a imagem completa e apagaria Wi-Fi e chave.
 - Comando USB `diag`: mostra `unsent` (sem confirmação), `log_id`, `log_seq`, `log_ack`, `log_lo`. O comando `body` mostra o corpo do próximo envio (as mais antigas sem confirmação).
 
@@ -333,7 +348,7 @@ O diário é um anel de setores de 4 KB; cada setor guarda 102 registros de 40 b
 
 ## Atualização pelo ar (OTA)
 
-Gere o binário (`pio run`, arquivo `firmware/.pio/build/esp32c3/firmware.bin`), mude `FW_VERSION` em [config.h](../firmware/src/config.h) **antes** de compilar e publique em *Administração → Firmware* e atribua a versão às estações (a página da estação mostra só a situação, em *Configurações → Firmware pelo ar*). A estação:
+Gere o binário (`pio run`, arquivo `firmware/.pio/build/esp32c3/firmware.bin`), mude `FW_VERSION` em [config.h](../firmware/src/config.h) **antes** de compilar e publique em *Administração → Firmware* e atribua a versão às estações (a página da estação mostra só a situação, em *Configurações → Diagnóstico e firmware*). A estação:
 
 1. envia as leituras; só se der certo, olha se há firmware publicado com versão **diferente** da dela;
 2. adia se a bateria estiver baixa e desiste da versão depois de 3 falhas;
@@ -345,7 +360,7 @@ Gere o binário (`pio run`, arquivo `firmware/.pio/build/esp32c3/firmware.bin`),
 
 Se o endereço do site no portal começar com `http://`, a estação não manda a chave: assina cada pedido com HMAC-SHA256 (veja [api.md](api.md#estação-por-http-assinado)) e confere a assinatura da resposta antes de aplicar configuração ou firmware. Precisa do **ID da estação** no portal. Gasta menos energia que o TLS, mas o conteúdo das leituras fica legível na rede. Não vale para dados sensíveis.
 
-**Sem mexer no portal (desde a 0.8.0).** Em *Configurações → Medição e envio*, a opção **Enviar por HTTP assinado, sem TLS** (`http_plain`, desligada por padrão) troca o `https://` do endereço por `http://` só nos envios e na atualização do firmware. Funciona só com a estação já vinculada (com ID). Se o servidor ou o domínio redirecionar o HTTP para HTTPS (a opção "Sempre usar HTTPS" do Cloudflare), a placa percebe o redirecionamento, volta ao HTTPS e não tenta de novo até faltar energia. O endereço `workers.dev` aceita HTTP sem redirecionar. Estimativa: 0,5 a 1 s a menos de Wi-Fi por envio; meça no seu local.
+**Sem mexer no portal (desde a 0.8.0).** Em *Configurações → Medição, envio e energia*, a opção **Enviar por HTTP assinado, sem TLS** (`http_plain`, desligada por padrão) troca o `https://` do endereço por `http://` só nos envios e na atualização do firmware. Funciona só com a estação já vinculada (com ID). Se o servidor ou o domínio redirecionar o HTTP para HTTPS (a opção "Sempre usar HTTPS" do Cloudflare), a placa percebe o redirecionamento, volta ao HTTPS e não tenta de novo até faltar energia. O endereço `workers.dev` aceita HTTP sem redirecionar. Estimativa: 0,5 a 1 s a menos de Wi-Fi por envio; meça no seu local.
 
 ## Segurança
 
@@ -356,6 +371,6 @@ Se o endereço do site no portal começar com `http://`, a estação não manda 
 ## Limites conhecidos
 
 - **Validação em hardware parcial.** O que foi e o que não foi testado na placa está em [pendencias-de-teste.md](pendencias-de-teste.md); o light sleep com wake por GPIO, o deep sleep em campo e as funções da 0.7.0 ainda não.
-- **Espaço para OTA.** O aplicativo ocupa ~89 % da partição de 1,25 MB. Para crescer bem mais, uma placa nova precisaria de outra tabela de partições (gravação completa em `0x0`; não dá para mudar pelo ar). Por isso o firmware segue no core Arduino 2.x (`espressif32@6.9.0`). O core 3.x (ESP-IDF 5) gera um aplicativo maior, que não cabe nessa partição; adotá-lo exige uma tabela nova (por exemplo `min_spiffs.csv`, com 1,875 MB por aplicativo) e regravar cada placa instalada pela USB com a imagem completa. Essa gravação apaga Wi-Fi, chave e calibração, e a estação precisa ser configurada de novo.
+- **Espaço para OTA.** O aplicativo ocupa ~91 % da partição de 1,25 MB. Para crescer bem mais, uma placa nova precisaria de outra tabela de partições (gravação completa em `0x0`; não dá para mudar pelo ar). Por isso o firmware segue no core Arduino 2.x (`espressif32@6.9.0`). O core 3.x (ESP-IDF 5) gera um aplicativo maior, que não cabe nessa partição; adotá-lo exige uma tabela nova (por exemplo `min_spiffs.csv`, com 1,875 MB por aplicativo) e regravar cada placa instalada pela USB com a imagem completa. Essa gravação apaga Wi-Fi, chave e calibração, e a estação precisa ser configurada de novo.
 - O wake por GPIO no light sleep é por **nível**, então cada pulso acorda duas vezes (descida e subida). Em ventos muito fortes o consumo sobe.
-- O relógio não tem hora real: as leituras vão com a idade em segundos e o servidor carimba. Se a estação perder energia, as leituras guardadas na RTC se perdem.
+- Antes do primeiro acerto de uma energização a placa não sabe a hora; as leituras desse trecho são datadas quando ele acontece. Queda de energia ou reset não planejado: veja os [problemas conhecidos](pendencias-de-teste.md#problemas-conhecidos).

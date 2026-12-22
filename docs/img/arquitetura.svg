@@ -2,7 +2,7 @@
 <title>Arquitetura do sistema</title>
 <rect width="1200" height="660" fill="#ffffff"/>
 <text x="40" y="40" font-size="24" fill="#0f172a" text-anchor="start" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif" >Arquitetura</text>
-<text x="40" y="62" font-size="13" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >A estação envia lotes por HTTPS. O mesmo Worker guarda os dados, serve o site, avisa os navegadores e dispara os alertas.</text>
+<text x="40" y="62" font-size="13" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >A estação envia lotes de leituras e o Worker confirma o que recebeu. O mesmo Worker serve o site, avisa os navegadores e dispara os alertas.</text>
 <rect x="40" y="110" width="270" height="250" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8" />
 <text x="175.0" y="138" font-size="15" fill="#0f172a" text-anchor="middle" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif" >Estação</text>
 <text x="175.0" y="162" font-size="12" fill="#64748b" text-anchor="middle" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >ESP32-C3</text>
@@ -10,7 +10,8 @@
 <text x="175.0" y="198" font-size="12" fill="#64748b" text-anchor="middle" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >Hall do vento · Hall da chuva</text>
 <text x="175.0" y="216" font-size="12" fill="#64748b" text-anchor="middle" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >bateria + painel solar</text>
 <text x="175.0" y="234" font-size="12" fill="#64748b" text-anchor="middle" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >deep sleep / light sleep</text>
-<text x="175.0" y="252" font-size="12" fill="#64748b" text-anchor="middle" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >pinos e sensor configuráveis</text>
+<text x="175.0" y="252" font-size="12" fill="#64748b" text-anchor="middle" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >diário de leituras na flash</text>
+<text x="175.0" y="270" font-size="12" fill="#64748b" text-anchor="middle" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >pinos e sensor configuráveis</text>
 <rect x="470" y="110" width="270" height="250" rx="10" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.8" />
 <text x="605.0" y="138" font-size="15" fill="#0f172a" text-anchor="middle" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif" >Cloudflare Worker</text>
 <text x="605.0" y="162" font-size="12" fill="#64748b" text-anchor="middle" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >POST /api/ingest (lote)</text>
@@ -30,8 +31,8 @@
 <text x="1035.0" y="252" font-size="12" fill="#64748b" text-anchor="middle" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >login com Google</text>
 <rect x="470" y="410" width="270" height="100" rx="10" fill="#fefce8" stroke="#ca8a04" stroke-width="1.8" />
 <text x="605.0" y="438" font-size="15" fill="#0f172a" text-anchor="middle" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif" >D1 (SQLite)</text>
-<text x="605.0" y="462" font-size="12" fill="#64748b" text-anchor="middle" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >stations · readings · events</text>
-<text x="605.0" y="480" font-size="12" fill="#64748b" text-anchor="middle" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >users · releases · settings</text>
+<text x="605.0" y="462" font-size="12" fill="#64748b" text-anchor="middle" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >stations · readings · resumos</text>
+<text x="605.0" y="480" font-size="12" fill="#64748b" text-anchor="middle" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >events · users · releases</text>
 <rect x="790" y="410" width="170" height="100" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8" />
 <text x="875.0" y="438" font-size="15" fill="#0f172a" text-anchor="middle" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif" >Telegram</text>
 <text x="875.0" y="462" font-size="12" fill="#64748b" text-anchor="middle" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >alertas: sem dados,</text>
@@ -42,10 +43,10 @@
 <text x="1085.0" y="480" font-size="12" fill="#64748b" text-anchor="middle" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >o ID token (RS256)</text>
 <path d="M310,180 L470,180" fill="none" stroke="#ea580c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <polygon points="470,180 460.0950818741206,184.78462087522354 460.0950818741206,175.21537912477646" fill="#ea580c"/>
-<text x="390" y="168" font-size="11" fill="#ea580c" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" >leituras (lote)</text>
+<text x="390" y="168" font-size="11" fill="#ea580c" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" >leituras (seq, hora)</text>
 <path d="M470,235 L310,235" fill="none" stroke="#1d4ed8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <polygon points="310,235 319.9049181258794,230.21537912477646 319.9049181258794,239.78462087522354" fill="#1d4ed8"/>
-<text x="390" y="255" font-size="11" fill="#1d4ed8" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" >config · firmware</text>
+<text x="390" y="255" font-size="11" fill="#1d4ed8" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" >ack · hora · config</text>
 <path d="M740,180 L900,180" fill="none" stroke="#15803d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <polygon points="900,180 890.0950818741205,184.78462087522354 890.0950818741205,175.21537912477646" fill="#15803d"/>
 <text x="820" y="168" font-size="11" fill="#15803d" text-anchor="middle" font-weight="400" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" >dados e estações</text>
@@ -68,8 +69,9 @@
 <polygon points="290,360 294.78462087522354,369.9049181258794 285.21537912477646,369.9049181258794" fill="#1f2933"/>
 <text x="580" y="570" font-size="12" fill="#1f2933" text-anchor="middle" font-weight="700" font-family="'Helvetica Neue', Arial, sans-serif" >cabo USB (Web Serial, Chrome/Edge/Opera, só administrador)</text>
 <text x="580" y="612" font-size="12" fill="#64748b" text-anchor="middle" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >grava o firmware, entrega Wi-Fi, endereço do site e chave, e aplica a configuração na hora</text>
-<text x="40" y="410" font-size="12" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >Cada leitura leva a idade em segundos,</text>
-<text x="40" y="428" font-size="12" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >porque a estação não tem relógio de verdade.</text>
+<text x="40" y="392" font-size="12" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >Cada leitura tem número e hora UTC;</text>
+<text x="40" y="410" font-size="12" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >o que o servidor não confirmar fica</text>
+<text x="40" y="428" font-size="12" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >na flash e é reenviado.</text>
 <text x="40" y="456" font-size="12" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >A chave do dispositivo nunca é guardada:</text>
 <text x="40" y="474" font-size="12" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >o servidor só guarda o SHA-256 dela.</text>
 <text x="40" y="502" font-size="12" fill="#64748b" text-anchor="start" font-weight="400" font-family="'Helvetica Neue', Arial, sans-serif" >O firmware novo vai do site para a placa</text>

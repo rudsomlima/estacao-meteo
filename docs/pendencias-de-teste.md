@@ -2,6 +2,14 @@
 
 O que foi e o que **não** foi verificado na reorganização da programação de placa (esquema único, firmware dividido, assistente da placa). Atualizado em 2026-10-24. Teste feito numa ESP32-C3 real (estação `praia`, USB, servidor de desenvolvimento local). O que não está na coluna "Testado" não foi exercitado.
 
+## Problemas conhecidos
+
+Achados em 2026-12-21 (o primeiro foi visto também na placa: depois de um reinício ela voltou a enviar, e o servidor não guardou as leituras novas) e **ainda não corrigidos**.
+
+1. **Leituras descartadas depois de um reset ou queda de energia.** O diário retoma o número de sequência (`seq`) pela última leitura gravada na flash, mas as que estavam só na memória RTC (até 31) podem já ter sido confirmadas pelo servidor. As leituras novas reutilizam esses números, e o servidor as ignora como repetidas. Além de perder as que ainda não tinham sido enviadas, perde-se até ~31 leituras depois do reinício. Os reinícios pedidos (atualização, site, USB, mudança de pinos) gravam o diário antes e não são afetados. Onde mexer: [`datalog.cpp`](../firmware/src/datalog.cpp) (`logInit`).
+2. **Gravar só o aplicativo pode não ter efeito.** Depois de uma atualização pelo ar a placa roda a segunda partição, e o botão **Atualizar o firmware** grava na primeira. Contorno em [firmware.md](firmware.md#gravar-só-o-aplicativo-em-placa-atualizada-pelo-ar).
+3. **Configuração "aplicada" que a placa não tem.** A placa só baixa a configuração quando o número da versão dela difere do servidor, e configurar a rede pela USB não zera esse número. Se ela veio de outra estação ou servidor com o mesmo número, fica com os valores antigos e o site mostra **aplicada**. Visto numa placa (versão 18 nos dois lados, `send_every` 12 na placa e 1 no site). Contorno: salve qualquer mudança nas configurações da estação, o que sobe a versão. Confira com o comando USB `diag`.
+
 ## Testado na placa
 
 | O quê | Como |
@@ -26,7 +34,6 @@ O que foi e o que **não** foi verificado na reorganização da programação de
 6. **Publicação.** O comportamento do assistente com o site em `https://` na Cloudflare (a gravação e a configuração foram testadas só em `localhost` com a API na rede local).
 7. **CI.** Em 2026-12-16 o job do site falhava no `npm ci` (lockfile gerado pelo npm 11); o lockfile foi refeito com o npm 10, como o do CI. Confira a execução no GitHub depois do push.
 8. **Smoke da API** (`worker/scripts/smoke.mjs`): rodado em 2026-12-16 com banco local novo, tudo certo. Ele achou que configurações antigas sem `has_wind`/`has_vane`/`has_rain` apagavam vento, direção e chuva das leituras; o servidor agora completa os campos ausentes com o padrão.
-9. **Capturas de tela** de `docs/img/guia/*`: mostram a interface antiga do assistente.
 
 ## Troca para AS5600 e DRV5032 (firmware 0.6.0)
 
@@ -154,7 +161,7 @@ Testado no computador: `pinsValid` com o pino novo, o modelo de energia, a valid
 
 ## Chave do divisor e placa impressa: firmware 0.9.0 (2026-12-21)
 
-Testado no computador: `pinsValid` com `pin_vbat_en`, a API, o site, a compilação e as regras geométricas dos arquivos de fabricação. **Nada foi montado nem medido.**
+Testado no computador: `pinsValid` com `pin_vbat_en`, a API, o site, a compilação e as regras geométricas dos arquivos de fabricação. Numa ESP32-C3 em uso (2026-12-21), a 0.9.0 gravada só no aplicativo preservou Wi-Fi, chave e configuração, a placa voltou a enviar e o `env_sensor` antigo passou a BME280. **A placa impressa e a chave do divisor não foram montadas nem medidas.**
 
 - [ ] Placa impressa: antes de soldar módulos, conferir com o multímetro que não há curto entre 3V3, VBAT e GND; que o conector da bateria tem o + do lado marcado; e que o SuperMini encaixa nos barramentos (15,24 mm entre as fileiras).
 - [ ] Chave do divisor: com `pin_vbat_en` = 1, comparar a tensão mostrada com o multímetro; no sono, o nó do GPIO0 deve ficar em 0 V e o divisor não deve puxar corrente.

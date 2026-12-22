@@ -18,9 +18,16 @@ Placa de 80 × 60 mm, duas camadas, que junta o ESP32-C3 SuperMini, o regulador 
 | [`lista-de-pecas.csv`](lista-de-pecas.csv) | Peças, quantidades e termos de busca para comprar. Abre no Excel. |
 | [`gabarito-1x1.pdf`](gabarito-1x1.pdf) | Desenho em escala real para conferir as peças no papel. |
 | [`gerar_pcb.py`](gerar_pcb.py) | A fonte: ligações, posições, roteamento e conferência. |
+| [`gerar_esquema.py`](gerar_esquema.py) | Desenha o [esquema elétrico](#esquema-elétrico) e confere se ele bate com as ligações da placa. |
 | `fabricacao/` | Os mesmos arquivos do zip, soltos. |
 
-Não há projeto do KiCad: para mudar a placa, edite `gerar_pcb.py` e rode `python pcb/gerar_pcb.py` (precisa de `numpy`, `shapely` e `matplotlib`). O programa só grava os arquivos se as ligações e as folgas passarem na conferência.
+Não há projeto do KiCad: para mudar a placa, edite `gerar_pcb.py` e rode `python pcb/gerar_pcb.py` (precisa de `numpy`, `shapely` e `matplotlib`). O programa só grava os arquivos se as ligações e as folgas passarem na conferência. Depois rode `python pcb/gerar_esquema.py`, que redesenha o esquema e para com erro se ele não bater com a placa.
+
+## Esquema elétrico
+
+![Esquema elétrico da placa e dos módulos](../docs/img/esquema.svg)
+
+As referências (U1, Q1, R1, J1...) são as da serigrafia e da lista de peças. O que está fora da placa (bateria, módulos I²C e sensores) aparece ligado aos conectores.
 
 ## Antes de pedir
 

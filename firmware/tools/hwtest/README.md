@@ -52,6 +52,6 @@ Dependem de tempo, de uma rede Wi-Fi ou de uma ação física; rode um por vez q
 - **HTTPS.** `nettest` para o servidor real (deve validar) e para um certificado autoassinado (deve recusar).
 - **Portal Wi-Fi.** `{"cmd":"portal"}`: o ponto de acesso `EstacaoMeteo-XXXX` aparece; conecte e abra `http://192.168.4.1/`.
 - **Sinal de vida sem sensor.** `env_sensor: 0`, `idle_every: N`: o envio sai a cada N intervalos.
-- **Formato do envio.** `{"cmd":"body","columns":true}` mostra o corpo que o próximo envio levaria, sem enviar.
+- **Formato do envio.** `{"cmd":"body"}` mostra o corpo que o próximo envio levaria, sem enviar.
 
 > No Windows: solte a porta (`b.close()` ou feche o programa) **antes** de a placa reiniciar e reabra depois que ela reaparecer (`b.reopen()`); abrir a porta durante a reconexão da USB deixa o driver com uma porta morta.

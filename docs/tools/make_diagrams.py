@@ -110,6 +110,9 @@ def wiring():
     s.text(ex + ew / 2, ey + 88, "SuperMini", 12, C["mute"], "middle")
     s.text(ex + ew / 2, ey + eh - 40, "botão BOOT (GPIO9)", 11, C["mute"], "middle", mono=True)
     s.text(ex + ew / 2, ey + eh - 24, "segurar ao ligar abre o portal Wi-Fi", 11, C["mute"], "middle")
+    s.text(ex + ew / 2, ey + 120, "GPIO10 e GPIO5:", 11, C["mute"], "middle", mono=True)
+    s.text(ex + ew / 2, ey + 136, "alimentação opcional", 11, C["mute"], "middle")
+    s.text(ex + ew / 2, ey + 151, "dos módulos I²C", 11, C["mute"], "middle")
     # 3V3 / GND
     s.line([(560, ey), (560, 100)], C["v33"], 2.6, dots=[(560, 100)])
     pin(s, 560, ey, "3V3", "b", C["v33"])
@@ -140,8 +143,10 @@ def wiring():
     s.hop(440, sda_y, C["scl"])
     pin(s, ex, sda_y, "GPIO6 · SDA", "l", C["sda"])
     pin(s, ex, scl_y, "GPIO7 · SCL", "l", C["scl"])
-    s.text(70, 275, "Endereços I²C: BME280 0x76 (SDO→GND), AS5600 0x36 (DIR no GND).", 11, C["mute"])
-    s.text(70, 292, "Os módulos já trazem pull-up de 10 kΩ nas linhas SDA e SCL.", 11, C["mute"])
+    s.text(70, 374, "Endereços I²C: BME280 0x76 (SDO→GND), AS5600 0x36 (DIR no GND).", 11, C["mute"])
+    s.text(70, 390, "Os módulos já trazem pull-up de 10 kΩ nas linhas SDA e SCL.", 11, C["mute"])
+    s.text(70, 414, "Para economizar bateria, o VCC dos dois módulos pode vir do GPIO10", 11, C["mute"])
+    s.text(70, 430, "em vez do 3V3 (ou só o da biruta, do GPIO5). Ver docs/hardware.md.", 11, C["mute"])
 
     # ---- Hall do anemômetro e do pluviômetro
     def hall(y, title, sub, label, gp, col, node_x):
@@ -212,15 +217,19 @@ def wiring():
     s.line([(210, 630), (250, 630)], C["v33"], 3)
     s.line([(440, 630), (480, 630)], C["vbat"], 3)
     s.line([(630, 630), (700, 630), (700, 700)], C["vbat"], 3)
-    s.text(900, 697, "470 µF perto do ESP32:", 11, C["mute"])
-    s.text(900, 713, "o Wi-Fi puxa picos de ~350 mA.", 11, C["mute"])
-    s.text(580, 700, "BAT+", 11, C["vbat"], "middle", weight="700", mono=True)
+    s.line([(880, 735), (880, 752)], C["v33"], 2.4, dots=[(880, 735)])
+    s.line([(868, 752), (892, 752)], C["ink"], 2.6)
+    s.line([(868, 759), (892, 759)], C["ink"], 2.6)
+    s.line([(880, 759), (880, 772)], C["gnd"], 2.4)
+    gnd(s, 880, 772)
+    s.text(900, 759, "470 µF perto do ESP32:", 11, C["mute"])
+    s.text(900, 775, "o Wi-Fi puxa picos de ~350 mA.", 11, C["mute"])
     # saída do LDO para o trilho 3V3
     s.line([(840, 735), (1150, 735), (1150, 100), (1140, 100)], C["v33"], 3)
     s.text(1000, 728, "3V3 para o trilho do topo", 11, C["v33"], "middle", mono=True)
     # GND do LDO
     gnd(s, 740, 770)
-    s.text(40, 850, "Não alimente o pino 3V3 e a USB ao mesmo tempo sem conferir o diodo da sua placa. Detalhes e lista de materiais em docs/hardware.md.", 11, C["mute"])
+    s.text(40, 850, "Não alimente o pino 3V3 e a USB ao mesmo tempo sem conferir o diodo da sua placa. Esquema completo em docs/img/esquema.svg; lista de materiais em docs/hardware.md.", 11, C["mute"])
     s.save("ligacao.svg")
 
 
@@ -228,7 +237,7 @@ def wiring():
 def architecture():
     s = Svg(1200, 660, "Arquitetura do sistema")
     s.text(40, 40, "Arquitetura", 24, weight="700")
-    s.text(40, 62, "A estação envia lotes por HTTPS. O mesmo Worker guarda os dados, serve o site, avisa os navegadores e dispara os alertas.", 13, C["mute"])
+    s.text(40, 62, "A estação envia lotes de leituras e o Worker confirma o que recebeu. O mesmo Worker serve o site, avisa os navegadores e dispara os alertas.", 13, C["mute"])
 
     def box(x, y, w, h, title, lines, fill="#f8fafc", stroke=C["edge"]):
         s.rect(x, y, w, h, fill, stroke, 10, 1.8)
@@ -236,10 +245,10 @@ def architecture():
         for i, ln in enumerate(lines):
             s.text(x + w / 2, y + 52 + i * 18, ln, 12, C["mute"], "middle")
 
-    box(40, 110, 270, 250, "Estação", ["ESP32-C3", "BME280 · AS5600", "Hall do vento · Hall da chuva", "bateria + painel solar", "deep sleep / light sleep", "pinos e sensor configuráveis"], "#e0f2fe", "#0284c7")
+    box(40, 110, 270, 250, "Estação", ["ESP32-C3", "BME280 · AS5600", "Hall do vento · Hall da chuva", "bateria + painel solar", "deep sleep / light sleep", "diário de leituras na flash", "pinos e sensor configuráveis"], "#e0f2fe", "#0284c7")
     box(470, 110, 270, 250, "Cloudflare Worker", ["POST /api/ingest (lote)", "GET /api/stations · /readings", "PUT /api/stations/:id", "/api/admin/* (administrador)", "/api/live (WebSocket, Hub)", "cron de 5 min: alertas", "serve o site (web/dist)"], "#ecfdf5", "#16a34a")
     box(900, 110, 270, 250, "Navegador", ["React + Vite + Tailwind", "MapLibre: mapa da rede", "figura animada da estação", "gráficos · energia · config", "painel do administrador", "login com Google"], "#f5f3ff", "#7c3aed")
-    box(470, 410, 270, 100, "D1 (SQLite)", ["stations · readings · events", "users · releases · settings"], "#fefce8", "#ca8a04")
+    box(470, 410, 270, 100, "D1 (SQLite)", ["stations · readings · resumos", "events · users · releases"], "#fefce8", "#ca8a04")
     box(790, 410, 170, 100, "Telegram", ["alertas: sem dados,", "bateria, rajada, chuva"], "#fff7ed", "#ea580c")
     box(1000, 410, 170, 100, "Google", ["login: o Worker confere", "o ID token (RS256)"], "#f8fafc", "#64748b")
 
@@ -255,8 +264,8 @@ def architecture():
         if label:
             s.text(lx if lx is not None else (x1 + x2) / 2, ly if ly is not None else (y1 + y2) / 2 - 8, label, 11, col, "middle", mono=True)
 
-    arrow(310, 180, 470, 180, C["wind"], "leituras (lote)", 390, 168)
-    arrow(470, 235, 310, 235, C["sda"], "config · firmware", 390, 255)
+    arrow(310, 180, 470, 180, C["wind"], "leituras (seq, hora)", 390, 168)
+    arrow(470, 235, 310, 235, C["sda"], "ack · hora · config", 390, 255)
     arrow(740, 180, 900, 180, C["scl"], "dados e estações", 820, 168)
     arrow(900, 235, 740, 235, C["rain"], "salvar · admin", 820, 255)
     arrow(740, 290, 900, 290, C["vbat"], "avisa: chegou leitura", 820, 278)
@@ -272,8 +281,9 @@ def architecture():
     s.text(580, 570, "cabo USB (Web Serial, Chrome/Edge/Opera, só administrador)", 12, C["gnd"], "middle", weight="700")
     s.text(580, 612, "grava o firmware, entrega Wi-Fi, endereço do site e chave, e aplica a configuração na hora", 12, C["mute"], "middle")
 
-    s.text(40, 410, "Cada leitura leva a idade em segundos,", 12, C["mute"])
-    s.text(40, 428, "porque a estação não tem relógio de verdade.", 12, C["mute"])
+    s.text(40, 392, "Cada leitura tem número e hora UTC;", 12, C["mute"])
+    s.text(40, 410, "o que o servidor não confirmar fica", 12, C["mute"])
+    s.text(40, 428, "na flash e é reenviado.", 12, C["mute"])
     s.text(40, 456, "A chave do dispositivo nunca é guardada:", 12, C["mute"])
     s.text(40, 474, "o servidor só guarda o SHA-256 dela.", 12, C["mute"])
     s.text(40, 502, "O firmware novo vai do site para a placa", 12, C["mute"])
@@ -316,20 +326,22 @@ def power_modes():
                 s.rect(cx + 6, base - 24, 535, 24, "#bae6fd", "#38bdf8", 0, 1)
                 for j in range(60):
                     s.rect(cx + 14 + j * 8.8, base - 34, 1.6, 10, "#0284c7", None, 0)
-                s.rect(cx + 540, base - 44, 4, 44, "#4ade80", None, 1)
+                for j in range(1, 11):
+                    s.rect(cx + 8 + j * 53, base - 46, 4, 22, "#4ade80", None, 1)
                 if k == 0:
                     s.rect(cx + 548, base - 150, 60 - 20, 150, "#fb923c", None, 2)
                     s.text(cx + 560, base - 158, "Wi-Fi (1 a cada 3)", 11, "#c2410c", "middle")
                 s.text(cx + 270, base - 8, "light sleep contando cada pulso (~0,3 mA)", 12, "#075985", "middle")
                 s.text(cx + 270, base + 36, "média, rajada e direção do ciclo inteiro", 11, C["mute"], "middle")
 
-    strip(100, "Modo janela (padrão)", "Dorme quase o tempo todo; mede o vento por poucos segundos. ≈ 0,20 mA com envio a cada 3 leituras (estimativa).", "window")
-    strip(360, "Modo contínuo", "Light sleep o tempo todo: ≈ 0,49 mA com envio a cada 3 leituras (estimativa). Custa mais, mas entrega a média real de 10 min.", "continuous")
+    strip(100, "Padrão OMM: contínuo (padrão de fábrica)", "Light sleep o tempo todo: média, rajada e direção reais de 10 min. ≈ 0,48 mA com a biruta ligada só ao ler e envio a cada 3 leituras (estimativa).", "continuous")
+    strip(360, "Econômico: janela", "Dorme quase o tempo todo e amostra o vento por poucos segundos. ≈ 0,22 mA com os módulos I²C desligados no sono e envio a cada 3 leituras (estimativa).", "window")
     # legenda
     lx, ly = 60, 610
-    for i, (col, name) in enumerate([("#94a3b8", "deep sleep"), ("#fbbf24", "boot"), ("#38bdf8", "light sleep + pulsos"), ("#4ade80", "leitura do BME280"), ("#fb923c", "Wi-Fi + envio")]):
-        s.rect(lx + i * 210, ly - 10, 14, 14, col, None, 3)
-        s.text(lx + i * 210 + 22, ly + 2, name, 12)
+    for i, (col, name) in enumerate([("#94a3b8", "deep sleep"), ("#fbbf24", "boot"), ("#38bdf8", "light sleep + pulsos"), ("#4ade80", "leitura do BME280 (1/min no contínuo)"), ("#fb923c", "Wi-Fi + envio")]):
+        x = lx + (0, 160, 300, 500, 810)[i]
+        s.rect(x, ly - 10, 14, 14, col, None, 3)
+        s.text(x + 22, ly + 2, name, 12)
     s.save("energia.svg")
 
 
@@ -352,7 +364,7 @@ def pinout():
     # (nome, cor do ponto, função neste projeto, características). Vista de cima (lado dos componentes), USB para cima:
     # à esquerda GPIO5 a 21; à direita 5V, GND, 3V3 e GPIO4 a 0
     right = [
-        ("5V", C["v33"], "entrada 5 V (USB ou painel/carregador)", ""),
+        ("5V", C["v33"], "5 V da USB (não usado na placa impressa)", ""),
         ("GND", C["gnd"], "terra comum", ""),
         ("3V3", C["v33"], "saída 3,3 V para os sensores", ""),
         ("GPIO4", C["wind"], "anemômetro (Hall)", "ADC1 · acorda do deep sleep"),
@@ -362,12 +374,12 @@ def pinout():
         ("GPIO0", C["vbat"], "bateria (divisor)", "ADC1 · acorda do deep sleep"),
     ]
     left = [
-        ("GPIO5", "#94a3b8", "livre", "ADC2 · acorda do deep sleep"),
+        ("GPIO5", "#0d9488", "VCC da biruta (opcional)", "ADC2 · acorda do deep sleep"),
         ("GPIO6", C["sda"], "SDA (I²C)", ""),
         ("GPIO7", C["scl"], "SCL (I²C)", ""),
         ("GPIO8", "#94a3b8", "LED da placa (evite)", "pino de boot"),
-        ("GPIO9", "#94a3b8", "botão BOOT", "pino de boot"),
-        ("GPIO10", "#94a3b8", "livre", ""),
+        ("GPIO9", "#94a3b8", "botão BOOT / modo de teste", "pino de boot"),
+        ("GPIO10", "#0d9488", "VCC dos módulos I²C (opcional)", ""),
         ("GPIO20", "#94a3b8", "UART0 RX (evite)", ""),
         ("GPIO21", "#94a3b8", "UART0 TX (evite)", ""),
     ]

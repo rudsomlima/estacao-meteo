@@ -32,7 +32,7 @@ Fica em light sleep o ciclo inteiro, conta **cada pulso** do anemômetro e, no f
 
 - Exige Hall de baixa corrente (o DRV5032 atende).
 - Mudar o perfil reinicia a placa.
-- Consumo: ~1,9 mA com a biruta sempre ligada; **~0,48 mA com `pin_vane_pwr`**.
+- Consumo: ~1,9 mA com a biruta sempre ligada (assim sai de fábrica: o pino da biruta vem como *Não usado*); **~0,48 mA com `pin_vane_pwr`**.
 
 ### Econômico (amostra): modo janela
 
@@ -45,7 +45,7 @@ Intervalo de 10 min, envio a cada 3 leituras, 80 % da capacidade aproveitável.
 | Perfil | Consumo médio | Autonomia |
 |---|---|---|
 | Janela, biruta sempre ligada | ≈ 1,70 mA | ~59 dias |
-| Contínuo, biruta sempre ligada | ≈ 1,91 mA | ~52 dias |
+| Contínuo, biruta sempre ligada (como sai de fábrica) | ≈ 1,91 mA | ~52 dias |
 | Janela, `pin_i2c_pwr` (VCC cortado no sono) | ≈ 0,22 mA | ~450 dias |
 | **Contínuo OMM, `pin_vane_pwr`** | ≈ 0,48 mA | **~210 dias** |
 | Contínuo, `pin_vane_pwr`, envio a cada leitura | ≈ 0,80 mA | ~125 dias |
@@ -74,7 +74,7 @@ Com falhas seguidas a estação **recua**: pula 1, 2, 4... envios (até 60 min) 
 
 Ao trocar a química da bateria, os dois limites de tensão recebem valores sugeridos para ela. A passagem entre normal, lento e hibernação tem histerese de 0,05 V, para não alternar quando a tensão oscila no limite.
 
-Uma atualização de firmware pelo ar baixa até 1,6 MB com o Wi-Fi ligado: conta como alguns envios de uma vez.
+Uma atualização de firmware pelo ar baixa cerca de 1,3 MB com o Wi-Fi ligado: conta como alguns envios de uma vez.
 
 ## O piso do hardware
 

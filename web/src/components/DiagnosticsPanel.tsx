@@ -36,7 +36,7 @@ function line(e: StationEvent) {
       ? { icon: AlertTriangle, bad: true, text: 'versão oferecida recusada', sub: 'a estação já voltou desta versão uma vez; publique e atribua uma versão corrigida' }
       : { icon: AlertTriangle, bad: true, text: `falha ao atualizar na etapa "${String(e.stage)}"`, sub: e.http ? `HTTP ${String(e.http)}` : 'firmware pelo ar' }
     case 'tls': return { icon: AlertTriangle, bad: true, text: 'HTTPS sem validar o certificado', sub: 'a estação não reconheceu a autoridade do certificado do servidor e seguiu com os envios assinados (a chave não viaja). Atualize o firmware se isso continuar.' }
-    case 'north': return { icon: CircleCheck, bad: false, text: `norte da biruta ajustado para ${String(e.deg)}°`, sub: 'pelo modo bancada' }
+    case 'north': return { icon: CircleCheck, bad: false, text: `norte da biruta ajustado para ${String(e.deg)}°`, sub: 'pelo modo calibração e teste' }
     case 'wind_cal': return { icon: CircleCheck, bad: false, text: `anemômetro calibrado: fator ${String(e.k)}, vento de partida ${String(e.offset)} m/s`, sub: 'pelo modo calibração' }
     case 'bench':
       if (Number(e.minutes) === 0) return { icon: AlertTriangle, bad: true, text: 'modo calibração recusado: bateria fraca', sub: 'a estação protege a bateria; carregue-a ou ligue o cabo e peça de novo' }

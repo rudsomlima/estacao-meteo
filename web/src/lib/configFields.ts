@@ -34,7 +34,7 @@ export const GROUPS = {
     F('mm_per_tip', 'Chuva por basculada do tanque', 'Calibre despejando um volume conhecido.', 0.01, 'mm', 2),
     F('k_wind', 'Fator do anemômetro', 'm/s por volta/s do rotor (1 pulso por volta). Calibre com um anemômetro de referência.', 0.01, 'm/s', 2),
     F('wind_offset', 'Vento de partida', 'Somado à velocidade quando o rotor gira: v = partida + fator × voltas/s. Vem da calibração; 0 desliga.', 0.05, 'm/s', 2),
-    F('dir_offset', 'Ajuste do norte da biruta', 'Graus lidos quando a biruta aponta para o norte (o modo bancada mostra o valor).', 1, '°'),
+    F('dir_offset', 'Ajuste do norte da biruta', 'Graus lidos quando a biruta aponta para o norte (o modo calibração e teste mostra o valor).', 1, '°'),
     F('temp_offset', 'Correção da temperatura', 'Somada à temperatura medida. Compare com um termômetro de referência no mesmo abrigo por um dia inteiro e use a diferença média. 0 desliga.', 0.1, '°C', 1),
     F('hum_offset', 'Correção da umidade', 'Pontos de umidade relativa somados (o resultado fica entre 0 e 100 %). Compare com um higrômetro de referência. 0 desliga.', 1, '%'),
     F('pres_offset', 'Correção da pressão', 'hPa somados à pressão da estação. Compare com a pressão da estação de um aeroporto ou do INMET próximo, depois de reduzida ao nível da sua estação. 0 desliga.', 0.1, 'hPa', 1),

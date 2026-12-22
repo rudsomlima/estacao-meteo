@@ -47,7 +47,7 @@ export default function AdminSite({ stations, source }: { stations: Station[]; s
     <div className="grid gap-4">
       <Panel id="g-cenario" title="Cenário da página da estação" hint="o fundo do topo da página pública; vale para todos os visitantes">
         <div role="radiogroup" aria-label="Cenário" className="grid gap-3 sm:grid-cols-3">
-          {([['animada', 'Animada', 'Desenho com sol, nuvens, chuva e a estação em movimento. A veleta aparece vista de cima, com o norte para o alto da tela.'], ['foto', 'Foto', 'Foto da estação que escurece à noite, avermelha no amanhecer e no entardecer e fecha com chuva, neblina ou céu encoberto, conforme as leituras.'], ['diorama', 'Diorama 3D', 'Cena escura com um instrumento 3D para cada medição: termômetro, umidade, pressão, anemômetro, biruta com rosa dos ventos, pluviômetro, painel solar e datalogger.']] as const).map(([v, name, text]) => (
+          {([['animada', 'Animada', 'Desenho com sol, nuvens, chuva e a estação em movimento. A biruta aparece vista de cima, com o norte para o alto da tela.'], ['foto', 'Foto', 'Foto da estação que escurece à noite, avermelha no amanhecer e no entardecer e fecha com chuva, neblina ou céu encoberto, conforme as leituras.'], ['diorama', 'Diorama 3D', 'Cena escura com um instrumento 3D para cada medição: termômetro, umidade, pressão, anemômetro, biruta com rosa dos ventos, pluviômetro, painel solar e datalogger.']] as const).map(([v, name, text]) => (
             <button
               key={v} role="radio" aria-checked={scene === v} disabled={saving} onClick={() => void pick(v)}
               className={`grid gap-2 rounded-xl border p-3 text-left transition-colors ${scene === v ? 'border-cyan bg-card-hover' : 'border-line hover:border-line-hover'}`}
