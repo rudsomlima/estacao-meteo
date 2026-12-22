@@ -29,6 +29,13 @@ constexpr uint32_t BOOT_HOLD_PORTAL_MS = 1500;  // apertado por mais que isto = 
 
 constexpr float VBAT_DIV = 2.0f;        // relação do divisor (2 resistores iguais = 2,0)
 
+// ---------------- sensor de ambiente (cfg.envSensor) ----------------
+constexpr uint8_t ENV_NONE = 0;          // só o sinal de vida
+constexpr uint8_t ENV_BME280 = 1;        // temperatura, umidade e pressão (0x76 ou 0x77)
+constexpr uint8_t ENV_AHT20_BMP280 = 4;  // módulo combinado: AHT20 (0x38) mede temperatura e umidade; BMP280 (0x76 ou 0x77), a pressão
+// Os valores 2 e 3 existiam até o 0.8 (outros sensores, já retirados) e valem BME280. O 4 é novo, para não confundir com eles.
+constexpr uint8_t AHT20_ADDR = 0x38;
+
 // ---------------- sensor de direção ----------------
 constexpr uint8_t AS5600_ADDR = 0x36;
 constexpr float DIR_SIGN = 1.0f;        // com o pino DIR da placa no GND; use -1 se a direção girar ao contrário
@@ -50,7 +57,7 @@ constexpr uint32_t PORTAL_TIMEOUT_S = 180;
 // ---------------- versão ----------------
 // Mude a cada firmware que publicar pelo site: a estação só atualiza quando a versão publicada é DIFERENTE desta.
 #ifndef FW_VERSION
-#define FW_VERSION "0.9.0"
+#define FW_VERSION "0.9.1"
 #endif
 
 // ---------------- limites ----------------

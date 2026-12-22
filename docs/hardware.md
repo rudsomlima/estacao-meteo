@@ -15,7 +15,7 @@ Esta lista é a da montagem com fios. Para a placa impressa, a relação de peç
 | Qtde | Item | Observações |
 |---|---|---|
 | 1 | **ESP32-C3** (módulo nu ou placa SuperMini) | Placas de desenvolvimento têm LED e regulador que gastam centenas de µA em sono. Para campo, remova o LED de energia ou use o módulo nu. |
-| 1 | **BME280** (temperatura, umidade, pressão) | Módulo de 3,3 V. Confira se é BME280 mesmo, e não BMP280, que não mede umidade. Endereço 0x76 (SDO em GND) ou 0x77. |
+| 1 | **BME280** (temperatura, umidade, pressão) | Módulo de 3,3 V. Confira se é BME280 mesmo, e não BMP280, que não mede umidade. Endereço 0x76 (SDO em GND) ou 0x77. **Alternativa:** o módulo combinado **AHT20 + BMP280** (placa quadrada de 16,3 mm, 4 furos), escolhido como sensor de ambiente 4 no site; a torre 3D foi feita para ele. |
 | 1 | **Módulo AS5600** (direção) | Ângulo magnético, I²C **0x36**, com um ímã 6 × 3 (comum, em pé, ou diametral). |
 | 1 | **DRV5032FADBZR** (anemômetro) | Veja [o sensor Hall](#o-sensor-hall). |
 | 1 | **DRV5032FADBZR** (pluviômetro) | O mesmo do anemômetro. |
@@ -32,7 +32,7 @@ Esta lista é a da montagem com fios. Para a placa impressa, a relação de peç
 | 1 | Carregador de bateria com proteção | Compatível com a química escolhida. |
 | 1 | Regulador de 3,3 V | Pico ≥ 500 mA e corrente quiescente baixa. |
 | — | Rolamentos 608ZZ ×2 (8×22×7 mm), cola quente ou epóxi | Um na biruta, outro no anemômetro. |
-| — | Abrigo de radiação (tipo Stevenson) | Para o BME280. Pode ser impresso ou comprado. |
+| — | Abrigo de radiação (tipo Stevenson) | Para o BME280. Pode ser impresso ou comprado. A [torre 3D](montagem-3d-pecas-e-materiais.md) (peça 10) guarda um módulo **AHT20 + BMP280** de placa quadrada de 16,3 mm; o firmware lê esse módulo como sensor de ambiente 4 (veja o aviso no guia de peças). |
 | — | Caixa estanque, prensa-cabos, sílica gel | Para a eletrônica. |
 
 ### O sensor Hall
@@ -113,6 +113,7 @@ Os dois módulos usam os mesmos quatro fios (3V3, GND, SDA, SCL) e se distinguem
 | Módulo | Chip | Endereço | Como escolher |
 |---|---|---|---|
 | BME280 | Bosch BME280 | **0x76** ou 0x77 | SDO no GND = 0x76; SDO no 3V3 = 0x77. CSB no 3V3 (modo I²C). |
+| AHT20 + BMP280 (módulo combinado) | AHT20 e Bosch BMP280 | **0x38** (AHT20) e **0x76** ou 0x77 (BMP280) | Placa de 4 furos: VDD, SDA, GND, SCL. É o sensor de ambiente 4 do site; não use junto com o BME280, que ocupa o mesmo endereço do BMP280. |
 | AS5600 | AS5600 | **0x36** (fixo) | Não muda. DIR no GND; OUT e PGO soltos. |
 
 - Numa placa sem sensor de ambiente, escolha **Nenhum** em *Sensores e pinos*: a estação manda só o sinal de vida (bateria e Wi-Fi).

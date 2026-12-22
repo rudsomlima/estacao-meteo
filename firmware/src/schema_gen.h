@@ -65,7 +65,7 @@ constexpr auto SCH_DEF_pin_vbat_en = 255;
   X("wifi_tx_save", wifiTxSave, 0.0f, 1.0f) \
   X("http_plain", httpPlain, 0.0f, 1.0f) \
   X("idle_every", idleEvery, 1.0f, 12.0f) \
-  X("env_sensor", envSensor, 0.0f, 1.0f) \
+  X("env_sensor", envSensor, 0.0f, 4.0f) \
   X("has_wind", hasWind, 0.0f, 1.0f) \
   X("has_vane", hasVane, 0.0f, 1.0f) \
   X("has_rain", hasRain, 0.0f, 1.0f) \

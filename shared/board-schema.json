@@ -25,7 +25,7 @@
     {"key": "wifi_tx_save",        "fw": "wifiTxSave",        "def": 0,    "min": 0,    "max": 1,      "int": true},
     {"key": "http_plain",          "fw": "httpPlain",         "def": 0,    "min": 0,    "max": 1,      "int": true},
     {"key": "idle_every",          "fw": "idleEvery",         "def": 1,    "min": 1,    "max": 12,     "int": true},
-    {"key": "env_sensor",          "fw": "envSensor",         "def": 1,    "min": 0,    "max": 1,      "int": true},
+    {"key": "env_sensor",          "fw": "envSensor",         "def": 1,    "min": 0,    "max": 4,      "int": true},
     {"key": "has_wind",            "fw": "hasWind",           "def": 1,    "min": 0,    "max": 1,      "int": true},
     {"key": "has_vane",            "fw": "hasVane",           "def": 1,    "min": 0,    "max": 1,      "int": true},
     {"key": "has_rain",            "fw": "hasRain",           "def": 1,    "min": 0,    "max": 1,      "int": true},

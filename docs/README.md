@@ -28,10 +28,10 @@ Biruta, anemômetro e pluviômetro (AS5600 e DRV5032, rolamentos **608ZZ**). Lei
 
 | Guia | Para quê |
 |---|---|
-| [montagem-3d-pecas-e-materiais.md](montagem-3d-pecas-e-materiais.md) | Peças modificadas e itens de compra |
+| [montagem-3d-pecas-e-materiais.md](montagem-3d-pecas-e-materiais.md) | Peças modificadas (biruta, anemômetro, pluviômetro e torre do sensor de ambiente) e itens de compra |
 | [montagem-3d-impressao.md](montagem-3d-impressao.md) | Medidas a conferir, material e orientação |
-| [montagem-3d-passo-a-passo.md](montagem-3d-passo-a-passo.md) | Montagem da biruta e do anemômetro |
-| [montagem-3d-sensores-e-fiacao.md](montagem-3d-sensores-e-fiacao.md) | AS5600, DRV5032, ligações e limite de velocidade |
+| [montagem-3d-passo-a-passo.md](montagem-3d-passo-a-passo.md) | Montagem da biruta, do anemômetro, do pluviômetro e da torre do sensor de ambiente |
+| [montagem-3d-sensores-e-fiacao.md](montagem-3d-sensores-e-fiacao.md) | AS5600, DRV5032, AHT20 + BMP280, ligações e limite de velocidade |
 | [montagem-3d-testes-e-manutencao.md](montagem-3d-testes-e-manutencao.md) | Testes de bancada, falhas comuns e manutenção |
 | [montagem-3d-desenhos.md](montagem-3d-desenhos.md) | Desenhos de cada peça, cortes, detalhes e montagem em imagens |
 

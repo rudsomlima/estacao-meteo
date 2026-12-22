@@ -13,7 +13,7 @@ extern float simVbat;
  */
 void sensorsHold(bool on);
 
-/** Lê o BME280, se a configuração o usa. Média de `samples` leituras. */
+/** Lê o sensor de ambiente da configuração (BME280, ou AHT20 + BMP280), se houver. Média de `samples` leituras. */
 Env readEnv(uint8_t samples);
 /** Uma leitura rápida (modo contínuo, a cada minuto): inicia o sensor na primeira chamada depois de `envQuickReset()` e só dispara a medição. */
 Env readEnvQuick();

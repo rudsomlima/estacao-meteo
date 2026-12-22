@@ -172,6 +172,18 @@ Testado no computador: `pinsValid` com `pin_vbat_en`, a API, o site, a compilaç
 - [ ] Antena: comparar o sinal (dBm) do SuperMini encaixado na placa com o do módulo solto, no mesmo lugar.
 - [ ] Proteção contra bateria invertida (Q3): com a bateria invertida no J1, nada esquenta e não há tensão no 3V3.
 
+## Torre do sensor de ambiente: módulo AHT20 + BMP280 (2026-12-22)
+
+Gerada e conferida no computador (volume válido; uma placa virtual de 16,3 × 16,3 × 1,6 mm cabe no bolso sem interferência), e o firmware ganhou o sensor de ambiente 4. **A peça não foi impressa e o módulo não foi testado.**
+
+- [ ] **Firmware, com o módulo real:** o sensor de ambiente **4** (AHT20 + BMP280) foi escrito e testado só no computador (contas conferidas com o exemplo da folha de dados do BMP280; conversão e CRC do AHT20). Falta: gravar na placa, ver `0x38` e `0x76`/`0x77` na varredura I²C, comparar temperatura e umidade com uma referência, confirmar a pressão contra a do BME280 ou de uma estação próxima, e medir o tempo e a corrente da leitura (o AHT20 leva ~80 ms por medida; o firmware limita a 4 amostras).
+- [x] **Firmware 0.9.1** (2026-12-22): versão subida, imagens geradas (`make_factory.py`) e gravada pelo cabo só o aplicativo (`0x10000`) numa ESP32-C3 em uso; ela respondeu `fw` 0.9.1 com Wi-Fi, chave e configuração preservados (`env_sensor` 1, versão 18). O módulo AHT20 + BMP280 **ainda não estava ligado**. A publicação pelo site (OTA e imagens do site) **não foi feita**.
+- [ ] Compatibilidade: uma placa em 0.9.0 que receba `env_sensor` = 4 do servidor vai limitar o valor a 1 (BME280) e não vai ler o módulo, até atualizar para a 0.9.1.
+- [ ] Medir a espessura real da placa (suposta 1,6 mm, em `PLACA_E`) e as outras duas medidas (cerca de 16,3 mm, tiradas de foto com régua).
+- [ ] Imprimir em PETG: a placa entra por cima sem força, a lingueta estala, a placa não balança e sai ao empurrar a lingueta; a lingueta aguenta repetir isso (a flexão puxa as camadas).
+- [ ] Os fios soldados pela face dos componentes cabem sob a placa e passam pelo furo lateral de Ø3,6 mm.
+- [ ] Os dois chips ficam de frente, sem sombra de parede, e o calor da base não os aquece.
+
 ## Padrão OMM no servidor e no site (2026-12-20, sessão 5)
 
 Testado no computador: marcação de qualidade, resumo por hora e por dia, ficha do local, funções de `omm.ts`, CSV e o smoke.

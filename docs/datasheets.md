@@ -54,6 +54,19 @@ A TI vende variantes com outra amostragem e outro tipo de saída. Uma variante m
 | Modo | forçado: mede e volta a dormir (~0,1 µA dormindo) | `firmware/src/sensors.cpp` |
 | I²C | até 3,4 MHz | Barramento a 400 kHz |
 
+## AHT20 (Aosong) e BMP280 (Bosch) · módulo combinado
+
+- BMP280: <https://www.bosch-sensortec.com/products/environmental-sensors/pressure-sensors/bmp280/>. AHT20: folha de dados da Aosong (ASAIR).
+
+| Parâmetro | Valor | Onde o projeto usa |
+|---|---|---|
+| AHT20, endereço | 0x38 (fixo) | `firmware/src/config.h` |
+| AHT20, medida | comando `0xAC 0x33 0x00`, ~80 ms, 7 bytes com CRC-8 (0x31, partida 0xFF) | `firmware/src/env_math.h` |
+| AHT20, exatidão | ±0,3 °C e ±2 % de umidade relativa | temperatura e umidade do módulo |
+| BMP280, endereço | 0x76 (SDO no GND) ou 0x77; ID 0x58 | `firmware/src/sensors.cpp` |
+| BMP280, exatidão | ±1 hPa de pressão absoluta, ±1 °C | pressão do módulo |
+| BMP280, modo | forçado, x1, sem filtro (~7 ms) | `firmware/src/sensors.cpp` |
+
 ## Velocidade do barramento
 
 O firmware usa **400 kHz** (modo rápido; os três chips aceitam). Com cabo longo até a biruta, pull-ups fracos ou leituras falhando (`AS5600 nao respondeu`), encurte o cabo (até cerca de 1 m) ou use pull-ups de 4,7 kΩ. Se não bastar, volte a 100 kHz em `Wire.setClock` no `firmware/src/main.cpp`.

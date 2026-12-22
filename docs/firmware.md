@@ -81,6 +81,16 @@ Escolhem-se o sensor de ambiente e os GPIOs no **assistente da placa**, com a pl
 |---|---|---|
 | 0 | nenhum | só o sinal de vida (bateria e Wi-Fi) a cada intervalo |
 | 1 | BME280 | 0x76 ou 0x77; temperatura, umidade e pressão |
+| 4 | AHT20 + BMP280 | módulo combinado: AHT20 em 0x38 (temperatura e umidade) e BMP280 em 0x76 ou 0x77 (pressão). Os valores 2 e 3 foram sensores retirados no 0.9.0 e valem BME280. |
+
+### Sensor de ambiente
+
+O firmware fala com o sensor pelo I²C (400 kHz) e o inicia uma vez por ciclo (uma vez por período, no modo contínuo). O BME280 usa a biblioteca da Adafruit. O módulo **AHT20 + BMP280** (sensor 4) **não usa biblioteca**: a Adafruit recusa o chip BMP280 (ID 0x58), então as contas ficam em [`env_math.h`](../firmware/src/env_math.h) e a leitura em `sensors.cpp`.
+
+- **AHT20 (0x38):** espera 40 ms depois de ligar, confere o bit de calibração (e manda a inicialização se faltar), dispara a medida (`0xAC 0x33 0x00`), espera ~80 ms e lê 7 bytes com **CRC-8**. Um CRC errado descarta a medida.
+- **BMP280 (0x76 ou 0x77):** confere o ID, lê os 24 bytes de calibração, dispara uma medida forçada (temperatura x1, pressão x1, sem filtro) e calcula com as fórmulas da folha de dados. Pressão fora de 300 a 1100 hPa descarta a medida.
+- **Resultado:** temperatura e umidade do AHT20 (±0,3 °C), pressão do BMP280. Se qualquer um dos dois chips não responder, a leitura inteira é descartada e o ciclo registra "sensor de ambiente nao respondeu".
+- O valor 4 do `env_sensor` é novo: os 2 e 3 foram sensores retirados no 0.9.0 e continuam valendo BME280, para não trocar o sensor de uma estação antiga sem querer.
 
 Pinos (`pin_sda`, `pin_scl`, `pin_wind`, `pin_rain`, `pin_vbat`), padrão 6, 7, 4, 3, 0. `pin_vbat_en` é opcional (255 = não usado, o padrão; 1 na [placa impressa](../pcb/README.md)): o GPIO que liga o MOSFET do divisor da bateria só na hora de medir ([hardware.md](hardware.md#divisor-da-bateria)). `pin_vane_pwr` é opcional (255 = não usado, o padrão): o GPIO que alimenta só o AS5600, ligado a cada leitura de direção ([hardware.md](hardware.md#alimentação-só-da-biruta-modo-contínuo)). `pin_i2c_pwr` é opcional (255 = não usado, o padrão): o GPIO que alimenta os módulos I²C e é desligado no deep sleep ([hardware.md](hardware.md#alimentação-dos-sensores-pelo-gpio)). Em placa alimentada só pela USB, sem bateria nem divisor, marque **Bateria (ADC)** como *Não usado* (`pin_vbat` = 255; firmware 0.6.3 ou mais novo): o pino solto pode indicar tensão falsa, e a estação dorme 1 hora por achar que a bateria está crítica. Regras, iguais no site, no servidor e no firmware: sem repetir pino; GPIO0 a 7, 10, 20 e 21 (ficam de fora 8 e 9 de boot, 11 a 17 da flash, 18 e 19 da USB); o da chuva precisa acordar do deep sleep (0 a 5); o da bateria precisa ser ADC1 (0 a 4) ou 255 (sem bateria). O servidor responde 422 a um conjunto inválido, e o firmware ignora um conjunto inválido. Mudar um pino reinicia a placa ao receber a configuração. A fiação tem de estar igual ao configurado.
 
@@ -91,7 +101,7 @@ Pinos (`pin_sda`, `pin_scl`, `pin_wind`, `pin_rain`, `pin_vbat`), padrão 6, 7, 
 | **Velocidade média** | `wind_offset + k_wind × voltas/s`, com as voltas/s tiradas do tempo entre o primeiro e o último pulso (se cobrem menos de meia janela, pulsos ÷ segundos). 1 pulso por volta (3 ímãs em arco); rotor parado marca 0. |
 | **Rajada** | Maior número de voltas por segundo numa janela de `gust_window_s` segundos (padrão 3 s), medido pelo tempo entre pulsos, para sair contínua em vez de em degraus. |
 | **Direção** | AS5600 amostrado 4 vezes por segundo (janelas curtas) ou 1 vez por segundo (longas). **Média vetorial** de vetores unitários, para que 350° e 10° deem 0°, e não 180°; cada leitura pesa o vento daquele instante. Com anemômetro e vento abaixo de 0,5 m/s, a direção não é informada. É a direção **de onde o vento vem**. |
-| **Temperatura, umidade, pressão** | BME280 em modo forçado (o recomendado pela Bosch para estação meteorológica: sem filtro, sem aquecer o sensor), média de `samples` leituras. Depois somam-se as correções `temp_offset`, `hum_offset` (umidade presa entre 0 e 100 %) e `pres_offset`. A pressão enviada é a do nível da estação; o site a reduz ao nível do mar com a altitude cadastrada. |
+| **Temperatura, umidade, pressão** | Com o módulo AHT20 + BMP280 (sensor 4), a temperatura e a umidade vêm do AHT20 e a pressão do BMP280, em modo forçado, sem biblioteca (`env_math.h`; no máximo 4 amostras por leitura, porque cada medida do AHT20 leva ~80 ms). Se um dos dois chips não responde, a leitura toda é descartada. Com o BME280: BME280 em modo forçado (o recomendado pela Bosch para estação meteorológica: sem filtro, sem aquecer o sensor), média de `samples` leituras. Depois somam-se as correções `temp_offset`, `hum_offset` (umidade presa entre 0 e 100 %) e `pres_offset`. A pressão enviada é a do nível da estação; o site a reduz ao nível do mar com a altitude cadastrada. |
 | **Chuva** | Basculadas × `mm_per_tip`. A placa acompanha o nível do pino e acorda na mudança; com `rain_both_edges`, cada mudança é uma basculada. |
 | **Bateria** | ADC com média de 16 leituras, vezes `VBAT_DIV`. Com `pin_vbat_en`, liga a chave do divisor, espera 5 ms, lê e desliga. |
 
@@ -262,7 +272,8 @@ Se a direção girar ao contrário, troque `DIR_SIGN` para `-1` em [config.h](..
 | [`wind.cpp`](../firmware/src/wind.cpp) | Pulsos em light sleep, vento e rajada pelo tempo entre pulsos, direção por vetores unitários sem as amostras de calmaria, σθ, hora e direção da rajada, leitura do ambiente a cada minuto, chuva e sua intensidade. |
 | [`windmath.h`](../firmware/src/windmath.h) | As contas dessas medidas sem Arduino (Yamartino, rajada por anel de pulsos, chuva por minuto, acumulador do ambiente), testadas em `test/test_windmath`. |
 | [`clock.cpp`](../firmware/src/clock.cpp) | Acerto do relógio pela hora do servidor, deriva do oscilador e correção do tempo de sono. |
-| [`sensors.cpp`](../firmware/src/sensors.cpp) | BME280, AS5600, bateria, alimentação dos módulos, ângulo do norte pela serial. |
+| [`sensors.cpp`](../firmware/src/sensors.cpp) | BME280, AHT20 + BMP280, AS5600, bateria, alimentação dos módulos, ângulo do norte pela serial. |
+| [`env_math.h`](../firmware/src/env_math.h) | As contas do AHT20 e do BMP280 sem Arduino (calibração, compensação, CRC), testadas em `test/test_envmath` com o exemplo da folha de dados. |
 | [`net.cpp`](../firmware/src/net.cpp) | Wi-Fi rápido, portal cativo, envio do lote em colunas, HTTPS validado com as raízes de `roots.h`. |
 | [`auth.cpp`](../firmware/src/auth.cpp) | HMAC-SHA256 (mbedtls) dos pedidos e conferência da resposta do servidor. |
 | [`ota.cpp`](../firmware/src/ota.cpp) | Atualização pelo ar com conferência de tamanho e SHA-256; prova da versão nova e volta automática. |

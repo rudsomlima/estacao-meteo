@@ -41,6 +41,11 @@ describe('parseConfig', () => {
     expect(parseConfig(JSON.stringify({ env_sensor: 2 })).env_sensor).toBe(1)
     expect(parseConfig(JSON.stringify({ env_sensor: 3 })).env_sensor).toBe(1)
     expect(parseConfig(JSON.stringify({ env_sensor: 0 })).env_sensor).toBe(0)
+    expect(parseConfig(JSON.stringify({ env_sensor: 1 })).env_sensor).toBe(1)
+  })
+  it('o módulo AHT20 + BMP280 é o sensor 4, e valores acima dele são limitados a 4', () => {
+    expect(parseConfig(JSON.stringify({ env_sensor: 4 })).env_sensor).toBe(4)
+    expect(parseConfig(JSON.stringify({ env_sensor: 9 })).env_sensor).toBe(4)
   })
 })
 

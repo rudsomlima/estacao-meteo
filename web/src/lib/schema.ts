@@ -25,7 +25,7 @@ export const LIMITS: Record<string, [number, number]> = {
   wifi_tx_save: [0, 1],
   http_plain: [0, 1],
   idle_every: [1, 12],
-  env_sensor: [0, 1],
+  env_sensor: [0, 4],
   has_wind: [0, 1],
   has_vane: [0, 1],
   has_rain: [0, 1],

@@ -46,7 +46,7 @@ export interface StationConfig {
   urgent_gust_kmh: number // 0 = desligado; acima disso envia na hora
   bench_min: number // minutos do modo bancada ao ligar (0 = desligado)
   idle_every?: number // sem leitura de sensor: sinal de vida a cada N leituras
-  env_sensor?: number // 0 nenhum, 1 BME280
+  env_sensor?: number // 0 nenhum, 1 BME280, 4 AHT20 + BMP280
   has_wind?: number // 0 = sem anemômetro: vento e rajada não existem (e o servidor ignora o que a placa mandar)
   has_vane?: number // 0 = sem biruta: direção do vento não existe
   has_rain?: number // 0 = sem pluviômetro: chuva não existe

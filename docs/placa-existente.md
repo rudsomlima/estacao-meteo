@@ -34,7 +34,7 @@ Sem o cabo, o caminho é o portal do celular: com a placa ligada, segure BOOT po
 
 O assistente é o único lugar para mudar o sensor de ambiente, o que está instalado (anemômetro, biruta, pluviômetro) e os pinos. A página da estação só mostra o que está configurado.
 
-1. Escolha o **sensor de ambiente**: nenhum ou BME280.
+1. Escolha o **sensor de ambiente**: nenhum, BME280 ou o módulo combinado AHT20 + BMP280.
 2. Desligue o que **não está instalado**. Sem anemômetro, a velocidade e a rajada somem da página, em vez de mostrar ruído de um pino solto.
 3. Se mudou a fiação, escolha os **pinos**. As regras valem igualmente no site, na API e no firmware (vêm de `shared/board-schema.json`): chuva em GPIO0 a 5, bateria em GPIO0 a 4, sem repetir pino, e ficam de fora 8, 9, 11 a 19. Há três pinos opcionais, *Não usado* por padrão: **Alimentação I²C**, **Alimentação da biruta** e **Chave do divisor da bateria** (GPIO1 na [placa impressa](../pcb/README.md)). O botão **Voltar aos pinos padrão** desfaz.
 4. **Salvar e aplicar na placa.** O site grava no servidor e manda a configuração pelo cabo. Mudar um pino reinicia a placa. A fiação precisa estar igual ao que está na tela.

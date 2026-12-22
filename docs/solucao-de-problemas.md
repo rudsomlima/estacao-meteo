@@ -22,6 +22,7 @@
 |---|---|
 | Temperatura 5 °C acima do real | Sensor perto da caixa ou no sol. Mova para o abrigo. |
 | Umidade sempre 0% ou sem BME280 | O módulo é BMP280 (sem umidade) ou o endereço não é 0x76/0x77. |
+| Módulo **AHT20 + BMP280**: "Sensor de ambiente não respondeu" | O site precisa estar em **AHT20 + BMP280** (sensor 4); com BME280 escolhido, o chip BMP280 é recusado. Confira na varredura I²C do modo calibração os endereços **0x38** (AHT20) e **0x76 ou 0x77** (BMP280): se um faltar, é fio ou solda. A leitura só vale se os dois chips respondem. |
 | "Sensor de ambiente não respondeu" | Confira SDA e SCL nos pinos configurados, VCC em 3,3 V (ou no pino de **Alimentação I²C**), CSB do módulo em 3V3 e o endereço (0x76 ou 0x77) na varredura I²C do modo calibração. |
 | Bateria aparece como "sem bateria" com a bateria ligada | Com a chave de MOSFET, escolha o pino em **Chave do divisor da bateria** (*Sensores e pinos*) e confira os MOSFETs ([hardware.md](hardware.md#divisor-da-bateria)). No modo calibração a chave fica ligada: meça o GPIO0 (metade da tensão da bateria). |
 | Mudei os pinos e a estação parou de medir | A fiação precisa estar igual ao que o site mostra. No assistente da placa (*Sensores e pinos*), use **Voltar aos pinos padrão**, ou corrija os fios. O servidor e a placa recusam pino repetido, de boot, da USB ou da flash. |

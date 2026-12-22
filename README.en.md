@@ -15,7 +15,7 @@ A **low-power ESP32-C3 weather station** designed for battery and solar operatio
 - **Charts** (6 h, 24 h, 7 days), wind rose and trends.
 - **Energy and telemetry:** voltage, Wi-Fi signal, sleep cycle and a **live autonomy estimate**.
 - **Remote configuration:** the station pulls its settings on every upload. Battery chemistry and capacity are set per station (Li-ion, LiFePO4, LiPo, 2×AA).
-- **Environment sensor and pins from the site:** BME280 or none, and the GPIOs for SDA, SCL, wind, rain and battery, plus the optional ones (I²C module power, vane power, battery divider switch), validated against the ESP32-C3 rules on the site, the server and the firmware.
+- **Environment sensor and pins from the site:** BME280, AHT20 + BMP280 or none, and the GPIOs for SDA, SCL, wind, rain and battery, plus the optional ones (I²C module power, vane power, battery divider switch), validated against the ESP32-C3 rules on the site, the server and the firmware.
 - **Config status:** the site shows whether the station has applied the saved version (pending → applied).
 - **Checked data:** sea-level pressure with a 3 h tendency, out-of-range readings dropped by the server (`qc` event), resends not duplicated, and temperature, humidity and pressure offsets.
 - **Self-recovery:** a watchdog puts the board to sleep if a wake cycle hangs, and a failed OTA update rolls back to the previous version.
@@ -89,4 +89,4 @@ The detailed documentation is in Portuguese (Brazil), in [docs/](docs/): [first 
 
 ## License
 
-Code under the [MIT license](LICENSE). The 3D parts are based on PeppeBytes' **Fully optional smart weather station** and laisch's **Rain Gauge**, which have their own licenses: see [THIRD_PARTY.md](THIRD_PARTY.md). Map data © OpenStreetMap contributors.
+Code under the [MIT license](LICENSE). The 3D parts (vane, anemometer, rain gauge and the environment-sensor tower for an AHT20 + BMP280 module; the firmware currently reads only a BME280) are based on PeppeBytes' **Fully optional smart weather station** and laisch's **Rain Gauge**, which have their own licenses: see [THIRD_PARTY.md](THIRD_PARTY.md). Map data © OpenStreetMap contributors.

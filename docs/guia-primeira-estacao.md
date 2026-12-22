@@ -170,13 +170,13 @@ O que você muda em qualquer aba fica pendente numa barra no rodapé, com **Salv
 
 ![Placa, sensores e pinos](img/guia/16-sensores-e-pinos.png)
 
-A **placa** mostrada é a que o firmware suporta (ESP32-C3). Essa aba só mostra: o **sensor de ambiente** (BME280 ou nenhum) e os **pinos** se trocam no [assistente da placa](placa-existente.md#sensores-e-pinos), com a placa no cabo. Além de SDA, SCL, vento, chuva e bateria, há três pinos opcionais: alimentação dos módulos I²C, alimentação da biruta e chave do divisor da bateria (na [placa impressa](../pcb/README.md), GPIO1). A fiação precisa ficar igual ao que o site mostra. Veja a pinagem em [hardware.md](hardware.md#pinagem-do-esp32-c3) e o [esquema elétrico](hardware.md#esquema-elétrico).
+A **placa** mostrada é a que o firmware suporta (ESP32-C3). Essa aba só mostra: o **sensor de ambiente** (BME280, AHT20 + BMP280 ou nenhum) e os **pinos** se trocam no [assistente da placa](placa-existente.md#sensores-e-pinos), com a placa no cabo. Além de SDA, SCL, vento, chuva e bateria, há três pinos opcionais: alimentação dos módulos I²C, alimentação da biruta e chave do divisor da bateria (na [placa impressa](../pcb/README.md), GPIO1). A fiação precisa ficar igual ao que o site mostra. Veja a pinagem em [hardware.md](hardware.md#pinagem-do-esp32-c3) e o [esquema elétrico](hardware.md#esquema-elétrico).
 
 O que vale ajustar logo no começo:
 
 | Ajuste | Para quê |
 |---|---|
-| **Sensor de ambiente** | Escolha o módulo que você ligou (BME280 é o padrão). Com o errado, a placa não mede e só manda o sinal de vida. |
+| **Sensor de ambiente** | Escolha o módulo que você ligou (BME280 é o padrão; o módulo combinado é o **AHT20 + BMP280**). Com o errado, a placa não mede e só manda o sinal de vida. |
 | **Enviar a cada** = 1 | Só durante os testes: a estação envia a cada leitura, e as mudanças feitas no site chegam mais rápido. Depois volte ao padrão (3) para economizar bateria. |
 | **Tipo e capacidade da bateria** | Define a curva de % da bateria e a autonomia estimada. |
 | **Chuva por basculada** | Medido no seu pluviômetro. Veja [calibracao.md](calibracao.md). |

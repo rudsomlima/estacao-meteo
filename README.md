@@ -18,7 +18,7 @@ Estação meteorológica **de baixo consumo com ESP32-C3**, feita para rodar a b
 - **Gráficos** de 6 h, 24 h e 7 dias, rosa dos ventos e tendências.
 - **Energia e telemetria:** tensão, sinal do Wi-Fi, ciclo de sono e **autonomia estimada** que se atualiza enquanto você mexe na configuração.
 - **Configuração remota:** a estação baixa a configuração a cada envio. Bateria definida por estação (Li-ion, LiFePO4, LiPo ou 2× AA, com capacidade).
-- **Sensor de ambiente e pinos pelo site:** BME280 ou nenhum, e os GPIOs de SDA, SCL, vento, chuva e bateria, além dos opcionais (alimentação dos módulos e da biruta, chave do divisor), com as regras do ESP32-C3 conferidas no site, no servidor e no firmware.
+- **Sensor de ambiente e pinos pelo site:** BME280, AHT20 + BMP280 ou nenhum, e os GPIOs de SDA, SCL, vento, chuva e bateria, além dos opcionais (alimentação dos módulos e da biruta, chave do divisor), com as regras do ESP32-C3 conferidas no site, no servidor e no firmware.
 - **Estado da configuração:** o site mostra se a estação já aplicou a versão salva (pendente → aplicada).
 - **Dados conferidos:** pressão reduzida ao nível do mar com tendência de 3 h, leitura fora da faixa física descartada pelo servidor (evento `qc`), reenvio sem duplicar e calibração por offset de temperatura, umidade e pressão.
 - **Placa que se recupera sozinha:** um vigia põe a placa para dormir se a acordada travar, e uma atualização OTA que falha volta sozinha para a versão anterior.
@@ -142,7 +142,7 @@ firmware/                ESP32-C3 (PlatformIO)
 worker/                  API em Cloudflare Worker + D1 (também serve o site)
 web/                     Site: React, Vite, Tailwind v4, motion, Lenis, MapLibre
 pcb/                     Placa de circuito impresso: gerador, esquema, Gerbers e lista de peças
-adaptacao_sensores_v2/   scripts que geram as peças 3D da biruta, do anemômetro e do pluviômetro
+adaptacao_sensores_v2/   scripts que geram as peças 3D da biruta, do anemômetro, do pluviômetro e da torre do sensor de ambiente
 docs/                    Documentação, figuras (telas e diagramas) e as ferramentas que as geram
 ```
 

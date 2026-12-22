@@ -77,8 +77,8 @@ void loadAll() {
   } else {
     loadSettings();
   }
-  // até o 0.8 havia mais opções de sensor de ambiente (2 e 3); o que sobrou delas é o BME280
-  if (cfg.envSensor > 1) cfg.envSensor = 1;
+  // até o 0.8 havia mais opções de sensor de ambiente (2 e 3); o que sobrou delas é o BME280. O 4 é o AHT20 + BMP280.
+  if (cfg.envSensor == 2 || cfg.envSensor == 3 || cfg.envSensor > ENV_AHT20_BMP280) cfg.envSensor = ENV_BME280;
 }
 
 void saveNetwork() {

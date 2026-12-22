@@ -15,7 +15,7 @@ Tudo acontece no **assistente da placa**, o aviso que aparece no canto da tela q
 O formulário da placa nova tem quatro blocos, nesta ordem:
 
 1. **Estação.** *Nova estação…* (nome, local, dono opcional) ou uma já cadastrada. O local vem do navegador; ajuste digitando ou pelo botão **No mapa**.
-2. **Sensores e pinos** (opcional, fechado por padrão). O padrão serve para a montagem do [guia de hardware](hardware.md): BME280, anemômetro, biruta e pluviômetro nos pinos de fábrica. Abra só se a sua montagem for diferente (sem anemômetro, outros pinos ou a [placa impressa](../pcb/README.md#configuração-no-site)).
+2. **Sensores e pinos** (opcional, fechado por padrão). O padrão serve para a montagem do [guia de hardware](hardware.md): BME280 (ou o módulo AHT20 + BMP280, escolhido ali), anemômetro, biruta e pluviômetro nos pinos de fábrica. Abra só se a sua montagem for diferente (sem anemômetro, outros pinos ou a [placa impressa](../pcb/README.md#configuração-no-site)).
 3. **Wi-Fi.** A própria placa procura as redes; escolha a sua e digite a senha. O endereço do site que a placa vai usar fica em *Avançado* (em desenvolvimento é o IP do computador; veja [firmware.md](firmware.md#gravar-o-firmware-pelo-navegador)).
 4. **Criar a estação e configurar a placa.** O site cria a estação, gera a chave, grava Wi-Fi, endereço e chave na placa pelo cabo e espera a **primeira leitura**. Leva de 10 a 60 segundos.
 

@@ -31,7 +31,7 @@ export function NoReadings({ s }: { s: Station }) {
   return (
     <div className="mt-3 grid gap-2 text-sm">
       <p className="text-ink-2">
-        {seen ? 'A placa está conectada, mas não mediu nada: o sensor (BME280) não respondeu.' : 'Esta estação ainda não enviou nenhum sinal. Ligue o ESP32 e confira o Wi-Fi e a chave.'}
+        {seen ? 'A placa está conectada, mas não mediu nada: o sensor de ambiente não respondeu.' : 'Esta estação ainda não enviou nenhum sinal. Ligue o ESP32 e confira o Wi-Fi e a chave.'}
       </p>
       {s.last_seen && (
         <dl className="num grid grid-cols-[1fr_auto] gap-x-4 gap-y-1.5">

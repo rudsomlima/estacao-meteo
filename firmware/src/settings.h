@@ -26,7 +26,7 @@ struct Settings {
   uint8_t  sendEvery     = SCH_DEF_send_every;       // envia a cada N leituras (lote)
   uint8_t  continuousWind = SCH_DEF_continuous_wind;      // 1 = conta o vento o ciclo todo em light sleep (exige Hall de baixa corrente)
   uint8_t  urgentGustKmh = SCH_DEF_urgent_gust_kmh;       // 0 = desligado; acima disso envia na hora
-  uint8_t  envSensor     = SCH_DEF_env_sensor;       // 0 nenhum, 1 BME280
+  uint8_t  envSensor     = SCH_DEF_env_sensor;       // 0 nenhum, 1 BME280, 4 AHT20 + BMP280 (config.h)
   uint8_t  hasWind       = SCH_DEF_has_wind;       // 0 = sem anemômetro (rotor) instalado: não mede velocidade/rajada (evita ruído de pino solto virar "vento")
   uint8_t  hasVane       = SCH_DEF_has_vane;       // 0 = sem biruta (bússola) instalada: não mede direção
   uint8_t  hasRain       = SCH_DEF_has_rain;       // 0 = sem pluviômetro instalado: não mede

@@ -34,10 +34,11 @@ export const DEFAULT_CONFIG: Config = { ...SCHEMA_DEFAULTS, battery_chem: 'li', 
 
 /**
  * Lê a configuração guardada e completa os campos que ela ainda não tem (estações gravadas antes de o campo existir). Um sensor de
- * ambiente fora dos limites (opções que deixaram de existir) vira o BME280.
+ * ambiente de uma opção que deixou de existir (2 e 3, até o firmware 0.8) vira o BME280; o 4 é o módulo AHT20 + BMP280.
  */
 export const parseConfig = (raw: string): Config => {
   const c: Config = { ...DEFAULT_CONFIG, ...(JSON.parse(raw) as Partial<Config>) }
+  if (c.env_sensor === 2 || c.env_sensor === 3) c.env_sensor = 1
   c.env_sensor = Math.min(c.env_sensor, LIMITS.env_sensor[1])
   return c
 }

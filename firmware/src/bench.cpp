@@ -233,6 +233,7 @@ static void handleWindApply() {
 static const char *i2cName(uint8_t a) {
   switch (a) {
     case 0x36: return "AS5600 (direção da biruta)";
+    case 0x38: return "AHT20 (temperatura e umidade)";
     case 0x76: return "BME280 ou BMP280 (ambiente)";
     case 0x77: return "BME280 ou BMP280 (SDO no VCC)";
     default: return "desconhecido";
@@ -457,9 +458,12 @@ bool benchRun(uint8_t minutes) {
     }
     if (now - lastSlow >= 2000) {
       lastSlow = now;
-      if (cfg.envSensor == 0) {  // sem sensor de ambiente na configuração: procura o BME280 assim mesmo
-        cfg.envSensor = 1;
-        if (!readEnv(1).ok) cfg.envSensor = 0;
+      if (cfg.envSensor == 0) {  // sem sensor de ambiente na configuração: procura o BME280, e depois o AHT20 + BMP280, assim mesmo
+        for (uint8_t tipo : {ENV_BME280, ENV_AHT20_BMP280}) {
+          cfg.envSensor = tipo;
+          if (readEnv(1).ok) break;
+          cfg.envSensor = 0;
+        }
       }
       const Env e = readEnv(1);
       liveEnvOk = e.ok;

@@ -40,7 +40,7 @@ for name, bad in [("chuva fora de 0-5", {"pin_rain": 7}), ("pino repetido", {"pi
 # --- limites: valores fora da faixa são presos ao máximo/mínimo
 r = b.config({"send_every": 99, "bench_min": 99, "env_sensor": 9, "version": b.diag()["cfg"]["version"]})
 c = b.diag()["cfg"]
-check("limites presos pelo firmware (send_every->12, bench_min->30, env_sensor->3)", c["send_every"] == 12 and c["bench_min"] == 30 and c["env_sensor"] == 3,
+check("limites presos pelo firmware (send_every->12, bench_min->30, env_sensor->4)", c["send_every"] == 12 and c["bench_min"] == 30 and c["env_sensor"] == 4,
       str({k: c[k] for k in ("send_every", "bench_min", "env_sensor")}))
 
 # --- restaura os valores originais
