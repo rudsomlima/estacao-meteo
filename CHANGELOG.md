@@ -4,7 +4,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). A
 
 ## Esquema elétrico, manuais e textos do site (2026-12-21)
 
-Os textos do site mudam no próximo deploy. O firmware não mudou.
+Publicado em https://estacao-meteo.rudsomlima.workers.dev (versão do Worker `d5844964`), sem migração do D1. O firmware não mudou.
 
 ### Novo
 
